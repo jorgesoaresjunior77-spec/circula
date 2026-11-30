@@ -1353,6 +1353,8 @@ export function Dashboard({
 
     // Calculadora de água — dado pessoal, não depende de comunidade em foco.
     if (effectiveNav === 'nutri' && isNutriPatient) {
+      // 30/11/2026: para membros e pacientes a página Nutri mostra "Em breve" (o conteúdo ainda não está pronto);
+      // contas liberadas para teste (canSeePatientNutri) continuam vendo a página para a nutri testar.
       return canSeePatientNutri(profile.id) ? <PatientNutriPage /> : <NutriComingSoon />
     }
 

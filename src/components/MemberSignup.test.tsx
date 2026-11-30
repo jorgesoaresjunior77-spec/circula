@@ -13,7 +13,7 @@ function fill(password: string, accept = true, phone = '(51) 99650-9660') {
   if (accept) fireEvent.click(screen.getByLabelText(/Li e aceito/))
   fireEvent.change(screen.getByLabelText('Como podemos te chamar?'), { target: { value: 'Ana' } })
   fireEvent.change(screen.getByLabelText('Celular (será o seu login)'), { target: { value: phone } })
-  fireEvent.change(screen.getByLabelText('E-mail (para o seu cadastro)'), { target: { value: 'ana@exemplo.com' } })
+  fireEvent.change(screen.getByLabelText(/^E-mail .só para recuperar a senha/), { target: { value: 'ana@exemplo.com' } })
   fireEvent.change(screen.getByLabelText('Crie uma senha'), { target: { value: password } })
 }
 

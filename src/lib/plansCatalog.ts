@@ -3,7 +3,7 @@
 // Descontos confirmados pelo usuário em 2026-11-07 (avulsos 16%/33%,
 // pacote completo 20%/35%). Em 2026-11-17 entraram os avulsos de Respiração,
 // Playlist (R$ 5,80) e Wellness (R$ 4,50) e o "Círcula Premium", que junta
-// tudo com desconto (lançamento: R$ 49,90 por mês até 30/11/2026; R$ 59,90 a partir de 01/12/2026 —
+// tudo com desconto (lançamento: R$ 49,90 por mês até 31/12/2026; R$ 59,90 a partir de 01/01/2027 —
 // ver PREMIUM_PROMO_ENDS_AT). O mesmo catálogo existe no servidor
 // (supabase/functions/_shared/addonPlans.ts): o servidor nunca confia no
 // preço que vem do navegador.
@@ -182,10 +182,10 @@ export const PREMIUM_SEPARATE_MONTHLY_CENTS =
   CIRCULA_MONTHLY_CENTS + PRODUCTS.reduce((sum, p) => sum + p.monthlyCents, 0)
 
 /** Círcula Premium: o Círcula e todos os conteúdos juntos, com desconto.
- *  Preço de lançamento: R$ 49,90 por mês para quem assina até 30/11/2026 (horário de Brasília);
- *  a partir de 01/12/2026, R$ 59,90 (pedido de 2026-11-27). Semestral 20% e anual 35% de economia sobre o mensal de cada fase.
+ *  Preço de lançamento: R$ 49,90 por mês para quem assina até 31/12/2026 (horário de Brasília);
+ *  a partir de 01/01/2027, R$ 59,90 (pedido de 2026-11-30; antes era 01/12/2026). Semestral 20% e anual 35% de economia sobre o mensal de cada fase.
  *  Espelha supabase/functions/_shared/addonPlans.ts (o servidor é quem cobra). */
-export const PREMIUM_PROMO_ENDS_AT = '2026-12-01T00:00:00-03:00'
+export const PREMIUM_PROMO_ENDS_AT = '2027-01-01T00:00:00-03:00'
 export const PREMIUM_PROMO_PRICES_CENTS: Record<PlanCycle, number> = { monthly: 4990, semiannual: 23952, annual: 38922 }
 export const PREMIUM_REGULAR_PRICES_CENTS: Record<PlanCycle, number> = { monthly: 5990, semiannual: 28752, annual: 46722 }
 

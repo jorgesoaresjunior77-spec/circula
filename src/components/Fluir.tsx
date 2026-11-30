@@ -108,8 +108,8 @@ function FlipCard({ pkg, delay, onOpen }: { pkg: FluirPackage; delay: number; on
 export function HomeFluirCards({ communityId, onOpen }: { communityId: string; onOpen: (position: 1 | 2 | 3) => void }) {
   const { items } = useFluirPackages(communityId)
   return (
-    <m.section className="home-fluir" aria-label="Fluir & Florescer" {...inViewOnce} variants={riseVariants}>
-      <HomeGroupTitle>Fluir &amp; Florescer</HomeGroupTitle>
+    <m.section className="home-fluir" aria-label="Métodos de Emagrecimento" {...inViewOnce} variants={riseVariants}>
+      <HomeGroupTitle>Métodos de Emagrecimento</HomeGroupTitle>
       <div className="home-fluir-row">
         {items.map((pkg, i) => (
           <FlipCard key={pkg.position} pkg={pkg} delay={i * 1.3} onOpen={() => onOpen(pkg.position)} />

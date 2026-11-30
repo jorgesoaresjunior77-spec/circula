@@ -16,6 +16,7 @@ import { ProfileTestimonials } from './ProfileTestimonials'
 import { ChangePassword } from './ChangePassword'
 import { AccountAdmin } from './AccountAdmin'
 import { OnboardingAnswersView } from './OnboardingAnswersView'
+import { dateTextToIso, isoToDateText, maskDateText } from '../lib/dateText'
 
 interface MyProfileProps {
   profile: Profile
@@ -58,7 +59,7 @@ export function MyProfile({
   const [bio, setBio] = useState(profile.bio ?? '')
   const [city, setCity] = useState(profile.city ?? '')
   const [birthCity, setBirthCity] = useState(profile.birth_city ?? '')
-  const [birthDate, setBirthDate] = useState(profile.birth_date ?? '')
+  const [birthDate, setBirthDate] = useState(isoToDateText(profile.birth_date))
   const [interests, setInterests] = useState<string[]>(profile.interests)
   const [interestDraft, setInterestDraft] = useState('')
   const [saving, setSaving] = useState(false)
@@ -78,7 +79,7 @@ export function MyProfile({
     setBio(profile.bio ?? '')
     setCity(profile.city ?? '')
     setBirthCity(profile.birth_city ?? '')
-    setBirthDate(profile.birth_date ?? '')
+    setBirthDate(isoToDateText(profile.birth_date))
     setInterests(profile.interests)
     setInterestDraft('')
     setMessage(null)
@@ -115,7 +116,7 @@ export function MyProfile({
       bio: bio.trim() ? bio.trim() : null,
       city: city.trim() ? city.trim() : null,
       birth_city: birthCity.trim() ? birthCity.trim() : null,
-      birth_date: /^\d{4}-\d{2}-\d{2}$/.test(birthDate) ? birthDate : null,
+      birth_date: dateTextToIso(birthDate),
       interests,
     })
 
@@ -301,11 +302,15 @@ export function MyProfile({
           <label htmlFor="profile-birth-date">Data de aniversário</label>
           <input
             id="profile-birth-date"
-            type="date"
+            type="text"
+            inputMode="numeric"
+            autoComplete="bday"
+            placeholder="dd/mm/aaaa"
+            maxLength={10}
             value={birthDate}
-            max={new Date().toISOString().slice(0, 10)}
-            onChange={(event) => setBirthDate(event.target.value)}
+            onChange={(event) => setBirthDate(maskDateText(event.target.value))}
           />
+          {birthDate.length === 10 && !dateTextToIso(birthDate) && <p className="auth-error">Confira a data: use dia/mês/ano, por exemplo 15/08/1985.</p>}
 
           <label htmlFor="profile-bio">Sobre você</label>
           <textarea

@@ -55,7 +55,7 @@ interface CommunityMembersPanelProps {
    *  topo do Painel (ProfessionalPanel). Mantido na assinatura só para não
    *  mexer na cadeia de props; não é mais usado aqui. */
   onInvite: (email: string, fullName: string) => Promise<InviteMemberResult>
-  onAdd: (email: string) => Promise<AddMemberResult>
+  onAdd: (phone: string) => Promise<AddMemberResult>
 }
 
 /** Linha somente-leitura para membros bloqueados: avatar, nome, data, status. */

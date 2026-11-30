@@ -159,7 +159,7 @@ export const TOUR_STEPS: TourStep[] = [
     },
   {
     targets: ['.home-fluir'],
-    title: 'Fluir & Florescer',
+    title: 'Métodos de Emagrecimento',
     text: 'Os pacotes de emagrecimento da nutricionista. Toque em um card para ver a descrição, o valor e as formas de pagamento, e em Saiba mais para falar com ela no WhatsApp. Quem contrata um plano de emagrecimento tem o Círcula 100% grátis.',
     optional: true,
     gesture: 'tap',

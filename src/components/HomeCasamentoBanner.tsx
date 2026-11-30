@@ -14,7 +14,8 @@ const PIECES = [
   { x: 0, y: 46.5, w: 37, h: 43.5 },
 ]
 // Sem moldura: só uma sombra leve embaixo dos pedaços da fileira de baixo.
-const BOTTOM_ROW = PIECES.filter((p) => p.y > 0 && p.y + p.h === 90)
+// 30/11/2026: o pedaço grande (que vai de cima a baixo) também ganha a sombra embaixo, com ou sem imagem
+const BOTTOM_ROW = PIECES.filter((p) => p.y + p.h === 90)
 const R = 6
 
 export function HomeCasamentoBanner({ image, onOpen }: { image: string | null; onOpen: () => void }) {

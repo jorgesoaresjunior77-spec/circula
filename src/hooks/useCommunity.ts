@@ -113,10 +113,11 @@ export function useCommunity(profile: Profile | null) {
     return { error: null }
   }
 
-  async function addMember(communityId: string, email: string): Promise<AddMemberResult> {
-    const { data, error: searchError } = await supabase.rpc('find_member_by_email', {
+  // O login é o celular: a membro é achada pelo celular de acesso (30/11/2026).
+  async function addMember(communityId: string, phone: string): Promise<AddMemberResult> {
+    const { data, error: searchError } = await supabase.rpc('find_member_by_phone', {
       p_community_id: communityId,
-      p_email: email,
+      p_phone: phone,
     })
 
     if (searchError) {

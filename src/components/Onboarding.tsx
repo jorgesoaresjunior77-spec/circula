@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { OnboardingAnswers, Profile, ProfileUpdateInput } from '../types/profile'
 import { TrialNotice } from './TrialNotice'
+import { dateTextToIso, isoToDateText, maskDateText } from '../lib/dateText'
 import {
   ONBOARDING_CURRENT_MOMENT_OPTIONS,
   ONBOARDING_INTEREST_TOPICS,
@@ -40,7 +41,7 @@ export function Onboarding({ profile, onUpdateProfile, onDone, onStartTour }: On
   const [preferredName, setPreferredName] = useState('')
   const [birthCity, setBirthCity] = useState(profile.birth_city ?? '')
   const [currentCity, setCurrentCity] = useState(profile.city ?? '')
-  const [birthDate, setBirthDate] = useState(profile.birth_date ?? '')
+  const [birthDate, setBirthDate] = useState(isoToDateText(profile.birth_date))
   const [currentMoment, setCurrentMoment] = useState('')
   const [interestTopics, setInterestTopics] = useState<string[]>([])
   const [participation, setParticipation] = useState<string[]>([])
@@ -80,7 +81,8 @@ export function Onboarding({ profile, onUpdateProfile, onDone, onStartTour }: On
     }
     if (birthCity.trim()) patch.birth_city = birthCity.trim()
     if (currentCity.trim()) patch.city = currentCity.trim()
-    if (/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) patch.birth_date = birthDate
+    const birthIso = dateTextToIso(birthDate)
+    if (birthIso) patch.birth_date = birthIso
     if (interestTopics.length > 0) {
       const merged = new Set([...profile.interests, ...interestTopics])
       patch.interests = [...merged]
@@ -167,11 +169,14 @@ export function Onboarding({ profile, onUpdateProfile, onDone, onStartTour }: On
               <label className="onboarding-field">
                 Data de aniversário
                 <input
-                  type="date"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="bday"
+                  placeholder="dd/mm/aaaa"
+                  maxLength={10}
                   className="onboarding-input"
                   value={birthDate}
-                  max={new Date().toISOString().slice(0, 10)}
-                  onChange={(e) => setBirthDate(e.target.value)}
+                  onChange={(e) => setBirthDate(maskDateText(e.target.value))}
                 />
               </label>
             </>

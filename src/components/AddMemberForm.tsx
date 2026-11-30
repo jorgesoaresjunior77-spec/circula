@@ -3,11 +3,12 @@ import type { FormEvent } from 'react'
 import type { AddMemberResult } from '../types/community'
 
 interface AddMemberFormProps {
-  onAdd: (email: string) => Promise<AddMemberResult>
+  /** Celular de login da membro (DDD + número). */
+  onAdd: (phone: string) => Promise<AddMemberResult>
 }
 
 export function AddMemberForm({ onAdd }: AddMemberFormProps) {
-  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null,
@@ -18,7 +19,7 @@ export function AddMemberForm({ onAdd }: AddMemberFormProps) {
     setLoading(true)
     setMessage(null)
 
-    const result = await onAdd(email)
+    const result = await onAdd(phone)
 
     setLoading(false)
 
@@ -28,7 +29,7 @@ export function AddMemberForm({ onAdd }: AddMemberFormProps) {
           type: 'success',
           text: `${result.fullName ?? 'Participante'} foi adicionada à comunidade.`,
         })
-        setEmail('')
+        setPhone('')
         break
       case 'already_member':
         setMessage({ type: 'error', text: 'Essa mulher já faz parte desta comunidade.' })
@@ -36,7 +37,7 @@ export function AddMemberForm({ onAdd }: AddMemberFormProps) {
       case 'not_found':
         setMessage({
           type: 'error',
-          text: 'Não encontramos nenhuma conta com esse e-mail no Círcula.',
+          text: 'Não encontramos nenhuma conta com esse celular no Círcula.',
         })
         break
       case 'error':
@@ -50,12 +51,14 @@ export function AddMemberForm({ onAdd }: AddMemberFormProps) {
       <h3>Adicionar mulher</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="member-email">E-mail</label>
+        <label htmlFor="member-phone">Celular (o login dela)</label>
         <input
-          id="member-email"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          id="member-phone"
+          type="tel"
+          inputMode="tel"
+          placeholder="(51) 99999-9999"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
           required
         />
 
@@ -65,7 +68,7 @@ export function AddMemberForm({ onAdd }: AddMemberFormProps) {
           </p>
         )}
 
-        <button type="submit" disabled={loading || !email.trim()}>
+        <button type="submit" disabled={loading || phone.replace(/[^0-9]/g, '').length < 10}>
           {loading ? 'Buscando...' : 'Adicionar'}
         </button>
       </form>

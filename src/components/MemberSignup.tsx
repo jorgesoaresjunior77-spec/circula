@@ -174,7 +174,7 @@ export function MemberSignup({ token, onHaveAccount }: MemberSignupProps) {
           />
           <p className="auth-hint">{LOGIN_PHONE_HINT}</p>
 
-          <label htmlFor="member-signup-email">E-mail (para o seu cadastro)</label>
+          <label htmlFor="member-signup-email">E-mail (só para recuperar a senha; o seu acesso é o celular)</label>
           <input
             id="member-signup-email"
             type="email"

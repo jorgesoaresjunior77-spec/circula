@@ -329,3 +329,55 @@ select:not([multiple]):disabled {
 .cart-item--base label {
   opacity: 0.95;
 }
+
+/* ==========================================================================
+   Rodada 30/11 (E1)
+   ========================================================================== */
+
+/* ---- Capa (topo, abaixo do "Bom dia"): esmaecimento em curva suave, sem a linha da quebra seca ---- */
+.hero-bg {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 56%,
+    rgba(0, 0, 0, 0.97) 61%,
+    rgba(0, 0, 0, 0.9) 66%,
+    rgba(0, 0, 0, 0.78) 71%,
+    rgba(0, 0, 0, 0.62) 76%,
+    rgba(0, 0, 0, 0.44) 81%,
+    rgba(0, 0, 0, 0.27) 86%,
+    rgba(0, 0, 0, 0.13) 91%,
+    rgba(0, 0, 0, 0.04) 96%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 56%,
+    rgba(0, 0, 0, 0.97) 61%,
+    rgba(0, 0, 0, 0.9) 66%,
+    rgba(0, 0, 0, 0.78) 71%,
+    rgba(0, 0, 0, 0.62) 76%,
+    rgba(0, 0, 0, 0.44) 81%,
+    rgba(0, 0, 0, 0.27) 86%,
+    rgba(0, 0, 0, 0.13) 91%,
+    rgba(0, 0, 0, 0.04) 96%,
+    transparent 100%
+  ) !important;
+}
+
+/* ---- Meu Chef, Lista de Compras, Exercício e Diário: borda preta fina e discreta ---- */
+.home-pair .menu-banner-wrap .menu-banner-photo {
+  box-shadow:
+    0 0 0 1px rgba(20, 16, 14, 0.55),
+    0 2px 4px rgba(50, 32, 22, 0.18),
+    0 7px 12px -4px rgba(50, 32, 22, 0.3) !important;
+}
+
+/* ---- Nutri (membros): frase do "Em breve" ---- */
+.nutri-coming-soon-text {
+  margin: 10px 0 0;
+  font-size: 16px;
+  text-align: center;
+  color: #6a4f40;
+}

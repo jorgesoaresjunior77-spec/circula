@@ -333,7 +333,7 @@ export function Login() {
               />
               <p className="auth-hint">{LOGIN_PHONE_HINT}</p>
   
-              <label htmlFor="signup-email">E-mail (para o seu cadastro)</label>
+              <label htmlFor="signup-email">E-mail (só para recuperar a senha; o seu acesso é o celular)</label>
               <input
                 id="signup-email"
                 type="email"
@@ -441,7 +441,7 @@ export function Login() {
               setError(null)
             }}
           >
-            {useEmail ? 'Entrar com o celular' : 'Entrar com e-mail'}
+            {useEmail ? 'Entrar com o celular' : 'Conta antiga sem celular? Entrar com e-mail'}
           </button>
         </form>
       </section>

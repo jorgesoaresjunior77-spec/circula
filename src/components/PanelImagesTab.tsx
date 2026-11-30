@@ -122,7 +122,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'fluir',
-    title: 'Início · Fluir & Florescer (pacotes de emagrecimento)',
+    title: 'Início · Métodos de Emagrecimento (cards do Fluir & Florescer)',
     summary: 'Os 3 cards que giram: frente, verso e o texto de cada pacote.',
     note: 'Não é vendido no app: o botão “Saiba mais” leva ao WhatsApp da nutricionista.',
     extra: ({ communityId, profileId }) => <FluirPackagesEditor communityId={communityId} profileId={profileId} />,
@@ -215,7 +215,7 @@ function SlotRow({
 export function PanelImagesTab({ communityId, profileId }: { communityId: string; profileId: string; onOpenCity?: () => void }) {
   const { images, loading, setImage, clearImage } = useCommunityCardImages(communityId)
   const [errorKey, setErrorKey] = useState<CommunityCardKey | null>(null)
-  const [openId, setOpenId] = useState<string | null>('cards-menu')
+  const [openId, setOpenId] = useState<string | null>(null) // todas as seções começam fechadas (30/11/2026)
 
   async function handleChange(key: CommunityCardKey, path: string) {
     setErrorKey(null)

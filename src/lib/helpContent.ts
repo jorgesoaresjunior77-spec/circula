@@ -154,7 +154,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: 'ap-2',
         q: 'Quanto custa o Círcula Premium?',
-        a: 'Preço de lançamento: R$ 49,90 por mês para quem assinar até 30/11/2026 às 23:59:59. A partir de 01/12/2026, R$ 59,90 por mês. No semestral e no anual sai ainda mais em conta: com o preço de lançamento, R$ 239,52 por 6 meses (20% a menos) e R$ 389,22 por 12 meses (35% a menos).',
+        a: 'Preço de lançamento: R$ 49,90 por mês para quem assinar até 31/12/2026 às 23:59:59. A partir de 01/01/2027, R$ 59,90 por mês. No semestral e no anual sai ainda mais em conta: com o preço de lançamento, R$ 239,52 por 6 meses (20% a menos) e R$ 389,22 por 12 meses (35% a menos).',
         k: 'premium preço 49,90 59,90 lançamento valor',
       },
       {
@@ -738,7 +738,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: 'pv-5',
         q: 'Como solicitar a exclusão dos meus dados?',
-        a: 'Peça à nutricionista pelo Help Nutri, informando o seu e-mail de cadastro. O tratamento dos dados segue a Política de Privacidade do Círcula.',
+        a: 'Peça à nutricionista pelo Help Nutri, informando o celular que você usa para entrar. O tratamento dos dados segue a Política de Privacidade do Círcula.',
         k: 'excluir dados apagar lgpd remover informações',
       },
     ],

@@ -149,9 +149,9 @@ const MONTHLY: Record<AddonPlanKey, number> = {
   premium: 5990,
 }
 
-// Círcula Premium: R$ 49,90 por mês para quem assina até 30/11/2026 (horário de Brasília); a partir de 01/12/2026, R$ 59,90.
+// Círcula Premium: R$ 49,90 por mês para quem assina até 31/12/2026 (horário de Brasília); a partir de 01/01/2027, R$ 59,90.
 // Semestral e anual mantêm 20% e 35% de desconto sobre o mensal de cada fase.
-export const PREMIUM_PROMO_ENDS_AT = '2026-12-01T00:00:00-03:00'
+export const PREMIUM_PROMO_ENDS_AT = '2027-01-01T00:00:00-03:00'
 const PREMIUM_PROMO: Record<AsaasCycle, number> = { MONTHLY: 4990, SEMIANNUALLY: 23952, YEARLY: 38922 } // 4990 × 6 × 0,80 e × 12 × 0,65
 const PREMIUM_REGULAR: Record<AsaasCycle, number> = { MONTHLY: 5990, SEMIANNUALLY: 28752, YEARLY: 46722 }
 

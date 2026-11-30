@@ -18,7 +18,7 @@ const PERGUNTAS: { id: string; pergunta: string; resposta: string }[] = [
   {
     id: 'cadastro',
     pergunta: 'Como preencho o cadastro?',
-    resposta: 'É rápido: seu nome, telefone, e-mail e uma senha. Depois, é só aceitar os termos e criar o acesso. Se o e-mail pedir confirmação, é só abrir a mensagem que enviamos.',
+    resposta: 'É rápido: seu nome, o celular (que vira o seu acesso), um e-mail para recuperar a senha e uma senha. Depois, é só aceitar os termos e criar o acesso. Se o e-mail pedir confirmação, é só abrir a mensagem que enviamos.',
   },
   {
     id: 'dados',
