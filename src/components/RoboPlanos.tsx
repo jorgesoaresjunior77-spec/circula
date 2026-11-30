@@ -211,7 +211,10 @@ export function LiviPorQue({
   return (
     <aside className="livi-porque" aria-label="Por que assinar? Respostas da Livi">
       <div className="livi-porque-head">
-        <RoboGuia cena="feliz" tamanho={64} mudo />
+        {/* só a cabeça da Livi, um pouco maior (30/11/2026) */}
+        <span className="livi-head-crop" aria-hidden="true">
+          <RoboGuia cena="feliz" tamanho={170} mudo />
+        </span>
         <p>
           <strong>Sou a Livi.</strong> Separei as dúvidas que mais recebo sobre os planos:
         </p>

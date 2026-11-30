@@ -66,7 +66,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-greeting', '#tour-nav-desktop-inicio', '#tour-nav-mobile-inicio'],
     title: 'Página inicial',
-    text: 'Tudo começa aqui. Esta é a sua página inicial: ela reúne os atalhos do dia, os Círculos, a revista, as receitas e tudo o que há de novo na comunidade. No alto, abaixo do Sair, fica a previsão do tempo da sua cidade: toque nela para ver os próximos dias. Role a página para baixo para conhecer cada parte.',
+    text: 'Tudo começa aqui. Esta é a sua página inicial: ela reúne os atalhos do dia, os Círculos, a revista, as receitas e tudo o que há de novo na comunidade. No alto, abaixo do Sair, fica a previsão do tempo, que segue a localização do seu celular: toque nela para ver os próximos dias. Role a página para baixo para conhecer cada parte.',
     cena: 'boas-vindas',
     som: 'boasvindas',
   },
@@ -118,7 +118,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-wheel'],
     title: 'Mais conteúdos',
-    text: 'No menu que rola, toque em Dicas de leitura, Respiração, Playlist, Wellness, Dicas de Séries / Filmes (filtre por tipo, gênero, faixa etária e plataforma) ou Dicas de Viagem (destinos por estado, cidade e para quem viaja). O Carro em Dia reúne mais de 80 dúvidas e respostas sobre carro (pneu, bateria, freio, documentação, multas, segurança e mais), organizadas por assunto e com busca, e a Tabela FIPE para ver o valor atual de um carro pela marca, modelo e ano. Nas Dicas de Viagem, cada estado aparece com a bandeira dele. E o Rachei divide a conta do restaurante ou da viagem sem confusão.',
+    text: 'No menu que rola, toque em Dicas de leitura, Respiração, Playlist, Wellness, Dicas de Séries / Filmes (filtre por tipo, gênero, faixa etária e plataforma) ou Dicas de Viagem (destinos por estado, cidade e para quem viaja). O Carro em Dia reúne mais de 80 dúvidas e respostas sobre carro (pneu, bateria, freio, documentação, multas, segurança e mais), organizadas por assunto e com busca, a Tabela FIPE para ver o valor atual de um carro pela marca, modelo e ano e a simulação de Financiamento (entrada, parcelas e juros). Nas Dicas de Viagem, cada estado aparece com a bandeira e a foto de um lugar famoso. E o Rachei divide a conta do restaurante ou da viagem sem confusão.',
     optional: true,
     gesture: 'tap',
   },
@@ -200,7 +200,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['#tour-nav-mobile-feed', '#tour-nav-desktop-feed'],
     title: 'Feed',
-    text: 'Aqui ficam as conversas da comunidade, com um bom dia todo dia às 5h (da Nutri Marluce, do Círcula ou do Fluir & Florescer). Publique, curta, comente, responda e vote nas enquetes.',
+    text: 'Aqui ficam as conversas da comunidade, com um bom dia todo dia às 5h (da Nutri Marluce, do Círcula ou do Fluir & Florescer). Publique, curta, comente, responda e crie enquetes (também dentro dos Círculos). Todo dia às 18h chega uma Dica do Círcula, com um botão que leva direto à função.',
   },
   {
     targets: ['#tour-nav-mobile-ajuda', '#tour-nav-desktop-ajuda'],

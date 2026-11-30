@@ -74,14 +74,18 @@ describe('Montar lista com minhas receitas', () => {
     const { api } = fakeApi()
     const r2 = { ...r1, servings: 2 }
     render(<RecipeToList recipes={[r2]} fixed={r2} api={api} onClose={() => {}} onDone={() => {}} />)
-    expect(screen.getByText(/Esta receita é para/)).toBeInTheDocument()
+    expect(screen.getByText(/ingredientes para atender/)).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText(/Pessoas/), { target: { value: '4' } })
     expect(screen.getByText(/4 un/)).toBeInTheDocument()
   })
 
-  it('avisa que a revisão dos itens vem na próxima etapa', () => {
+  it('na receita aberta mostra só os itens dela; o aviso da próxima etapa fica na montagem com várias receitas', () => {
     const { api } = fakeApi()
-    render(<RecipeToList recipes={[r1]} fixed={r1} api={api} onClose={() => {}} onDone={() => {}} />)
+    const { unmount } = render(<RecipeToList recipes={[r1]} fixed={r1} api={api} onClose={() => {}} onDone={() => {}} />)
+    expect(screen.queryByText(/Na próxima etapa/)).toBeNull()
+    expect(screen.getByText('Itens da receita')).toBeInTheDocument()
+    unmount()
+    render(<RecipeToList recipes={[r1]} api={api} onClose={() => {}} onDone={() => {}} />)
     expect(screen.getByText('Na próxima etapa, você poderá revisar, adicionar ou remover itens da sua lista de compras.')).toBeInTheDocument()
   })
 

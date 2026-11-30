@@ -1,0 +1,191 @@
+{
+  "AC": {
+    "lugar": "Palácio Rio Branco (Acre)",
+    "arquivo": "PRioBranco.jpg",
+    "autor": "Foto: Sérgio Vale/Secom",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:PRioBranco.jpg"
+  },
+  "AL": {
+    "lugar": "Maragogi",
+    "arquivo": "Maragogi_Alagoas_Brasil.jpg",
+    "autor": "Tiago Leite",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Maragogi_Alagoas_Brasil.jpg"
+  },
+  "AP": {
+    "lugar": "Fortaleza de São José de Macapá",
+    "arquivo": "Fortaleza_de_São_José_de_Macapá.jpg",
+    "autor": "Athena Vieira",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Fortaleza_de_S%C3%A3o_Jos%C3%A9_de_Macap%C3%A1.jpg"
+  },
+  "AM": {
+    "lugar": "Teatro Amazonas",
+    "arquivo": "Noite_no_Teatro_Amazonas_(cropped).jpg",
+    "autor": "Susan Valentim",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Noite_no_Teatro_Amazonas_(cropped).jpg"
+  },
+  "BA": {
+    "lugar": "Elevador Lacerda",
+    "arquivo": "Elevador_Lacerda_7610.jpg",
+    "autor": "Paul R. Burley",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Elevador_Lacerda_7610.jpg"
+  },
+  "CE": {
+    "lugar": "Parque Nacional de Jericoacoara",
+    "arquivo": "Pedra_Furada_de_Jericoacoara_-_Ceará.jpg",
+    "autor": "Rosanetur from Rio de Janeiro, Brazil",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Pedra_Furada_de_Jericoacoara_-_Cear%C3%A1.jpg"
+  },
+  "DF": {
+    "lugar": "Catedral Metropolitana de Brasília",
+    "arquivo": "Catedral_Metropolitana_de_Brasilia.jpg",
+    "autor": "Tissiana de A. de Souza",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg"
+  },
+  "ES": {
+    "lugar": "Convento da Penha",
+    "arquivo": "Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vitória_ao_fundo.jpg",
+    "autor": "Tavelini",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg"
+  },
+  "GO": {
+    "lugar": "Parque Nacional da Chapada dos Veadeiros",
+    "arquivo": "Chapada_Veadeiros,_Alto_Paraiso_GO_-_40252529604.jpg",
+    "autor": "MTur Destinos",
+    "licenca": "Public domain",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Chapada_Veadeiros%2C_Alto_Paraiso_GO_-_40252529604.jpg"
+  },
+  "MA": {
+    "lugar": "Parque Nacional dos Lençóis Maranhenses",
+    "arquivo": "Lençóis_Maranhenses_2018.jpg",
+    "autor": "Julius Dadalti",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Len%C3%A7%C3%B3is_Maranhenses_2018.jpg"
+  },
+  "MT": {
+    "lugar": "Parque Nacional da Chapada dos Guimarães",
+    "arquivo": "Crista_de_Galo.jpg",
+    "autor": "Chostakovis",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Crista_de_Galo.jpg"
+  },
+  "MG": {
+    "lugar": "Ouro Preto",
+    "arquivo": "Ouro_Preto,_Brazil,_2011_(cropped).jpg",
+    "autor": "Rosino",
+    "licenca": "CC BY-SA 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Ouro_Preto%2C_Brazil%2C_2011_(cropped).jpg"
+  },
+  "PA": {
+    "lugar": "Theatro da Paz",
+    "arquivo": "Teatro_da_Paz_3.jpg",
+    "autor": "João paulo da costa guimarães",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Teatro_da_Paz_3.jpg"
+  },
+  "PB": {
+    "lugar": "Ponta do Seixas",
+    "arquivo": "Ponta_do_Seixas_João_Pessoa.jpg",
+    "autor": "irene nobrega",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Ponta_do_Seixas_Jo%C3%A3o_Pessoa.jpg"
+  },
+  "PR": {
+    "lugar": "Cataratas do Iguaçu",
+    "arquivo": "Aerial_Foz_de_Iguaçu_26_Nov_2005.jpg",
+    "autor": "Mariordo (Mario Roberto Durán Ortiz)",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg"
+  },
+  "PE": {
+    "lugar": "Fernando de Noronha",
+    "arquivo": "EDUARDO_MURUCI_-_BAIA_DOS_PORCOS-(recorte).jpg",
+    "autor": "Eduardo Muruci",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:EDUARDO_MURUCI_-_BAIA_DOS_PORCOS-(recorte).jpg"
+  },
+  "PI": {
+    "lugar": "Parque Nacional da Serra da Capivara",
+    "arquivo": "Pedra_Furada_-_Serra_da_Capivara_I.jpg",
+    "autor": "Artur Warchavchik",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Pedra_Furada_-_Serra_da_Capivara_I.jpg"
+  },
+  "RJ": {
+    "lugar": "Cristo Redentor",
+    "arquivo": "Christ_the_Redeemer_-_Cristo_Redentor.jpg",
+    "autor": "Arne Müseler",
+    "licenca": "CC BY-SA 3.0 de",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg"
+  },
+  "RN": {
+    "lugar": "Morro do Careca",
+    "arquivo": "Morro_do_Careca2.jpg",
+    "autor": "Luiz Antonio Mendes",
+    "licenca": "CC BY-SA 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Morro_do_Careca2.jpg"
+  },
+  "RS": {
+    "lugar": "Gramado",
+    "arquivo": "Panorama_of_Centro_de_Gramado_at_night_(24884860720).jpg",
+    "autor": "Felipe Valduga from Porto Alegre, Brazil",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Panorama_of_Centro_de_Gramado_at_night_(24884860720).jpg"
+  },
+  "RO": {
+    "lugar": "Estrada de Ferro Madeira-Mamoré",
+    "arquivo": "Estação_Locomotiva_18.jpg",
+    "autor": "Seravattavares",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_Locomotiva_18.jpg"
+  },
+  "SC": {
+    "lugar": "Ponte Hercílio Luz",
+    "arquivo": "Ponte_Hercílio_Luz_FREITASFOTOS_002.jpg",
+    "autor": "FREITASFOTOS",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Ponte_Herc%C3%ADlio_Luz_FREITASFOTOS_002.jpg"
+  },
+  "SP": {
+    "lugar": "Avenida Paulista",
+    "arquivo": "Vista_da_Avenida_Paulista_-_Sesc_Avenida_Paulista_por_Rodrigo_Tetsuo_Argenton_(1).jpg",
+    "autor": "Rodrigo Tetsuo Argenton",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Vista_da_Avenida_Paulista_-_Sesc_Avenida_Paulista_por_Rodrigo_Tetsuo_Argenton_(1).jpg"
+  },
+  "TO": {
+    "lugar": "Jalapão",
+    "arquivo": "Terras_Altas_do_Brasil.jpg",
+    "autor": "Gabriel Castaldini",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Terras_Altas_do_Brasil.jpg"
+  },
+  "MS": {
+    "lugar": "Bonito (Mato Grosso do Sul)",
+    "arquivo": "Abismo_Anhumas,_Bonito,_MS.JPG",
+    "autor": "Caio Vilela",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Abismo_Anhumas%2C_Bonito%2C_MS.JPG"
+  },
+  "RR": {
+    "lugar": "Monte Roraima",
+    "arquivo": "Roraima3_(79).JPG",
+    "autor": "Paolo Costa Baldi",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Roraima3_(79).JPG"
+  },
+  "SE": {
+    "lugar": "Ponte Construtor João Alves",
+    "arquivo": "Ponte_Aracaju-Barra.jpg",
+    "autor": "Tito Garcez",
+    "licenca": "Public domain",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Ponte_Aracaju-Barra.jpg"
+  }
+}

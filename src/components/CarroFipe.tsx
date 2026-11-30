@@ -37,6 +37,7 @@ export function CarroFipe() {
   const [modelo, setModelo] = useState('')
   const [ano, setAno] = useState('')
   const [filtro, setFiltro] = useState('')
+  const [buscaMarca, setBuscaMarca] = useState('')
   const [valor, setValor] = useState<Valor | null>(null)
   const [carregando, setCarregando] = useState<string | null>('marcas')
   const [erro, setErro] = useState<string | null>(null)
@@ -101,6 +102,13 @@ export function CarroFipe() {
       .finally(() => setCarregando(null))
   }
 
+  const marcasVisiveis = useMemo(() => {
+    const f = norm(buscaMarca.trim())
+    const lista = f ? marcas.filter((m) => norm(m.nome).includes(f)) : marcas
+    // a marca já escolhida continua na lista, mesmo fora do filtro
+    return marca && !lista.some((m) => m.codigo === marca) ? [...marcas.filter((m) => m.codigo === marca), ...lista] : lista
+  }, [marcas, buscaMarca, marca])
+
   const modelosVisiveis = useMemo(() => {
     const f = norm(filtro.trim())
     return f ? modelos.filter((m) => norm(m.nome).includes(f)) : modelos
@@ -111,10 +119,25 @@ export function CarroFipe() {
       <p className="home-muted">Consulte o valor de mercado de um carro pela Tabela FIPE: escolha a marca, o modelo e o ano.</p>
 
       <label className="fin-campo">
+        <span>Escreva a marca</span>
+        <input
+          value={buscaMarca}
+          onChange={(e) => {
+            const v = e.target.value
+            setBuscaMarca(v)
+            // escreveu o nome inteiro de uma marca: já escolhe
+            const exata = marcas.find((m) => norm(m.nome) === norm(v.trim()))
+            if (exata && exata.codigo !== marca) escolherMarca(exata.codigo)
+          }}
+          placeholder="Ex.: Volkswagen, Fiat, Chevrolet"
+          autoComplete="off"
+        />
+      </label>
+      <label className="fin-campo">
         <span>Marca</span>
         <select value={marca} onChange={(e) => escolherMarca(e.target.value)} disabled={marcas.length === 0}>
-          <option value="">{carregando === 'marcas' ? 'Carregando…' : 'Escolha a marca'}</option>
-          {marcas.map((m) => (
+          <option value="">{carregando === 'marcas' ? 'Carregando…' : `Escolha a marca (${marcasVisiveis.length})`}</option>
+          {marcasVisiveis.map((m) => (
             <option key={m.codigo} value={m.codigo}>
               {m.nome}
             </option>

@@ -165,8 +165,8 @@ function dialTexture(track: Track): CanvasTexture {
   c.translate(cx, cx)
   for (let i = 0; i < 60; i++) {
     if (i % 5) {
-      c.fillStyle = '#8f8f8a'
-      c.fillRect(-2, -cx * 0.93, 4, cx * 0.05)
+      c.fillStyle = '#55534e'
+      c.fillRect(-4, -cx * 0.95, 8, cx * 0.085)
     }
     c.rotate((Math.PI * 2) / 60)
   }

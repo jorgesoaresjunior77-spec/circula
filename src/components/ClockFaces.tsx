@@ -98,7 +98,7 @@ export function SwissFace({ h, m, className }: FaceProps) {
       {/* trilho dos minutos */}
       {Array.from({ length: 60 }, (_, i) =>
         i % 5 === 0 ? null : (
-          <line key={i} x1="50" y1="12.4" x2="50" y2="14.2" stroke="#9a9a96" strokeWidth="0.45" transform={`rotate(${i * 6} 50 50)`} />
+          <line key={i} x1="50" y1="12" x2="50" y2="15" stroke="#55534e" strokeWidth="0.8" transform={`rotate(${i * 6} 50 50)`} />
         ),
       )}
       {/* índices das horas em ouro (o das 12 duplo) */}

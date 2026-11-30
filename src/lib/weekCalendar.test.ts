@@ -71,12 +71,12 @@ describe('weekTitle — mês e ano da primeira linha', () => {
   })
 
   it('semana que atravessa dois meses', () => {
-    expect(weekTitle(weekDays({ year: 2026, month: 10, day: 29 }))).toBe('Outubro · Novembro 2026')
+    expect(weekTitle(weekDays({ year: 2026, month: 10, day: 29 }))).toBe('Out - Nov 2026')
   })
 
   it('semana que atravessa o ano', () => {
     expect(weekTitle(weekDays({ year: 2026, month: 12, day: 31 }))).toBe(
-      'Dezembro 2026 · Janeiro 2027',
+      'Dez 2026 - Jan 2027',
     )
   })
 })

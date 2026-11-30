@@ -61,6 +61,8 @@ export default function Clock3D({ onFail, variant = 'classico' }: Props) {
         const pinMat = track(new MeshPhysicalMaterial({ color: 0xd9b89f, metalness: 0.7, roughness: 0.25 }))
 
         const watch = new Group()
+        // tamanho de cada modelo (30/11/2026): o clássico menor (volta ao de antes) e o ouro rosé e o suíço um pouco maiores
+        watch.scale.setScalar(variant === 'classico' ? 0.86 : variant === 'rose' ? 1.08 : 1.1)
         scene.add(watch)
 
         // Rosé digital e suíço: outro corpo, o mesmo balanço e a mesma inclinação pelo dedo.

@@ -502,7 +502,6 @@
 .reading-detail-backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  touch-action: none;
 }
 .reading-detail {
   overflow-x: hidden !important;

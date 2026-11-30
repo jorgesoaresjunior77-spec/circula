@@ -10,6 +10,7 @@ import type { TravelImageKind } from '../hooks/useTravelImages'
 import { CoverImageInput } from './CoverImageInput'
 import { PriceEditor } from './PriceEditor'
 import { PRODUCTS, formatBrl } from '../lib/plansCatalog'
+import { TravelPhotoCredits } from './TravelPhotoCredits'
 import { BR_STATES, TRAVEL_AUDIENCES, audienceLabel, cityKey, distinctCities, filterPlaces, stateName } from '../lib/travel'
 import type { TravelPlace } from '../lib/travel'
 
@@ -73,13 +74,16 @@ interface CardProps {
   path: string | null
   /** Bandeira do estado (UF), no canto do card. */
   flag?: string
+  /** Foto padrão (ponto turístico do estado) quando a nutri não cadastrou imagem. */
+  fallback?: string
   onOpen: () => void
   /** Dona: mostra "Trocar imagem". */
   editable?: { communityId: string; uid: string; onSave: (path: string) => Promise<{ error: string | null }> }
 }
 
-function TravelCard({ label, sub, path, flag, onOpen, editable }: CardProps) {
-  const { url } = useSignedImageUrl(path)
+function TravelCard({ label, sub, path, flag, fallback, onOpen, editable }: CardProps) {
+  const { url: signed } = useSignedImageUrl(path)
+  const url = signed ?? (path ? null : fallback ?? null)
   const [editing, setEditing] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   return (
@@ -362,6 +366,7 @@ export function TravelPage({
                           label={s.name}
                           sub={s.uf}
                           flag={s.uf}
+                          fallback={`${import.meta.env.BASE_URL}estados/${s.uf}.webp`}
                           path={images.get('estado', s.uf)}
                           editable={editable('estado', s.uf)}
                           onOpen={() => {
@@ -371,6 +376,7 @@ export function TravelPage({
                         />
                       ))}
                     </div>
+                    <TravelPhotoCredits />
                     {items.length > 0 && (
                       <button type="button" className="tv-skip" onClick={() => setStep('lista')}>
                         Ver todos os destinos

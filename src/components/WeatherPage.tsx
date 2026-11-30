@@ -108,7 +108,19 @@ function CityPicker({ onPick, onCancel }: { onPick: (city: WeatherCity) => void;
 }
 
 export function WeatherPage() {
-  const { city, data, loading, error, setCity } = useWeather()
+  const { city, data, loading, error, setCity, locateMe, locating, gps } = useWeather()
+  const [gpsMsg, setGpsMsg] = useState<string | null>(null)
+  async function usarGps() {
+    setGpsMsg(null)
+    const ok = await locateMe()
+    if (!ok) setGpsMsg('Não foi possível pegar a localização. Confira se o Círcula tem permissão de localização no celular.')
+    setChanging(false)
+  }
+  const gpsButton = (
+    <button type="button" className="water-primary weather-gps-btn" onClick={() => void usarGps()} disabled={locating}>
+      {locating ? 'Localizando…' : 'Usar minha localização'}
+    </button>
+  )
   const [changing, setChanging] = useState(false)
 
   function pick(next: WeatherCity) {
@@ -120,7 +132,9 @@ export function WeatherPage() {
     return (
       <section className="weather-page">
         <h2>Previsão do tempo</h2>
-        <p className="water-note">Escolha a cidade para ver a previsão. Ela fica salva só neste aparelho.</p>
+        <p className="water-note">A previsão segue a localização do seu celular: quando você muda de cidade, ela muda junto. Se preferir, escolha uma cidade.</p>
+        {gpsButton}
+        {gpsMsg && <p className="auth-error">{gpsMsg}</p>}
         <CityPicker onPick={pick} />
       </section>
     )
@@ -143,6 +157,11 @@ export function WeatherPage() {
         )}
       </div>
 
+      <p className="home-muted weather-gps-note">
+        {gps ? 'Seguindo a localização do seu celular.' : 'Cidade escolhida por você. Toque em Usar minha localização para a previsão seguir o celular.'}
+      </p>
+      {!gps && gpsButton}
+      {gpsMsg && <p className="auth-error">{gpsMsg}</p>}
       {changing && <CityPicker onPick={pick} onCancel={() => setChanging(false)} />}
 
       {error && !data && (

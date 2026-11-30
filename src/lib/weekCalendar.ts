@@ -73,6 +73,8 @@ export function weekDays(
  * Semana que atravessa dois meses: "Outubro · Novembro 2026" (ou, se
  * também atravessa o ano, "Dezembro 2026 · Janeiro 2027").
  */
+const short = (m: number) => MONTH_LABELS[m - 1].slice(0, 3)
+
 export function weekTitle(days: CalendarDay[]): string {
   const first = days[0]
   const last = days[days.length - 1]
@@ -80,9 +82,10 @@ export function weekTitle(days: CalendarDay[]): string {
     return `${MONTH_LABELS[first.month - 1]} ${first.year}`
   }
   if (first.year === last.year) {
-    return `${MONTH_LABELS[first.month - 1]} · ${MONTH_LABELS[last.month - 1]} ${first.year}`
+    // virada de mês: os dois meses abreviados, para o título não crescer (ex.: Nov - Dez 2026)
+    return `${short(first.month)} - ${short(last.month)} ${first.year}`
   }
-  return `${MONTH_LABELS[first.month - 1]} ${first.year} · ${MONTH_LABELS[last.month - 1]} ${last.year}`
+  return `${short(first.month)} ${first.year} - ${short(last.month)} ${last.year}`
 }
 
 /** Dia (`YYYY-MM-DD`) -> partes numéricas. */

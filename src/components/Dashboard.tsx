@@ -73,6 +73,7 @@ import { sendToCarro } from '../lib/carro'
 import { HomeCommunityHeader } from './HomeCommunityHeader'
 import { cachedHeroPath, useCommunityCardImages } from '../hooks/useCommunityCardImages'
 import { MaternidadeContentPage, MaternidadePage } from './Maternidade'
+import { NAVIGATE_EVENT } from '../lib/appNavigate'
 import { CasamentoPage } from './CasamentoPage'
 import { FluirPage } from './Fluir'
 import { SnowGlobe, useHomeDecor } from './HomeDecor'
@@ -842,6 +843,21 @@ export function Dashboard({
     }
     onNavigate(key)
   }
+
+  // Botões dentro de posts (ex.: "Dica do Círcula" das 18h) abrem a tela pela chave.
+  const navigateRef = useRef(handleNavigate)
+  navigateRef.current = handleNavigate
+  useEffect(() => {
+    const onNav = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail
+      if (typeof key === 'string' && navItems.some((item) => item.key === key)) {
+        navigateRef.current(key as NavKey)
+        window.scrollTo({ top: 0 })
+      }
+    }
+    window.addEventListener(NAVIGATE_EVENT, onNav)
+    return () => window.removeEventListener(NAVIGATE_EVENT, onNav)
+  })
 
   // Correção dos cards de Círculos — abrir um card da faixa "Círculos"
   // da Home vai direto à página DAQUELE círculo (CircleDetail), não à

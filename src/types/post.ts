@@ -54,6 +54,9 @@ export interface Post {
   question_id: string | null
   title: string | null
   engagement_command_id: string | null
+  /** Dica do Círcula (18h): para onde o botão leva e o texto dele. */
+  cta_nav?: string | null
+  cta_label?: string | null
   author: PostAuthor | null
   /** Presente só quando post_type === 'garden_daily'. */
   garden_daily_post?: GardenDailyPostSummary | null

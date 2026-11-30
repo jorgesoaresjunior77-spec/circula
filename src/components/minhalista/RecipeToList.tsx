@@ -59,16 +59,16 @@ function PeopleBox({ base, factor, onFactor }: { base: number | null; factor: nu
       <p className="ml-people-title">
         {base ? (
           <>
-            Esta receita é para <strong>{base} {base === 1 ? 'pessoa' : 'pessoas'}</strong>.
+            O Círcula informa: esta receita tem ingredientes para atender <strong>{base} {base === 1 ? 'pessoa' : 'pessoas'}</strong>.
           </>
         ) : (
-          <>Esta receita está escrita para uma vez.</>
+          <>O Círcula informa: os ingredientes desta receita são para fazer a receita uma vez.</>
         )}
       </p>
       <p className="ml-people-help">
         {base
-          ? 'Vai cozinhar para mais pessoas? É só preencher aqui e o Círcula calcula a nova lista de compras.'
-          : 'Vai fazer mais? Preencha quantas vezes a receita (2 = o dobro) e o Círcula calcula a nova lista de compras.'}
+          ? 'Se quiser, informe o novo número de pessoas aqui e o Círcula recalcula os itens.'
+          : 'Se quiser fazer mais, informe quantas vezes a receita (2 = o dobro) e o Círcula recalcula os itens.'}
       </p>
       <label className="ml-people-field">
         <span>{base ? 'Pessoas' : 'Vezes a receita'}</span>
@@ -237,9 +237,11 @@ export function RecipeToList({ recipes, fixed = null, api, onClose, onDone, defa
           />
         )}
 
-        <p className="ml-next-step" role="note">
-          Na próxima etapa, você poderá revisar, adicionar ou remover itens da sua lista de compras.
-        </p>
+        {!fixed && (
+          <p className="ml-next-step" role="note">
+            Na próxima etapa, você poderá revisar, adicionar ou remover itens da sua lista de compras.
+          </p>
+        )}
 
         {withoutIngredients.length > 0 && (
           <p className="home-muted">
@@ -249,7 +251,8 @@ export function RecipeToList({ recipes, fixed = null, api, onClose, onDone, defa
 
         {drafts.length > 0 && (
           <>
-            <h4>Ingredientes ({chosen.length} de {drafts.length})</h4>
+            <h4>{fixed ? 'Itens da receita' : `Ingredientes (${chosen.length} de ${drafts.length})`}</h4>
+            {!fixed && (
             <div className="ml-actions">
               <button type="button" className="auth-link" onClick={() => setOff(new Set())}>
                 Marcar todos
@@ -258,7 +261,8 @@ export function RecipeToList({ recipes, fixed = null, api, onClose, onDone, defa
                 Desmarcar todos
               </button>
             </div>
-            <ul className="ml-ingredients">
+            )}
+            <ul className={`ml-ingredients${fixed ? ' ml-ingredients--cards' : ''}`}>
               {drafts.map((d, i) => {
                 const k = keyOf(d, i)
                 return (
@@ -278,7 +282,7 @@ export function RecipeToList({ recipes, fixed = null, api, onClose, onDone, defa
                       />
                       <span>
                         <strong>{d.name}</strong> · {formatQty(d.quantity, d.unit)}
-                        {d.source_recipe_title && <small> · {d.source_recipe_title}</small>}
+                        {!fixed && d.source_recipe_title && <small> · {d.source_recipe_title}</small>}
                       </span>
                     </label>
                   </li>

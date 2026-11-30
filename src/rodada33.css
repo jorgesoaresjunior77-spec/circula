@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Rodada 30/11/2026. Importado por último (depois do rodada32.css).
+   ========================================================================== */
+
+/* ---- Data embaixo do relógio: cinza, em todos os modelos ---- */
+.home-clock-date,
+.home-clock--rose .home-clock-date,
+.home-clock--suico .home-clock-date {
+  color: #8a8784 !important;
+}
+
+/* ---- Planos: só a cabeça da Livi, um pouco maior ---- */
+.livi-head-crop {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fff6ee, #f3e4d6);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 6px 14px -6px rgba(60, 40, 28, 0.35);
+}
+.livi-head-crop > .robo-guia {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  translate: -50% 0;
+}
+
+/* ---- Planos: espaço entre "Escolha como assinar", os cards 1 e 2 e o "Preço de lançamento" ---- */
+.plans-checkout > .plans-heading {
+  margin-bottom: 18px !important;
+}
+.plans-checkout .plans-options {
+  margin-bottom: 20px !important;
+}
+.plans-checkout .plans-promo {
+  margin-top: 0 !important;
+}
+
+/* ---- "Já está no seu Círcula": borda prata mais grossa, em destaque ---- */
+.plans-base {
+  border: 3px solid #c3c7cc !important;
+  box-shadow:
+    0 0 0 1px #eef0f2 inset,
+    0 0 0 1px rgba(120, 126, 134, 0.35),
+    0 10px 22px -12px rgba(60, 64, 70, 0.45) !important;
+}
+
+/* ---- Produtos avulsos: títulos com espaço dos cards; e depois de "O que você leva no Premium" ---- */
+.plans-group-title {
+  margin: 26px 0 14px !important;
+}
+.plans-group:first-of-type .plans-group-title {
+  margin-top: 14px !important;
+}
+.plans-heading + .plans-note {
+  margin-bottom: 12px;
+}
+.plans-included {
+  margin-bottom: 26px !important;
+}
+.plans-included + * {
+  margin-top: 22px !important;
+}
+
+/* ---- Planos (Início): a foto da Marluce esmaece nas 4 bordas, sem nenhuma borda reta ---- */
+.home-plans-wrap .home-plans-card--3d .plans3d-woman {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 46%, #000 62%, rgba(0, 0, 0, 0.6) 80%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 50% 52% at 50% 46%, #000 62%, rgba(0, 0, 0, 0.6) 80%, transparent 100%) !important;
+  -webkit-mask-composite: source-over !important;
+  mask-composite: add !important;
+}
+
+/* ---- Feed e Círculos: botão "Enquete" visível ao lado do campo de escrever ---- */
+.post-composer-invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.post-composer-invite .post-composer-invite-prompt {
+  flex: 1;
+  min-width: 0;
+}
+.post-composer-poll-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(125, 100, 79, 0.35);
+  border-radius: 999px;
+  background: #fffaf4;
+  color: #6a4f40;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+/* ---- "Dica do Círcula" (18h): selo e botão que leva à funcionalidade ---- */
+.post-badge--dica {
+  background: #e7f6f2 !important;
+  color: #1f6b5c !important;
+}
+.post-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8a6450, #6a4a38);
+  color: #fffaf4;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 6px 14px -8px rgba(60, 40, 28, 0.55);
+  cursor: pointer;
+}
+
+/* ---- Selects (listas de escolha) no padrão Círcula, em todo o app ---- */
+select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 46px;
+  padding: 10px 42px 10px 16px;
+  border: 1.5px solid rgba(160, 128, 100, 0.45);
+  border-radius: 14px;
+  background-color: #fffaf4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a4f40' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  color: #4b3428;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.9) inset, 0 3px 8px -5px rgba(60, 40, 28, 0.3);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+select:not([multiple]):focus-visible {
+  outline: none;
+  border-color: #a77b5c;
+  box-shadow: 0 0 0 3px rgba(199, 160, 128, 0.35);
+}
+select:not([multiple]):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---- Carro em Dia → Financiamento ---- */
+.fin-sim-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fin-sim-financiado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f6ede2;
+  color: #5b4336;
+}
+.fin-sim-financiado strong {
+  font-size: 18px;
+}
+.fin-sim-resumo {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  text-align: left;
+}
+.fin-sim-resumo div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(170, 140, 110, 0.2);
+}
+.fin-sim-resumo dt {
+  color: #8a7466;
+}
+.fin-sim-resumo dd {
+  margin: 0;
+  font-weight: 700;
+  color: #4b3428;
+}
+.fin-sim-nota {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fffaf4;
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.22);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #6b5236;
+}
+.fin-sim-nota p {
+  margin: 0;
+}
+
+/* ---- Livro: rolagem só na vertical e "Comprar o livro" sempre à vista no rodapé da janela ---- */
+.reading-detail {
+  max-height: calc(100dvh - 120px) !important;
+  padding-bottom: 12px !important;
+}
+.reading-detail .reading-buy {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 16px 0 0 !important;
+  box-shadow: 0 -10px 18px -6px rgba(251, 248, 242, 0.95), 0 8px 18px -8px rgba(60, 40, 28, 0.5);
+}
+.reading-detail-backdrop {
+  padding-bottom: calc(var(--bottom-nav-h, 84px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ---- Mom & Baby: a descrição do card cabe inteira dentro do card (em até 2 linhas equilibradas) ---- */
+.mat-card-copy {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 10px !important;
+  font-size: clamp(11px, 3.1vw, 13px) !important;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* ---- Fluir & Florescer: título e cards com o mesmo respiro dos outros títulos do Círcula ---- */
+.home-fluir > .home-group-title {
+  margin-bottom: 16px !important;
+}
+.home-fluir .home-fluir-row {
+  margin-top: 0 !important;
+}
+
+/* ---- Meu Chef: ocasião numa lista de escolha ---- */
+.menu-occasion {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-weight: 700;
+  color: #5b4336;
+}
+
+/* ---- Ingredientes da receita: cards bem visíveis, no estilo do modo supermercado ---- */
+.ml-ingredients--cards {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.ml-ingredients--cards li .ml-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid #d9c2a6;
+  background: linear-gradient(180deg, #ffffff, #fbf3e8);
+  box-shadow: 0 4px 10px -6px rgba(60, 40, 28, 0.35);
+  font-size: 15.5px;
+  color: #4b3428;
+}
+.ml-ingredients--cards li .ml-check:has(input:not(:checked)) {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.ml-ingredients--cards input[type='checkbox'] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: #2f8a6a;
+}
+.ml-ingredients--cards strong {
+  font-weight: 800;
+}
+
+/* ---- Viagens: créditos das fotos dos estados ---- */
+.tv-credits {
+  margin: 14px 0 4px;
+  font-size: 12px;
+  color: #8a7466;
+}
+.tv-credits ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  line-height: 1.45;
+}

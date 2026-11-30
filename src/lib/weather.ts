@@ -115,6 +115,57 @@ export function saveCity(city: WeatherCity | null): void {
   window.dispatchEvent(new Event(WEATHER_CITY_EVENT))
 }
 
+// ---- Localização do celular (30/11/2026) ---------------------------------
+// Por padrão a previsão segue o GPS do aparelho: mudou de cidade, a previsão muda junto.
+// Se a pessoa escolher uma cidade à mão na página do tempo, o GPS fica desligado até ela tocar em
+// "Usar minha localização" de novo.
+const GPS_KEY = 'circula:weather-gps'
+
+export function gpsEnabled(): boolean {
+  try {
+    return window.localStorage.getItem(GPS_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+export function setGpsEnabled(on: boolean): void {
+  try {
+    window.localStorage.setItem(GPS_KEY, on ? 'on' : 'off')
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+/** Posição atual do celular (aceita uma posição de até 20 min) ou null sem permissão/sem GPS. */
+export function currentPosition(): Promise<{ latitude: number; longitude: number } | null> {
+  return new Promise((resolve) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: false, maximumAge: 20 * 60 * 1000, timeout: 12000 },
+    )
+  })
+}
+
+/** Nome da cidade da posição (serviço gratuito de geocodificação reversa, sem chave). */
+export async function cityFromPosition(latitude: number, longitude: number, fetchImpl: FetchLike = fetch): Promise<WeatherCity> {
+  const base = { latitude, longitude }
+  try {
+    const r = await fetchImpl(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&localityLanguage=pt`,
+    )
+    if (!r.ok) throw new Error('reverse')
+    const b = (await r.json()) as { city?: string; locality?: string; principalSubdivision?: string; countryName?: string }
+    const name = (b.city || b.locality || '').trim()
+    if (name) return { ...base, name, region: b.principalSubdivision || undefined, country: b.countryName || undefined }
+  } catch {
+    /* sem nome: fica "Sua localização" */
+  }
+  return { ...base, name: 'Sua localização' }
+}
+
 // ---- Rede ----------------------------------------------------------------
 type FetchLike = (input: string) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
 

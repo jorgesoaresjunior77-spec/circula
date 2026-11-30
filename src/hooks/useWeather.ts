@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchWeather, loadCity, saveCity, WEATHER_CITY_EVENT } from '../lib/weather'
+import { cityFromPosition, currentPosition, fetchWeather, gpsEnabled, loadCity, saveCity, setGpsEnabled, WEATHER_CITY_EVENT } from '../lib/weather'
 import type { WeatherCity, WeatherData } from '../lib/weather'
 
 // Cidade escolhida (neste aparelho) + previsão dela. Sem cidade, não faz
@@ -25,6 +25,30 @@ export function useWeather() {
     const sync = () => setCityState(loadCity())
     window.addEventListener(WEATHER_CITY_EVENT, sync)
     return () => window.removeEventListener(WEATHER_CITY_EVENT, sync)
+  }, [])
+
+  // GPS do celular: ao abrir o app (e a cada volta para ele), a previsão segue a posição atual.
+  useEffect(() => {
+    let cancelled = false
+    async function locate() {
+      if (!gpsEnabled()) return
+      const pos = await currentPosition()
+      if (!pos || cancelled) return
+      const saved = loadCity()
+      // mesma região (menos de ~5 km): não troca nada
+      if (saved && Math.abs(saved.latitude - pos.latitude) < 0.05 && Math.abs(saved.longitude - pos.longitude) < 0.05) return
+      const next = await cityFromPosition(pos.latitude, pos.longitude)
+      if (!cancelled && gpsEnabled()) saveCity(next)
+    }
+    void locate()
+    const onVisible = () => {
+      if (!document.hidden) void locate()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [])
 
   const latitude = city?.latitude
@@ -72,7 +96,21 @@ export function useWeather() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [latitude, longitude])
 
-  const setCity = useCallback((next: WeatherCity | null) => saveCity(next), [])
+  // escolher uma cidade à mão desliga o GPS (até tocar em "Usar minha localização")
+  const setCity = useCallback((next: WeatherCity | null) => {
+    setGpsEnabled(false)
+    saveCity(next)
+  }, [])
 
-  return { city, data, loading, error, setCity }
+  const [locating, setLocating] = useState(false)
+  const locateMe = useCallback(async () => {
+    setGpsEnabled(true)
+    setLocating(true)
+    const pos = await currentPosition()
+    if (pos) saveCity(await cityFromPosition(pos.latitude, pos.longitude))
+    setLocating(false)
+    return !!pos
+  }, [])
+
+  return { city, data, loading, error, setCity, locateMe, locating, gps: gpsEnabled() }
 }

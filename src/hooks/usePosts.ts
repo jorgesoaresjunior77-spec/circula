@@ -15,7 +15,7 @@ import type {
 // funcionando sozinho mesmo que a migration do Jardim nunca tenha
 // rodado neste banco.
 const POST_SELECT_BASE =
-  'id,community_id,circle_id,author_id,content,image_url,created_at,post_type,question_id,title,engagement_command_id,author:profiles(id,full_name,avatar_url)'
+  'id,community_id,circle_id,author_id,content,image_url,created_at,post_type,question_id,title,engagement_command_id,cta_nav,cta_label,author:profiles(id,full_name,avatar_url)'
 
 // Meu Jardim — garden_daily_post/garden_share são embeds 1:1 (FK com
 // UNIQUE em post_id) só preenchidos quando post_type casa; ausentes em

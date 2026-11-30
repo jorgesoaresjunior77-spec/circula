@@ -302,14 +302,18 @@ export function MenuBuilderPage({
                 <input type="time" value={answers.time} onChange={(e) => patch({ time: e.target.value })} />
               </label>
             </div>
-            <fieldset className="menu-chips">
-              <legend>Qual é a ocasião?</legend>
-              {OCCASIONS.map((o) => (
-                <button key={o} type="button" className={`menu-chip${answers.occasion === o ? ' menu-chip--on' : ''}`} aria-pressed={answers.occasion === o} onClick={() => patch({ occasion: answers.occasion === o ? '' : o })}>
-                  {o}
-                </button>
-              ))}
-            </fieldset>
+            {/* ocasião numa lista de escolha no padrão do Círcula (30/11/2026) */}
+            <label className="menu-occasion">
+              Qual é a ocasião?
+              <select value={answers.occasion} onChange={(e) => patch({ occasion: e.target.value })}>
+                <option value="">Escolha a ocasião</option>
+                {OCCASIONS.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            </label>
           </>
         )}
 

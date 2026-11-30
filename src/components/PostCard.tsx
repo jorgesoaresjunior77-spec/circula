@@ -12,6 +12,7 @@ import { HeartIcon, CommentIcon, BookmarkIcon } from './icons'
 import { GardenDailyPostCard } from './GardenDailyPostCard'
 import { GardenShareCard } from './GardenShareCard'
 import { PostPoll } from './PostPoll'
+import { NAVIGATE_EVENT } from '../lib/appNavigate'
 
 interface PostCardProps {
   /** Abre o perfil de quem publicou (toque na foto ou no nome). */
@@ -243,6 +244,7 @@ export function PostCard({
       </div>
 
       {isBomDia && <span className="post-badge post-badge--bomdia">Bom dia da Marluce</span>}
+      {post.title === 'Dica do Círcula' && <span className="post-badge post-badge--dica">Dica do Círcula</span>}
       {isDailyQuestion && <span className="post-badge">Pergunta do dia</span>}
       {isCheckinShare && <span className="post-badge post-badge--checkin">Check-in</span>}
       {isEngagementCommand && (
@@ -257,6 +259,15 @@ export function PostCard({
         <GardenShareCard share={post.garden_share} content={post.content} />
       ) : (
         <p className="post-content">{post.content}</p>
+      )}
+      {post.cta_nav && (
+        <button
+          type="button"
+          className="post-cta"
+          onClick={() => window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: post.cta_nav }))}
+        >
+          {post.cta_label || 'Abrir'} →
+        </button>
       )}
       {post.post_type === 'standard' && <OwnContentMenu kind="post" id={post.id} authorId={post.author_id} content={post.content} />}
 

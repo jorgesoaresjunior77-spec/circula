@@ -152,6 +152,21 @@ export function PostComposer({
           <button type="button" className="post-composer-invite-prompt" onClick={openComposer}>
             Compartilhe algo com a sua comunidade
           </button>
+          {allowPoll && (
+            <button
+              type="button"
+              className="post-composer-poll-chip"
+              onClick={() => {
+                setPollOpen(true)
+                openComposer()
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 20V11M12 20V4M19 20v-6" />
+              </svg>
+              Enquete
+            </button>
+          )}
         </div>
       )}
 
@@ -197,7 +212,7 @@ export function PostComposer({
             </button>
           )}
           {allowPoll && !pollOpen && (
-            <button type="button" className="auth-link" onClick={() => setPollOpen(true)} disabled={loading}>
+            <button type="button" className="auth-link post-composer-poll-link" onClick={() => setPollOpen(true)} disabled={loading}>
               Criar enquete
             </button>
           )}
