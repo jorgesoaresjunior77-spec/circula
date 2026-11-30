@@ -479,7 +479,7 @@ export function HomeToday({
         }}
       />
 
-      <div className={`home-end${fimCover ? ' home-end--photo' : ''}`}>
+      <div className={`home-end${fimCover ? ' home-end--photo' : ''}${homeDecor.end_text_color ? ` home-end--texto-${homeDecor.end_text_color}` : ''}`}>
         {fimCover && <img className={`home-end-photo${endImage === 1 ? ' home-end-photo--areia' : ''}`} src={fimCover} alt="" loading="lazy" decoding="async" />}
         <div className="home-end-content">
           <hr className="home-section-divider" />

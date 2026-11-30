@@ -6,6 +6,7 @@ import { classifyWebhookPayload } from '../_shared/webhookPayload.ts'
 import { isNoSplitSubscription } from '../_shared/communitySplitMode.ts'
 import { addonPeriodEnd, fixedPeriodEnd, installmentPeriodEnd, packagesForPlan } from '../_shared/addonPlans.ts'
 import type { AddonPlanKey } from '../_shared/addonPlans.ts'
+import { handleCheckoutEvent, redactPayload } from '../_shared/checkoutWebhook.ts'
 
 const WEBHOOK_TOKEN = Deno.env.get('ASAAS_WEBHOOK_TOKEN') ?? ''
 
@@ -905,7 +906,7 @@ Deno.serve(async (req) => {
       const { error: ignoreError } = await admin.from('webhook_events').insert({
         asaas_event_id: classified.eventId,
         event_type: classified.event,
-        payload,
+        payload: redactPayload(payload),
         processed_at: new Date().toISOString(),
       })
       if (ignoreError && ignoreError.code !== '23505') {
@@ -925,7 +926,7 @@ Deno.serve(async (req) => {
 
     const { error: insertEventError } = await admin
       .from('webhook_events')
-      .insert({ asaas_event_id: eventId, event_type: event, payload })
+      .insert({ asaas_event_id: eventId, event_type: event, payload: redactPayload(payload), process_status: 'recebido' })
 
     if (insertEventError) {
       if (insertEventError.code === '23505') {
@@ -950,7 +951,20 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (payment.subscription) {
+    // Nova cobrança (circula-checkout, 30/11/2026): contratação em aberto -> assinatura.
+    let handledByCheckout = false
+    try {
+      const { data: evRow } = await admin.from('webhook_events').select('id').eq('asaas_event_id', eventId).maybeSingle()
+      handledByCheckout = await handleCheckoutEvent(admin, event, payment as never, evRow?.id as string | undefined)
+    } catch (checkoutError) {
+      await admin
+        .from('webhook_events')
+        .update({ process_status: 'falhou', last_error: String((checkoutError as Error).message).slice(0, 500) })
+        .eq('asaas_event_id', eventId)
+      throw checkoutError
+    }
+
+    if (!handledByCheckout && payment.subscription) {
       const { data: subscription, error: subscriptionError } = await admin
         .from('subscriptions')
         .select('*, billing_plans!subscriptions_plan_id_fkey(billing_cycle)')
@@ -1007,7 +1021,7 @@ Deno.serve(async (req) => {
     const externalReference = payment.externalReference ?? ''
 
     // Semestral/anual parcelado no cartão: cobrança única (sem assinatura) ligada a addon_subscriptions.
-    if (!payment.subscription && (externalReference.startsWith(ADDON_REF_PREFIX) || payment.installment)) {
+    if (!handledByCheckout && !payment.subscription && (externalReference.startsWith(ADDON_REF_PREFIX) || payment.installment)) {
       await handleAddonSubscriptionEvent(admin, event, payment)
     }
     if (!payment.subscription && externalReference.startsWith(PRODUCT_ORDER_PREFIX)) {
@@ -1024,7 +1038,7 @@ Deno.serve(async (req) => {
     // evita sobrescrever redundantemente o timestamp já gravado.
     const { error: processedAtError } = await admin
       .from('webhook_events')
-      .update({ processed_at: new Date().toISOString() })
+      .update({ processed_at: new Date().toISOString(), process_status: 'processado' })
       .eq('asaas_event_id', eventId)
       .is('processed_at', null)
 

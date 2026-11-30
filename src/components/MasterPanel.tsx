@@ -5,8 +5,9 @@ import { MasterCommunitiesPanel } from './MasterCommunitiesPanel'
 import { MasterProfessionalsPanel } from './MasterProfessionalsPanel'
 import { MasterPlatformPanel } from './MasterPlatformPanel'
 import { CityAdminPanel } from './CityAdminPanel'
+import { PricingAdmin } from './PricingAdmin'
 
-type MasterTab = 'visao' | 'comunidades' | 'profissionais' | 'plataforma' | 'cidade'
+type MasterTab = 'visao' | 'comunidades' | 'profissionais' | 'plataforma' | 'cidade' | 'precos'
 
 const TABS: { key: MasterTab; label: string }[] = [
   { key: 'visao', label: 'Visão Geral' },
@@ -14,6 +15,7 @@ const TABS: { key: MasterTab; label: string }[] = [
   { key: 'profissionais', label: 'Profissionais' },
   { key: 'plataforma', label: 'Plataforma' },
   { key: 'cidade', label: 'Na minha cidade' },
+  { key: 'precos', label: 'Preços e cobrança' },
 ]
 
 /**
@@ -75,6 +77,11 @@ export function MasterPanel() {
       {activeTab === 'plataforma' && (
         <div className="panel-tab-content">
           <MasterPlatformPanel overview={overview} loading={loading} error={error} />
+        </div>
+      )}
+      {activeTab === 'precos' && (
+        <div className="panel-tab-content">
+          <PricingAdmin />
         </div>
       )}
       {activeTab === 'cidade' && (

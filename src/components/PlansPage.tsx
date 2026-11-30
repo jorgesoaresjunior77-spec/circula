@@ -17,16 +17,14 @@ import {
   pricesOf,
 } from '../lib/plansCatalog'
 import type { PlanCycle } from '../lib/plansCatalog'
-import { AddonCheckout } from './AddonCheckout'
 import { AccessCodeRedeem } from './AccessCodeRedeem'
 import { useReferralDiscount } from '../hooks/useReferralDiscount'
 import { PLAN_ICONS } from './PlanIcons'
 import { useMyPackages } from '../hooks/usePackageAccess'
-import { SubscriptionPanel } from './SubscriptionPanel'
 import { SubscriptionLevelCard } from './SubscriptionLevelCard'
 import { TrialNotice } from './TrialNotice'
-import { CartCheckout } from './CartCheckout'
 import { LiviPorQue, RoboCelebracao, RoboConsultor, jaCelebrou, marcarCelebrou } from './RoboPlanos'
+import { NovaAssinatura } from './NovaAssinatura'
 import { useConfirmacaoAssinatura } from '../hooks/useConfirmacaoAssinatura'
 import type { Confirmacao } from '../hooks/useConfirmacaoAssinatura'
 
@@ -425,7 +423,7 @@ export function PlansPage({
                     assinar.
                   </p>
                 ) : communityId ? (
-                  <SubscriptionPanel subject="community" communityId={communityId} onCheckoutStarted={() => comecouPagamento(null)} />
+                  <NovaAssinatura communityId={communityId} initialPlan="basico" onCheckoutStarted={() => comecouPagamento(null)} />
                 ) : (
                   <p className="home-muted">Entre em uma comunidade para assinar.</p>
                 )}
@@ -435,13 +433,8 @@ export function PlansPage({
             {open === 'cesta' && (
               <>
                 <h3>Minha cesta</h3>
-                <CartCheckout
-                  communityId={communityId}
-                  ownedKeys={ownedKeys}
-                  basePrices={circulaPrices}
-                  onCheckoutStarted={comecouPagamento}
-                  onOpenPremium={() => setOpen('premium')}
-                />
+                <p className="plans-text">Escolha o Básico e marque os conteúdos avulsos que você quer: tudo numa cobrança só.</p>
+                <NovaAssinatura communityId={communityId} initialPlan="basico" viewOnly={viewOnly} onCheckoutStarted={() => comecouPagamento(null)} />
               </>
             )}
 
@@ -471,14 +464,7 @@ export function PlansPage({
                 {viewOnly ? (
                   <p className="home-muted">Esta é a página que a membro vê. Você não precisa assinar.</p>
                 ) : (
-                  <AddonCheckout
-                    planKey="premium"
-                    communityId={communityId}
-                    prices={premiumPrices}
-                    owned={packages.has('premium')}
-                    profileId={profileId}
-                    onCheckoutStarted={comecouPagamento}
-                  />
+                  <NovaAssinatura communityId={communityId} initialPlan="premium" onCheckoutStarted={() => comecouPagamento(null)} />
                 )}
               </>
             )}
@@ -493,15 +479,14 @@ export function PlansPage({
                   discountNote="Pagando 6 ou 12 meses de uma vez, o desconto vem sobre o mensal."
                 />
                 {BUYABLE.includes(product.key) && !viewOnly ? (
-                  <AddonCheckout
-                    planKey={product.key}
-                    communityId={communityId}
-                    prices={pricesOf(product)}
-                    owned={packages.has(product.key as never) || packages.has('premium')}
-                    profileId={profileId}
-                    viaPremium={packages.has('premium')}
-                    onCheckoutStarted={comecouPagamento}
-                  />
+                  packages.has(product.key as never) || packages.has('premium') ? (
+                    <p className="plans-owned-note">Você já tem {product.name}{packages.has('premium') ? ', incluído no seu Premium' : ''}.</p>
+                  ) : (
+                    <>
+                      <p className="plans-text">Os avulsos vêm junto com o Círcula Básico, numa cobrança só.</p>
+                      <NovaAssinatura communityId={communityId} initialPlan="basico" initialAddons={[product.key]} onCheckoutStarted={() => comecouPagamento(null)} />
+                    </>
+                  )
                 ) : BUYABLE.includes(product.key) ? (
                   <p className="home-muted">Esta é a página que a membro vê. Você não precisa assinar.</p>
                 ) : null}

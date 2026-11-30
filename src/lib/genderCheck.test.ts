@@ -23,8 +23,8 @@ describe('genderHint (Círcula só para mulheres)', () => {
 
 describe('memberTrialDays', () => {
   it('21 dias até 31/12/2026 23:59:59 (Brasília) e 7 dias depois', () => {
-    expect(memberTrialDays(new Date('2026-12-31T23:59:59-03:00'))).toBe(21)
-    expect(memberTrialDays(new Date('2027-01-01T00:00:00-03:00'))).toBe(7)
+  it('21 dias sempre, também a partir de 2027 (pedido de 30/11/2026)', () => {
+    expect(memberTrialDays(new Date('2027-01-01T00:00:00-03:00'))).toBe(21) // 21 dias sempre (30/11/2026)
   })
 })
 

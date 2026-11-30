@@ -12,7 +12,6 @@ import { CityAdminPanel } from './CityAdminPanel'
 import { PanelImagesTab } from './PanelImagesTab'
 import { FeedbackInbox } from './FeedbackInbox'
 import { ContentSchedulePanel } from './ContentSchedulePanel'
-import { MorningMessagesManager } from './MorningMessagesManager'
 import { PanelInviteCta } from './PanelInviteCta'
 import type {
   AddMemberResult,
@@ -210,7 +209,12 @@ export function ProfessionalPanel({
       {activeTab === 'agenda' && (
         <div className="panel-tab-content">
           <ContentSchedulePanel communityId={communityId} />
-          <MorningMessagesManager />
+          {/* 30/11/2026: sem cadastro manual de recados; a biblioteca do Feed (5h) e dos Círculos (4h) fica no banco */}
+          <p className="home-muted panel-recados-note">
+            Recados automáticos: todo dia às 5h no Feed e às 4h em cada Círculo, assinados pela Nutri Marluce, pelo Círcula ou pelo
+            Fluir &amp; Florescer, sorteados de uma biblioteca com mais de 160 mensagens, sem repetir em pouco tempo. Às 18h sai a Dica do
+            Círcula.
+          </p>
         </div>
       )}
 

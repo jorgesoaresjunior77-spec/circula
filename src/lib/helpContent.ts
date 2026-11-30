@@ -166,8 +166,8 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: 'ap-4',
         q: 'Como funciona o teste grátis?',
-        a: 'Ao entrar no Círcula, você usa tudo de graça por um período: 21 dias para quem entra até 31/12/2026 e 7 dias para quem entra a partir de 01/01/2027. Faltando 3 dias, o sino e um aviso na página inicial lembram você. Depois do teste, para continuar, é preciso assinar o Círcula (mensal, semestral ou anual).',
-        k: 'teste grátis gratuito 21 dias 7 dias período de teste trial',
+        a: 'Ao entrar no Círcula, você usa tudo de graça por 21 dias, contados de quando a sua conta é ativada. Faltando 3 dias, o sino e um aviso na página inicial lembram você. Depois do teste, para continuar, é preciso escolher um plano (Básico ou Premium; mensal, semestral ou anual). Nada é cobrado sem você contratar.',
+        k: 'teste grátis gratuito 21 dias período de teste trial',
       },
       {
         id: 'ap-5',

@@ -1,7 +1,8 @@
-// Período grátis da membro (espelha public.member_trial_length no banco): 21 dias para quem entra até
-// 31/12/2026 23:59:59 (Brasília); a partir de 01/01/2027, 7 dias.
-export const TRIAL_RULE_CHANGES_AT = '2027-01-01T00:00:00-03:00'
+// Período grátis da membro (espelha public.member_trial_length / billing_settings.trial_days no banco):
+// 21 dias para todo usuário novo (pedido de 30/11/2026; antes eram 7 dias a partir de 01/01/2027).
+export const TRIAL_DAYS = 21
 
-export function memberTrialDays(now: Date = new Date()): number {
-  return now.getTime() < Date.parse(TRIAL_RULE_CHANGES_AT) ? 21 : 7
+export function memberTrialDays(_now: Date = new Date()): number {
+  void _now
+  return TRIAL_DAYS
 }

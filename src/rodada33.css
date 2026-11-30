@@ -381,3 +381,151 @@ select:not([multiple]):disabled {
   text-align: center;
   color: #6a4f40;
 }
+
+/* ==========================================================================
+   Rodada 30/11 (E2)
+   ========================================================================== */
+
+/* ---- Fim da página: cor das letras escolhida no Painel (branco ou preto), dos Termos até a última frase ---- */
+.home-end--texto-branco .home-end-content,
+.home-end--texto-branco .home-end-content *:not(.home-quotes *):not(.home-quotes):not(.home-feedback-btn *):not(.home-feedback-btn) {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.home-end--texto-preto .home-end-content,
+.home-end--texto-preto .home-end-content *:not(.home-quotes *):not(.home-quotes):not(.home-feedback-btn *):not(.home-feedback-btn) {
+  color: #141210 !important;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+.home-end--texto-branco .home-end-content .home-section-divider {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent) !important;
+}
+.home-end--texto-preto .home-end-content .home-section-divider {
+  background: linear-gradient(90deg, transparent, rgba(20, 18, 16, 0.55), transparent) !important;
+}
+.decor-subtitle {
+  margin-top: 14px !important;
+}
+.decor-color-row {
+  display: grid;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Rodada 30/11 (E5): nova contratação (NovaAssinatura) e painel de preços
+   ========================================================================== */
+.nova-assinatura {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.na-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.na-avulsos {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fffaf4;
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.22);
+}
+.na-avulsos summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.na-avulsos ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.na-resumo {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf9, #f6eadb);
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.25);
+}
+.na-resumo ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.na-resumo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.na-resumo li small {
+  color: #8a7466;
+}
+.na-total {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(170, 140, 110, 0.3);
+  font-size: 17px;
+}
+.na-como,
+.na-rodape {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.na-atual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #eefaf3;
+  box-shadow: 0 0 0 1px rgba(60, 150, 100, 0.25);
+}
+.na-atual p {
+  margin: 0;
+}
+.na-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.na-confirma {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+}
+.na-confirma p {
+  flex-basis: 100%;
+}
+.preco-admin table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.preco-admin th,
+.preco-admin td {
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(170, 140, 110, 0.2);
+  text-align: left;
+}
+.preco-admin input[type='number'],
+.preco-admin input[type='text'],
+.preco-admin input[type='datetime-local'] {
+  width: 100%;
+  min-width: 70px;
+}
+.preco-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff3c4;
+  color: #7a5a10;
+  font-size: 11px;
+  font-weight: 700;
+}

@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
 import { ADDON_GRACE_DAYS, packagesForPlan } from '../_shared/addonPlans.ts'
 import type { AddonPlanKey } from '../_shared/addonPlans.ts'
+import { runRenewals } from '../_shared/renewals.ts'
 
 // =====================================================================
 // FASE 16.2.4-C — Sweep diário do ciclo de cobrança
@@ -258,8 +259,19 @@ Deno.serve(async (req) => {
       if (ok) notificationsCreated += 1
     }
 
+    // --- N: nova cobrança (30/11/2026): aviso de renovação, renovação e vencimento ---
+    let renewalsResult = { notices: 0, renewals: 0, expired: 0 }
+    try {
+      renewalsResult = await runRenewals(admin as never, (subId, profileId, milestone, title, body) =>
+        notifyOnce(admin, subId, profileId, milestone, title, body),
+      )
+    } catch (renewalError) {
+      console.error('billing-daily-sweep: falha na renovação', (renewalError as Error).message)
+    }
+
     return new Response(
       JSON.stringify({
+        renewals: renewalsResult,
         blocked_trial: blockedTrial?.length ?? 0,
         blocked_grace: (blockedGrace?.length ?? 0) + (blockedGraceMissing?.length ?? 0),
         blocked_canceled: blockedCanceled?.length ?? 0,

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CarroDuvidas, CarroLivi } from './CarroLivi'
 import { CARRO_BASE } from '../lib/carroConhecimento'
-import { CARRO_PLAN_KEY, CARRO_PRICES, sendToCity, takeCarroRequest, useCarroHome } from '../lib/carro'
-import { AddonCheckout } from './AddonCheckout'
+import { CARRO_PLAN_KEY, sendToCity, takeCarroRequest, useCarroHome } from '../lib/carro'
+import { NovaAssinatura } from './NovaAssinatura'
 import { CarIcon } from './CarIcon'
 import { CarroFipe } from './CarroFipe'
 import { CarroFinanciamento } from './CarroFinanciamento'
@@ -19,7 +19,7 @@ function Aviso() {
   )
 }
 
-export function CarroPage({ communityId, profileId, onOpenCity }: { communityId: string | null; profileId: string; onOpenCity: () => void }) {
+export function CarroPage({ communityId, onOpenCity }: { communityId: string | null; profileId: string; onOpenCity: () => void }) {
   const { home, error, reload } = useCarroHome()
   const [tab, setTab] = useState<'duvidas' | 'fipe' | 'financiamento' | 'livi'>('duvidas')
   // pedido antigo de abrir numa categoria (vindo de outra tela): só descarta; a lista já abre por assunto
@@ -59,7 +59,7 @@ export function CarroPage({ communityId, profileId, onOpenCity }: { communityId:
           <p className="car-price">
             Carro em Dia · <strong>R$ 4,50</strong> por mês · também no Círcula Premium
           </p>
-          <AddonCheckout planKey={CARRO_PLAN_KEY} communityId={communityId} prices={CARRO_PRICES} owned={false} profileId={profileId} onCheckoutStarted={() => undefined} />
+          <NovaAssinatura communityId={communityId} initialPlan="basico" initialAddons={[CARRO_PLAN_KEY]} />
           <button type="button" className="water-link" onClick={() => void reload()}>
             Já paguei: atualizar
           </button>

@@ -25,9 +25,11 @@ export interface HomeDecor {
   snow_enabled: boolean
   /** Imagem do fim da página do Início: 1 (tom areia) ou 2 (cores originais). */
   end_image: 1 | 2
+  /** Cor dos textos do fim da página (Termos de Uso até a última frase); null = cores do tema. */
+  end_text_color: 'branco' | 'preto' | null
 }
 
-export const DEFAULT_DECOR: HomeDecor = { hat_enabled: true, hat_x: 70, hat_y: 55, hat_size: 16, hat_rotate: -12, snow_enabled: true, end_image: 1 }
+export const DEFAULT_DECOR: HomeDecor = { hat_enabled: true, hat_x: 70, hat_y: 55, hat_size: 16, hat_rotate: -12, snow_enabled: true, end_image: 1, end_text_color: null }
 
 const CACHE = 'circula:home-decor:'
 
@@ -44,12 +46,13 @@ export function useHomeDecor(communityId: string | null) {
     if (!communityId) return
     const { data } = await supabase
       .from('home_decor')
-      .select('hat_enabled, hat_x, hat_y, hat_size, hat_rotate, snow_enabled, end_image')
+      .select('hat_enabled, hat_x, hat_y, hat_size, hat_rotate, snow_enabled, end_image, end_text_color')
       .eq('community_id', communityId)
       .maybeSingle()
     const next = data ? ({ ...DEFAULT_DECOR, ...(data as Partial<HomeDecor>) } as HomeDecor) : DEFAULT_DECOR
     for (const k of ['hat_x', 'hat_y', 'hat_size', 'hat_rotate'] as const) next[k] = Number(next[k])
     next.end_image = Number(next.end_image) === 2 ? 2 : 1
+    next.end_text_color = next.end_text_color === 'branco' || next.end_text_color === 'preto' ? next.end_text_color : null
     setDecor(next)
     try {
       localStorage.setItem(CACHE + communityId, JSON.stringify(next))
@@ -265,6 +268,10 @@ export function EndImageChoice({ communityId }: { communityId: string }) {
     const err = await save({ ...decor, end_image: n })
     setMsg(err ? `Não foi possível salvar: ${err}` : 'Salvo.')
   }
+  const pickColor = async (c: 'branco' | 'preto' | null) => {
+    const err = await save({ ...decor, end_text_color: c })
+    setMsg(err ? `Não foi possível salvar: ${err}` : 'Salvo. A cor já aparece no Início.')
+  }
   return (
     <div className="decor-admin" role="radiogroup" aria-label="Imagem do fim da página">
       <p className="home-muted">Qual imagem aparece agora no fim do Início:</p>
@@ -274,6 +281,18 @@ export function EndImageChoice({ communityId }: { communityId: string }) {
       <label className="decor-check">
         <input type="radio" name="end-image" checked={decor.end_image === 2} onChange={() => void pick(2)} /> Imagem 2 (cores originais, para os temas do ano)
       </label>
+      <p className="home-muted decor-subtitle">Cor das letras no fim da página (dos Termos de Uso até a última frase):</p>
+      <div className="decor-color-row" role="radiogroup" aria-label="Cor das letras do fim da página">
+        <label className="decor-check">
+          <input type="radio" name="end-text-color" checked={decor.end_text_color === 'branco'} onChange={() => void pickColor('branco')} /> Branco (para imagem escura)
+        </label>
+        <label className="decor-check">
+          <input type="radio" name="end-text-color" checked={decor.end_text_color === 'preto'} onChange={() => void pickColor('preto')} /> Preto (para imagem clara)
+        </label>
+        <label className="decor-check">
+          <input type="radio" name="end-text-color" checked={decor.end_text_color === null} onChange={() => void pickColor(null)} /> Automático (cores do tema)
+        </label>
+      </div>
       {msg && <p className="home-muted">{msg}</p>}
     </div>
   )
