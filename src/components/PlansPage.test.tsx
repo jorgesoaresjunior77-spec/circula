@@ -29,9 +29,40 @@ vi.mock('../hooks/useMyAddonSubscription', () => ({
 vi.mock('../hooks/useBillingPlans', () => ({
   useBillingPlans: () => ({ plans: [] }),
 }))
-vi.mock('./SubscriptionPanel', () => ({
-  SubscriptionPanel: () => <div data-testid="subscription-panel" />,
+// Tabelas de preço da nova cobrança (as mesmas da migration 20261231220000), servidas no lugar do banco.
+const { TABELAS, invoke } = vi.hoisted(() => ({
+  invoke: vi.fn(async () => ({ data: { invoiceUrl: null }, error: null })),
+  TABELAS: {
+  plan_prices: [
+    { plan_family: 'basico', monthly_price_cents: 1490, valid_from: '2026-01-01T00:00:00-03:00', valid_to: null, active: true },
+    { plan_family: 'premium', monthly_price_cents: 4990, valid_from: '2026-01-01T00:00:00-03:00', valid_to: '2027-01-01T00:00:00-03:00', active: true },
+    { plan_family: 'premium', monthly_price_cents: 5990, valid_from: '2027-01-01T00:00:00-03:00', valid_to: null, active: true },
+  ],
+  plan_discounts: [
+    { plan_family: 'basico', period_months: 6, payment_method: 'qualquer', percent: 16, active: true, is_placeholder: true },
+    { plan_family: 'basico', period_months: 12, payment_method: 'qualquer', percent: 33, active: true, is_placeholder: true },
+    { plan_family: 'premium', period_months: 6, payment_method: 'qualquer', percent: 20, active: true, is_placeholder: true },
+    { plan_family: 'premium', period_months: 12, payment_method: 'qualquer', percent: 35, active: true, is_placeholder: true },
+    { plan_family: 'avulso', period_months: 6, payment_method: 'qualquer', percent: 16, active: true, is_placeholder: true },
+    { plan_family: 'avulso', period_months: 12, payment_method: 'qualquer', percent: 33, active: true, is_placeholder: true },
+  ],
+  addon_catalog: [
+    { code: 'respiracao', name: 'Respiração', monthly_price_cents: 590, active: true },
+    { code: 'playlist', name: 'Playlist', monthly_price_cents: 590, active: true },
+  ],
+  } as Record<string, unknown[]>,
 }))
+vi.mock('../lib/supabase', () => {
+  const chain = (table: string) => {
+    const result = { data: TABELAS[table] ?? [], error: null }
+    const q: Record<string, unknown> = {}
+    for (const m of ['select', 'eq', 'order', 'in', 'is', 'neq', 'limit']) q[m] = () => q
+    q.maybeSingle = async () => ({ data: null, error: null })
+    q.then = (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok)
+    return q
+  }
+  return { supabase: { from: chain, functions: { invoke }, rpc: async () => ({ data: null, error: null }), channel: () => ({ on: () => ({ subscribe: () => ({}) }) }), removeChannel: () => undefined } }
+})
 
 describe('PlansPage', () => {
   afterEach(() => {
@@ -39,16 +70,17 @@ describe('PlansPage', () => {
     localStorage.clear()
   })
 
-  it('a membro abre o cartão do Círcula e vê o painel para assinar', () => {
+  it('a membro abre o cartão do Círcula e vê a contratação (Básico, período e forma de pagamento)', async () => {
     render(<PlansPage communityId="c1" />)
     fireEvent.click(screen.getByRole('button', { name: /^Círcula, / }))
-    expect(screen.getByTestId('subscription-panel')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^Assinar anual/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Básico/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /Pix/ })).toBeInTheDocument()
   })
 
   it('a profissional vê a página sem poder assinar, com um aviso', () => {
     render(<PlansPage communityId="c1" viewOnly />)
     fireEvent.click(screen.getByRole('button', { name: /^Círcula, / }))
-    expect(screen.queryByTestId('subscription-panel')).not.toBeInTheDocument()
     expect(screen.getByText(/você não precisa assinar/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Planos e assinaturas' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Círcula Premium, / })).toBeInTheDocument()
@@ -69,20 +101,20 @@ describe('PlansPage', () => {
     expect(dica).toHaveTextContent(/R\$\s*[\d.]+,\d{2}/)
   })
 
-  it('o ciclo anual já vem escolhido, com a tag "Melhor escolha agora"; o mensal continua disponível', () => {
+  it('o ciclo anual já vem escolhido, com a tag "Melhor escolha agora"; o mensal continua disponível', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /^Respiração, / }))
-    const anual = screen.getByRole('radio', { name: /Anual/ })
+    const anual = await screen.findByRole('radio', { name: /Anual/ })
     expect(anual).toHaveAttribute('aria-checked', 'true')
     expect(anual).toHaveTextContent('Melhor escolha agora')
     expect(screen.getByRole('radio', { name: /Mensal/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Assinar anual/ })).toBeInTheDocument()
   })
 
-  it('o robô fica dentro da assinatura e insiste no anual: no mensal mostra a economia e o mensal segue assinável', () => {
+  it('o robô fica dentro da assinatura e insiste no anual: no mensal mostra a economia e o mensal segue assinável', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /^Respiração, / }))
-    expect(screen.getByRole('note', { name: 'Dica da Livi' })).toHaveTextContent(/Ótima escolha/)
+    expect(await screen.findByRole('note', { name: 'Dica da Livi' })).toHaveTextContent(/Ótima escolha/)
     fireEvent.click(screen.getByRole('radio', { name: /Mensal/ }))
     expect(screen.getByRole('note', { name: 'Dica da Livi' })).toHaveTextContent(/semestral.*economiza/)
     expect(screen.getByRole('button', { name: /^Assinar mensal/ })).toBeInTheDocument()
@@ -91,28 +123,28 @@ describe('PlansPage', () => {
     expect(screen.getByRole('note', { name: 'Dica da Livi' })).toHaveTextContent(/anual.*maior economia/)
   })
 
-  it('"Quero o anual" (oferecido no semestral) leva ao anual', () => {
+  it('"Quero o anual" (oferecido no semestral) leva ao anual', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /^Respiração, / }))
-    fireEvent.click(screen.getByRole('radio', { name: /Mensal/ }))
+    fireEvent.click(await screen.findByRole('radio', { name: /Mensal/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Quero o semestral' }))
     fireEvent.click(screen.getByRole('button', { name: 'Quero o anual' }))
     expect(screen.getByRole('radio', { name: /Anual/ })).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('se a pessoa recusa a oferta do plano acima, a Livi respeita e some', () => {
+  it('se a pessoa recusa a oferta do plano acima, a Livi respeita e some', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /^Respiração, / }))
-    fireEvent.click(screen.getByRole('radio', { name: /Mensal/ }))
+    fireEvent.click(await screen.findByRole('radio', { name: /Mensal/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continuar no mensal' }))
     expect(screen.queryByRole('note', { name: 'Dica da Livi' })).toBeNull()
     expect(screen.getByRole('button', { name: /^Assinar mensal/ })).toBeInTheDocument()
   })
 
-  it('NÃO comemora ao clicar em assinar: só quando o servidor confirma a assinatura', () => {
+  it('NÃO comemora ao clicar em assinar: só quando o servidor confirma a assinatura', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /^Respiração, / }))
-    fireEvent.click(screen.getByRole('button', { name: /^Assinar anual/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Assinar anual/ }))
     expect(screen.queryByText(/Sua assinatura está ativa/)).not.toBeInTheDocument()
   })
 
@@ -134,23 +166,20 @@ describe('PlansPage · cesta de assinaturas', () => {
     localStorage.clear()
   })
 
-  it('o carrinho já traz a base do Círcula, soma os conteúdos e mostra as parcelas mensais', () => {
+  it('a cesta é o Básico com os avulsos marcados, numa cobrança só, com parcelas no cartão', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /Montar minha cesta/ }))
-    expect(screen.getByText('Círcula (a base)')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('checkbox', { name: /Respiração/ }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Respiração/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: /Playlist/ }))
-    expect(screen.getByText(/Círcula . 2 conteúdos/)).toBeInTheDocument()
-    // anual vem escolhido: 12 parcelas mensais
-    expect(screen.getByRole('button', { name: /Assinar tudo junto · 12x de/ })).not.toBeDisabled()
-    expect(screen.getAllByText(/Círcula Premium/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Adicionar conteúdos avulsos ao Básico \(2\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Uma compra parcelada em 12x/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Assinar anual/ })).not.toBeDisabled()
   })
 
-  it('o anual já vem escolhido na cesta e o robô comenta a economia', () => {
+  it('o anual já vem escolhido na cesta e o robô comenta a economia', async () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /Montar minha cesta/ }))
-    fireEvent.click(screen.getByRole('checkbox', { name: /Respiração/ }))
-    expect(screen.getByRole('radio', { name: /Anual/ })).toHaveAttribute('aria-checked', 'true')
+    expect(await screen.findByRole('radio', { name: /Anual/ })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('note', { name: 'Dica da Livi' })).toHaveTextContent(/Ótima escolha/)
   })
 })

@@ -6,6 +6,8 @@ import { useSubscription } from '../hooks/useSubscription'
 import { PricingError, quote, withinRegretWindow } from '../../supabase/functions/_shared/pricing'
 import type { AddonRow, PaymentMethod, PeriodMonths, PlanDiscountRow, PlanFamily, PlanPriceRow, Quote } from '../../supabase/functions/_shared/pricing'
 import type { DocumentType } from '../types/billing'
+import type { PlanCycle } from '../lib/plansCatalog'
+import { RoboInsiste } from './RoboPlanos'
 
 // =====================================================================================================
 // Contratação do Círcula (nova cobrança, 30/11/2026). Uma tela só para o Básico (com ou sem avulsos) e o
@@ -23,6 +25,8 @@ const PERIODS: { m: PeriodMonths; label: string }[] = [
   { m: 6, label: 'Semestral' },
   { m: 1, label: 'Mensal' },
 ]
+const CYCLE_OF: Record<PeriodMonths, PlanCycle> = { 1: 'monthly', 6: 'semiannual', 12: 'annual' }
+const MONTHS_OF: Record<PlanCycle, PeriodMonths> = { monthly: 1, semiannual: 6, annual: 12 }
 const METHODS: { k: PaymentMethod; label: string }[] = [
   { k: 'cartao', label: 'Cartão' },
   { k: 'pix', label: 'Pix' },
@@ -99,6 +103,20 @@ export function NovaAssinatura({ communityId, initialPlan = 'basico', initialAdd
       throw e
     }
   }, [data, plan, months, method, addons])
+
+  const porPeriodo: Record<PlanCycle, number> | null = useMemo(() => {
+    if (!data) return null
+    try {
+      const t = (m: PeriodMonths) => quote(data, { plan, months: m, method, addons: plan === 'basico' ? addons : [] }).total_cents
+      return { monthly: t(1), semiannual: t(6), annual: t(12) }
+    } catch {
+      return null
+    }
+  }, [data, plan, method, addons])
+  const escolherPeriodo = (m: PeriodMonths) => {
+    setMonths(m)
+    setInstallments(m)
+  }
 
   const temPlano = !!sub?.plan_family && (sub.status === 'active' || sub.status === 'past_due')
   const noArrependimento = temPlano && !!sub?.contracted_at && withinRegretWindow(sub.contracted_at)
@@ -229,12 +247,10 @@ export function NovaAssinatura({ communityId, initialPlan = 'basico', initialAdd
                 role="radio"
                 aria-checked={months === p.m}
                 className={`schedule-type${months === p.m ? ' schedule-type--on' : ''}`}
-                onClick={() => {
-                  setMonths(p.m)
-                  setInstallments(p.m)
-                }}
+                onClick={() => escolherPeriodo(p.m)}
               >
                 {p.label}
+                {p.m === 12 && <small className="addon-cycle-best"> · Melhor escolha agora</small>}
               </button>
             ))}
           </div>
@@ -245,6 +261,8 @@ export function NovaAssinatura({ communityId, initialPlan = 'basico', initialAdd
               </button>
             ))}
           </div>
+
+          {porPeriodo && <RoboInsiste cycle={CYCLE_OF[months]} prices={porPeriodo} onPick={(c) => escolherPeriodo(MONTHS_OF[c])} />}
 
           {plan === 'basico' && (
             <details className="na-avulsos" open={addons.length > 0}>
@@ -334,7 +352,7 @@ export function NovaAssinatura({ communityId, initialPlan = 'basico', initialAdd
             </form>
           ) : (
             <button type="button" className="water-primary water-primary--big" disabled={busy || !q || !communityId} onClick={() => void assinar()}>
-              {busy ? 'Abrindo a cobrança…' : `Assinar · ${q ? BRL(q.total_cents) : ''}`}
+              {busy ? 'Abrindo a cobrança…' : `Assinar ${months === 12 ? 'anual' : months === 6 ? 'semestral' : 'mensal'} · ${q ? BRL(q.total_cents) : ''}`}
             </button>
           )}
           <p className="home-muted na-rodape">

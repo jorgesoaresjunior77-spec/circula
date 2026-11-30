@@ -22,7 +22,7 @@ vi.mock('../lib/supabase', () => ({
     from: () => ({ select: () => ({ in: () => ({ eq: async () => ({ data: [], error: null }) }) }) }),
   },
 }))
-vi.mock('./AddonCheckout', () => ({ AddonCheckout: () => <div>checkout do avulso</div> }))
+vi.mock('./NovaAssinatura', () => ({ NovaAssinatura: (p: { initialAddons?: string[] }) => <div>contratação: básico + {p.initialAddons?.join(',')}</div> }))
 
 describe('CarroPage', () => {
   afterEach(() => {
@@ -35,7 +35,7 @@ describe('CarroPage', () => {
     render(<CarroPage communityId="com1" profileId="p1" onOpenCity={() => undefined} />)
     expect(await screen.findByText('Quando devo fazer a revisão do carro?')).toBeInTheDocument()
     expect(screen.getByText('R$ 4,50')).toBeInTheDocument()
-    expect(screen.getByText('checkout do avulso')).toBeInTheDocument()
+    expect(screen.getByText('contratação: básico + carro')).toBeInTheDocument()
   })
 
   it('quem liberou vê as dúvidas por assunto, abre a resposta e procura', async () => {
