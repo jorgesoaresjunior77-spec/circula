@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import type { ConversationOverview, ConversationPeer } from '../types/message'
 import { ConversationList } from './ConversationList'
 import { ConversationView } from './ConversationView'
@@ -14,6 +15,8 @@ interface MessagesProps {
   onConsumedInitial: () => void
   onStartConversation: (otherProfileId: string) => Promise<{ id: string | null; error: string | null }>
   onActivity: () => void
+  /** A nutri (profissional) pode excluir conversas. */
+  canDelete?: boolean
 }
 
 type Pane = 'list' | 'thread' | 'new'
@@ -27,6 +30,7 @@ export function Messages({
   onConsumedInitial,
   onStartConversation,
   onActivity,
+  canDelete = false,
 }: MessagesProps) {
   const [selectedId, setSelectedId] = useState<string | null>(initialConversationId)
   const [pane, setPane] = useState<Pane>(initialConversationId ? 'thread' : 'list')
@@ -55,6 +59,20 @@ export function Messages({
     setPane('thread')
   }
 
+  async function handleDelete(conversationId: string) {
+    setStartError(null)
+    const { error: delError } = await supabase.rpc('delete_conversation', { p_conversation_id: conversationId })
+    if (delError) {
+      setStartError('Não foi possível excluir a conversa agora. Tente de novo.')
+      return
+    }
+    if (selectedId === conversationId) {
+      setSelectedId(null)
+      setPane('list')
+    }
+    onActivity()
+  }
+
   async function handlePickPerson(otherProfileId: string) {
     setStartError(null)
     const { id, error: opError } = await onStartConversation(otherProfileId)
@@ -77,9 +95,11 @@ export function Messages({
           myProfileId={myProfileId}
           onSelect={handleSelect}
           onNew={() => setPane('new')}
+          onDelete={canDelete ? (id) => void handleDelete(id) : undefined}
         />
       </div>
 
+      {startError && pane === 'list' && <p className="auth-error">{startError}</p>}
       <div className="messages-pane messages-pane--detail">
         {pane === 'new' ? (
           <NewConversation

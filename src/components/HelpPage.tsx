@@ -111,7 +111,8 @@ export function HelpPage({ onTalkToNutri, onStartTour }: HelpPageProps) {
             <SearchIcon />
           </span>
           <input
-            type="search"
+            type="text"
+            inputMode="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Pesquise sua dúvida aqui…"

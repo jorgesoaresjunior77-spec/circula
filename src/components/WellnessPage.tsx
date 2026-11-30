@@ -61,7 +61,6 @@ function ArticleTile({ article, onOpen }: { article: WellnessArticle; onOpen: ()
     <button type="button" className="reading-tile wellness-tile" onClick={onOpen}>
       <Img path={cover} className="reading-tile-cover wellness-tile-cover" />
       <span className="reading-tile-title">{article.title}</span>
-      {article.description && <span className="reading-tile-author">{article.description}</span>}
       {article.status === 'draft' && <span className="reading-draft">Rascunho</span>}
     </button>
   )

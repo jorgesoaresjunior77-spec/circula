@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fixedPeriodEnd, installmentSplit, isValidInstallments, maxInstallments } from './addonPlans.ts'
+import { fixedPeriodEnd, installmentPeriodEnd, installmentSplit, installmentValueCents, isValidInstallments, maxInstallments } from './addonPlans.ts'
 import { ADDON_PLAN_KEYS, applyReferralDiscount, addonPeriodEnd, addonPriceCents, isAddonPlanKey, isAsaasCycle, packagesForPlan, bundlePriceCents, premiumPricesAt, sanitizeBundle } from './addonPlans.ts'
 import { PREMIUM_PRICES_CENTS, PRODUCTS, pricesOf } from '../../../src/lib/plansCatalog.ts'
 
@@ -131,5 +131,22 @@ describe('auditoria 26/11: total do ciclo e parcelamento no servidor', () => {
   it('contrato parcelado vale 6 ou 12 meses', () => {
     expect(fixedPeriodEnd(new Date('2026-11-26T00:00:00Z'), 'YEARLY').toISOString().slice(0, 10)).toBe('2027-11-26')
     expect(fixedPeriodEnd(new Date('2026-11-26T00:00:00Z'), 'SEMIANNUALLY').toISOString().slice(0, 10)).toBe('2027-05-26')
+  })
+
+  it('parcelado mensal: cada mês cobra o total dividido por N, nunca a mais', () => {
+    expect(installmentValueCents(38922, 12)).toBe(3243)
+    expect(installmentValueCents(38922, 12) * 12).toBeLessThanOrEqual(38922)
+    expect(installmentValueCents(23952, 6)).toBe(3992)
+  })
+
+  it('parcelado mensal: a vigência cresce a cada parcela paga e fecha na última', () => {
+    const start = new Date('2026-12-01T00:00:00Z')
+    const um = installmentPeriodEnd(start, 'YEARLY', 1, 12)
+    const seis = installmentPeriodEnd(start, 'YEARLY', 6, 12)
+    expect(um.toISOString().slice(0, 10)).toBe('2026-12-31')
+    expect(seis.toISOString().slice(0, 10)).toBe('2027-06-01')
+    expect(installmentPeriodEnd(start, 'YEARLY', 12, 12).toISOString().slice(0, 10)).toBe('2027-12-01')
+    expect(installmentPeriodEnd(start, 'SEMIANNUALLY', 3, 3).toISOString().slice(0, 10)).toBe('2027-06-01')
+    expect(installmentPeriodEnd(start, 'SEMIANNUALLY', 1, 3).getTime()).toBeLessThan(installmentPeriodEnd(start, 'SEMIANNUALLY', 2, 3).getTime())
   })
 })

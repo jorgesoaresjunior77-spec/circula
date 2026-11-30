@@ -43,7 +43,7 @@ interface TourStep {
 const TEXTO_LONGO = 300
 
 export const CITY_TOUR_TEXT =
-  'Descubra lugares, serviços e eventos da sua cidade por categoria, de restaurantes a eletricistas. Indique o que você ama, dê estrelas e comente os lugares, veja os horários, salve seus favoritos e combine caminhadas e cafés com outras mulheres. Tem um negócio local? Reivindique o cadastro e peça destaque na capa.'
+  'Descubra lugares, serviços e eventos da sua cidade por categoria: lojas (em Casa e obras ficam materiais de construção, tintas e acabamentos) e profissionais (pintor, eletricista, advogada e mais, em Serviços profissionais). Indique o que você ama, dê estrelas e comente: quem tem nota 5 ganha o card amarelinho. Veja os horários, salve seus favoritos, compartilhe pelo botão verde-água e combine caminhadas e cafés com outras mulheres. Use os botões Mudar de cidade e Ver outra cidade no alto. Tem um negócio local? Toque em Este negócio é meu para reivindicar e pedir destaque na capa.'
 
 /** Marca no aparelho que o passo "Na minha cidade" já foi mostrado (some a novidade). */
 const CITY_TOUR_SEEN_KEY = 'circula:tour-na-minha-cidade'
@@ -84,12 +84,12 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-time'],
     title: 'Agenda e relógio',
-    text: 'Toque na agenda para anotar compromissos e lembretes e ver os feriados (Carnaval e Corpus Christi aparecem como ponto facultativo). Toque no relógio, com a data embaixo, para ver a hora e o clima em qualquer lugar do mundo. Lá em cima, escolha o seu relógio: o clássico, o rosé digital (estilo Apple Watch) ou o suíço em prata e ouro. A data muda junto.',
+    text: 'Toque na agenda para anotar compromissos e lembretes e ver os feriados (Carnaval e Corpus Christi aparecem como ponto facultativo). Toque no relógio, com a data embaixo, para ver a hora e o clima em qualquer lugar do mundo. Lá em cima, escolha o seu relógio: o clássico, o digital em ouro rosé (estilo Apple Watch) ou o suíço em ouro branco, com os minutos no mostrador e ponteiro de segundos. A data muda junto.',
   },
   {
     targets: ['.circ-strip'],
     title: 'Círculos',
-    text: 'Grupos por tema. Toque em um Círculo, entre nele e deixe a sua primeira mensagem. Dentro dele, o botão Convidar chama uma amiga para aquele círculo. Você também pode sugerir um novo: é só dizer o nome e o assunto.',
+    text: 'Grupos por tema. Toque em um Círculo, entre nele e deixe a sua primeira mensagem. Dentro dele, o botão Convidar chama uma amiga para aquele círculo. Você também pode sugerir um novo: é só dizer o nome e o assunto. Todo dia, bem cedinho, a Nutri Marluce puxa a conversa em cada Círculo.',
   },
   {
     targets: ['.home-city-card'],
@@ -118,7 +118,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-wheel'],
     title: 'Mais conteúdos',
-    text: 'No menu que rola, toque em Dicas de leitura, Respiração, Playlist, Wellness, Dicas de Séries / Filmes (filtre por tipo, gênero, faixa etária e plataforma) ou Dicas de Viagem (destinos por estado, cidade e para quem viaja). O Carro em Dia reúne mais de 80 dúvidas e respostas sobre carro (pneu, bateria, freio, documentação, multas, segurança e mais), com o que fazer e quando procurar um profissional. E o Rachei divide a conta do restaurante ou da viagem sem confusão.',
+    text: 'No menu que rola, toque em Dicas de leitura, Respiração, Playlist, Wellness, Dicas de Séries / Filmes (filtre por tipo, gênero, faixa etária e plataforma) ou Dicas de Viagem (destinos por estado, cidade e para quem viaja). O Carro em Dia reúne mais de 80 dúvidas e respostas sobre carro (pneu, bateria, freio, documentação, multas, segurança e mais), organizadas por assunto e com busca, e a Tabela FIPE para ver o valor atual de um carro pela marca, modelo e ano. Nas Dicas de Viagem, cada estado aparece com a bandeira dele. E o Rachei divide a conta do restaurante ou da viagem sem confusão.',
     optional: true,
     gesture: 'tap',
   },
@@ -132,7 +132,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.gratitude-card-wrap'],
     title: 'Lista de Compras',
-    text: 'Crie listas, marque o que comprou e use o modo supermercado. Para montar uma lista rápido, abra uma receita e toque em Adicionar ingredientes à minha lista. Para apagar uma lista, toque em Excluir lista no cartão dela.',
+    text: 'Crie listas, marque o que comprou e use o modo supermercado. Para montar uma lista rápido, abra uma receita e toque em Adicionar ingredientes à minha lista: a receita diz para quantas pessoas é, e se você for cozinhar para mais gente é só preencher o número de pessoas que o Círcula recalcula a lista de compras. Para apagar uma lista, toque em Excluir lista no cartão dela.',
     optional: true,
     gesture: 'tap',
   },
@@ -146,7 +146,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-mat'],
     title: 'Mom & Baby',
-    text: 'Toque no desenho para abrir a Maternidade. Mom é o tira-dúvidas do bebê de 0 a 2 anos (crescimento, alimentação, sono, vacinas e cuidados com a mamãe). Baby acompanha a gestação semana a semana, com o tamanho do bebê, os exames e um diário. Cada um é um avulso de R$ 9,80 ou vem no Premium.',
+    text: 'Toque no desenho para abrir a Maternidade (em cada página, o botão Voltar leva à página anterior). Mom é o tira-dúvidas do bebê de 0 a 2 anos (crescimento, alimentação, sono, vacinas e cuidados com a mamãe). Baby acompanha a gestação semana a semana, com o tamanho do bebê, os exames e um diário. Cada um é um avulso de R$ 9,80 ou vem no Premium.',
     optional: true,
     gesture: 'tap',
     },
@@ -167,7 +167,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-plans-wrap'],
     title: 'Planos e assinaturas',
-    text: 'Veja os conteúdos que você pode assinar (você pode assinar só o Círcula, só alguns conteúdos ou o Círcula Premium com tudo junto, inclusive Dicas de Viagem, Séries e Meu Chef). Nos planos de 6 e 12 meses o valor total é menor. Os planos que você já tem ficam acesos, com selo de Assinado. Atenção: cancelar corta o acesso na hora, mesmo que o período já esteja pago. Seu período grátis dura ' + memberTrialDays() + ' dias e, perto do fim, avisamos aqui na página inicial. O semestral e o anual podem ser parcelados no cartão (até 6x e 12x), e a Livi explica, na página de Planos, por que vale assinar o Premium, o semestral ou o anual. Recebeu um código de acesso da nutricionista? Digite em Planos, em Tenho um código de acesso.',
+    text: 'Veja os conteúdos que você pode assinar (você pode assinar só o Círcula, só alguns conteúdos ou o Círcula Premium com tudo junto, inclusive Dicas de Viagem, Séries e Meu Chef). Nos planos de 6 e 12 meses o valor total é menor. Os planos que você já tem ficam acesos, com selo de Assinado. Atenção: cancelar corta o acesso na hora, mesmo que o período já esteja pago. Seu período grátis dura ' + memberTrialDays() + ' dias e, perto do fim, avisamos aqui na página inicial. O semestral e o anual podem ser pagos em parcelas mensais no cartão (até 6x e 12x), cobradas uma por mês, sem prender o limite do cartão, e a Livi explica, na página de Planos, por que vale assinar o Premium, o semestral ou o anual. É paciente da nutricionista? Ela pode liberar o seu acesso gratuito direto pelo Painel, sem código.',
     optional: true,
     gesture: 'tap',
   },
@@ -188,7 +188,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-footer'],
     title: 'Rodapé',
-    text: 'Termos de Uso, Política de Privacidade e como falar com a sua nutricionista: tudo o que você precisa saber sobre o app, no fim da página.',
+    text: 'Termos de Uso, Política de Privacidade, o botão Encontrou algum problema? para avisar a equipe e quem desenvolveu o app (toque em + Creative para ver o Instagram).',
     optional: true,
   },
   {
@@ -200,12 +200,12 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['#tour-nav-mobile-feed', '#tour-nav-desktop-feed'],
     title: 'Feed',
-    text: 'Aqui ficam as conversas da comunidade, com o bom dia da nutricionista todo dia cedo. Publique, curta, comente, responda e vote nas enquetes.',
+    text: 'Aqui ficam as conversas da comunidade, com um bom dia todo dia às 5h (da Nutri Marluce, do Círcula ou do Fluir & Florescer). Publique, curta, comente, responda e vote nas enquetes.',
   },
   {
     targets: ['#tour-nav-mobile-ajuda', '#tour-nav-desktop-ajuda'],
     title: 'Ajuda',
-    text: 'Central de Ajuda com respostas para as dúvidas mais comuns, e o Help Nutri para falar direto com a nutricionista.',
+    text: 'Central de Ajuda: digite a sua dúvida na busca ou abra um assunto (o número ao lado mostra quantas respostas há). E o Help Nutri para falar direto com a nutricionista.',
     optional: true,
     gesture: 'tap',
   },

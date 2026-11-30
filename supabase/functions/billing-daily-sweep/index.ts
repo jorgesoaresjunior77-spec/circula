@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
     const addonCutoff = new Date(Date.now() - ADDON_GRACE_DAYS * 86_400_000).toISOString()
     const { data: lapsedAddons } = await admin
       .from('addon_subscriptions')
-      .select('id, profile_id, community_id, plan_key, bundle_keys, status, installment_count')
+      .select('id, profile_id, community_id, plan_key, bundle_keys, status, installment_count, asaas_installment_id')
       .in('status', ['active', 'past_due'])
       .lte('current_period_end', addonCutoff)
     let addonsRevoked = 0
@@ -145,7 +145,18 @@ Deno.serve(async (req) => {
           .eq('package', pkg)
           .is('granted_by', null) // liberado à mão pela equipe (cortesia): nunca sai sozinho
       }
-      if (((addon.installment_count as number | null) ?? 1) > 1) {
+      const parcelas = (addon.installment_count as number | null) ?? 1
+      let contratoEncerrado = parcelas > 1 && !!addon.asaas_installment_id
+      if (parcelas > 1 && !addon.asaas_installment_id) {
+        // Parcelado mensal: só encerra se todas as parcelas foram pagas; senão é parcela em atraso.
+        const { data: pagas } = await admin
+          .from('addon_payments')
+          .select('asaas_payment_id')
+          .eq('addon_subscription_id', addon.id as string)
+          .not('paid_at', 'is', null)
+        contratoEncerrado = new Set((pagas ?? []).map((r: { asaas_payment_id: string }) => r.asaas_payment_id)).size >= parcelas
+      }
+      if (contratoEncerrado) {
         // Contrato parcelado (6 ou 12 meses) não renova: terminou a vigência, fica encerrado.
         await admin.from('addon_subscriptions').update({ status: 'canceled', updated_at: nowIso }).eq('id', addon.id as string)
       } else if (addon.status === 'active') {

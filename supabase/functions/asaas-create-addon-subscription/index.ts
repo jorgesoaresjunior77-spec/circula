@@ -7,6 +7,7 @@ import {
   applyReferralDiscount,
   isAddonPlanKey,
   isAsaasCycle,
+  installmentValueCents,
   isValidInstallments,
   maxInstallments,
 } from '../_shared/addonPlans.ts'
@@ -204,33 +205,37 @@ Deno.serve(async (req) => {
       return json(500, { error: 'Não foi possível iniciar a assinatura agora.' })
     }
 
-    // Parcelado no cartão: UMA cobrança com o valor total (6 ou 12 meses), dividida em parcelas.
-    // Não renova sozinha: ao fim da vigência a pessoa contrata de novo.
+    // Parcelado (29/11/2026): uma assinatura MENSAL no cartão com N cobranças (maxPayments), cada uma com
+    // a parcela. O Asaas cobra mês a mês: o cartão não fica com o valor inteiro preso no limite. A vigência
+    // (6 ou 12 meses) cresce a cada parcela paga (ver installmentPeriodEnd no webhook). Não renova sozinha.
     if (installments > 1) {
       try {
-        const first = await asaasFetch('/payments', {
+        const each = installmentValueCents(priceCents, installments)
+        const sub = await asaasFetch('/subscriptions', {
           method: 'POST',
           body: JSON.stringify({
             customer: customerId,
             billingType: 'CREDIT_CARD',
-            installmentCount: installments,
-            totalValue: priceCents / 100,
-            dueDate: new Date().toISOString().slice(0, 10),
-            description: `Círcula — ${ADDON_NAMES[planKey]} (${cycle === 'YEARLY' ? '12 meses' : '6 meses'}, ${installments}x no cartão)`,
+            value: each / 100,
+            cycle: 'MONTHLY',
+            maxPayments: installments,
+            nextDueDate: new Date().toISOString().slice(0, 10),
+            description: `Círcula — ${ADDON_NAMES[planKey]} (${cycle === 'YEARLY' ? '12 meses' : '6 meses'}, ${installments} parcelas mensais no cartão)`,
             externalReference: `${ADDON_REF_PREFIX}${row.id}`,
           }),
         })
         await admin
           .from('addon_subscriptions')
-          .update({ asaas_installment_id: (first.installment as string | undefined) ?? null, updated_at: new Date().toISOString() })
+          .update({ asaas_subscription_id: sub.id, updated_at: new Date().toISOString() })
           .eq('id', row.id)
         if (referralInvitee) {
           await admin.from('referrals').update({ discount_used_at: new Date().toISOString() }).eq('invitee_id', referralInvitee)
         }
-        return json(200, { asaasSubscriptionId: null, invoiceUrl: (first.invoiceUrl as string | undefined) ?? null, reused: false })
+        const pay = await asaasFetch(`/payments?subscription=${sub.id}&limit=1`).catch(() => null)
+        return json(200, { asaasSubscriptionId: sub.id, invoiceUrl: pay?.data?.[0]?.invoiceUrl ?? null, reused: false })
       } catch (err) {
-        await admin.from('addon_subscriptions').delete().eq('id', row.id).is('asaas_installment_id', null)
-        console.error('asaas-create-addon-subscription: parcelamento falhou', (err as Error).message)
+        await admin.from('addon_subscriptions').delete().eq('id', row.id).is('asaas_subscription_id', null)
+        console.error('asaas-create-addon-subscription: parcelado mensal falhou', (err as Error).message)
         return json(502, { error: 'Não foi possível criar a cobrança parcelada agora. Tente novamente em instantes.', code: 'ASAAS_FAILED' })
       }
     }

@@ -19,6 +19,8 @@ export interface Recipe {
   category_id: string | null
   status: 'draft' | 'published' | 'archived'
   created_at: string
+  /** Para quantas pessoas a receita foi escrita (base do cálculo da lista de compras). */
+  servings?: number | null
 }
 
 const clean = (v: string | null | undefined) => (v ?? '').trim() || null
@@ -45,7 +47,7 @@ export function useRecipes(communityId: string | null, profileId: string | null,
         .order('created_at'),
       supabase
         .from('community_content')
-        .select('id,title,summary,ingredients,body,cover_image_url,category_id,status,created_at')
+        .select('id,title,summary,ingredients,body,cover_image_url,category_id,status,created_at,servings')
         .eq('community_id', communityId)
         .eq('type', 'recipe')
         .order('created_at', { ascending: false }),
@@ -103,6 +105,7 @@ export function useRecipes(communityId: string | null, profileId: string | null,
     cover: string
     category_id: string | null
     status: 'draft' | 'published'
+    servings?: number | null
   }) {
     if (!communityId || !profileId) return { error: 'Sem comunidade.' }
     const row = {
@@ -113,6 +116,7 @@ export function useRecipes(communityId: string | null, profileId: string | null,
       cover_image_url: clean(input.cover),
       category_id: input.category_id,
       status: input.status,
+      servings: input.servings ?? null,
       type: 'recipe',
     }
     if (input.id) {

@@ -143,46 +143,88 @@ export function CarroLivi({ onGoCity }: { onGoCity: (ids: string[]) => void }) {
 
 
 /** Todas as dúvidas, por assunto: toque na pergunta para ver a resposta, os próximos passos e quando chamar um profissional. */
+function LupaIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  )
+}
+
+/** Dúvidas e respostas no mesmo formato da Central de Ajuda do Círcula: busca, assuntos com contador e respostas que abrem. */
 export function CarroDuvidas({ onGoCity }: { onGoCity: (ids: string[]) => void }) {
   const cats = useCategoriasDaCidade()
   const [busca, setBusca] = useState('')
+  const [tema, setTema] = useState<string | null>(null)
   const termo = busca.trim()
-  const achados = termo.length >= 3 ? buscarNaBase(termo, 12) : null
+  const achados = termo.length >= 3 ? buscarNaBase(termo, 20) : null
+  const temas = TEMAS.map((t) => ({ tema: t, itens: CARRO_BASE.filter((x) => x.tema === t) })).filter((t) => t.itens.length > 0)
+  const aberto = tema ? temas.find((t) => t.tema === tema) ?? null : null
   return (
-    <div className="car-duvidas">
+    <div className="help-page car-help">
       <p className="home-muted">
         {CARRO_BASE.length} dúvidas comuns de quem dirige, com resposta simples, o que fazer e quando procurar um profissional.
       </p>
-      <label className="fin-campo">
-        <span>Procurar uma dúvida</span>
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: pneu, bateria, IPVA, barulho" />
+      <label className="help-search">
+        <span className="help-search-icon">
+          <LupaIcon />
+        </span>
+        <input
+          type="text"
+          inputMode="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Pesquise sua dúvida: pneu, bateria, IPVA…"
+          aria-label="Pesquisar nas dúvidas do Carro em Dia"
+          autoComplete="off"
+          enterKeyHint="search"
+        />
       </label>
       {achados ? (
-        achados.length === 0 ? (
-          <p className="home-muted" role="status">
-            Nada encontrado com essas palavras. Tente outras ou navegue pelos assuntos.
+        <div className="help-results" aria-live="polite">
+          <p className="help-count">
+            {achados.length === 0 ? 'Nenhuma resposta encontrada.' : achados.length === 1 ? '1 resposta encontrada' : `${achados.length} respostas encontradas`}
           </p>
-        ) : (
-          achados.map((t) => <Topico key={t.id} t={t} cats={cats} onGoCity={onGoCity} />)
-        )
+          {achados.length === 0 ? (
+            <p className="home-muted">Tente outras palavras ou veja os assuntos.</p>
+          ) : (
+            achados.map((t) => (
+              <details key={t.id} className="car-duvida help-item">
+                <summary>{t.pergunta}</summary>
+                <Topico t={t} cats={cats} onGoCity={onGoCity} semTitulo />
+              </details>
+            ))
+          )}
+        </div>
+      ) : aberto ? (
+        <div className="help-category-view">
+          <button type="button" className="help-back" onClick={() => setTema(null)}>
+            ‹ Todos os assuntos
+          </button>
+          <h3>{aberto.tema}</h3>
+          {aberto.itens.map((t) => (
+            <details key={t.id} className="car-duvida help-item">
+              <summary>{t.pergunta}</summary>
+              <Topico t={t} cats={cats} onGoCity={onGoCity} semTitulo />
+            </details>
+          ))}
+        </div>
       ) : (
-        TEMAS.map((tema) => {
-          const itens = CARRO_BASE.filter((t) => t.tema === tema)
-          if (itens.length === 0) return null
-          return (
-            <section key={tema} className="car-duvidas-tema" aria-label={tema}>
-              <h3 className="fin-subtitulo">
-                {tema} <small>({itens.length})</small>
-              </h3>
-              {itens.map((t) => (
-                <details key={t.id} className="car-duvida">
-                  <summary>{t.pergunta}</summary>
-                  <Topico t={t} cats={cats} onGoCity={onGoCity} semTitulo />
-                </details>
-              ))}
-            </section>
-          )
-        })
+        <ul className="help-categories">
+          {temas.map((t) => (
+            <li key={t.tema}>
+              <button type="button" className="help-category" onClick={() => setTema(t.tema)}>
+                <span className="help-category-text">
+                  <strong>{t.tema}</strong>
+                  <span>{t.itens.slice(0, 2).map((x) => x.pergunta).join(' · ')}</span>
+                </span>
+                <span className="help-category-count">{t.itens.length}</span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

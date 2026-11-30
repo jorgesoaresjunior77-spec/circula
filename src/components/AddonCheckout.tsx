@@ -52,7 +52,7 @@ export function AddonCheckout({
   const [cancelingAll, setCancelingAll] = useState(false)
   const [cancelAllError, setCancelAllError] = useState<string | null>(null)
   const [cycle, setCycle] = useState<PlanCycle>('annual')
-  /** 1 = à vista (Pix, boleto ou cartão, renova sozinho); 2+ = parcelado no cartão (não renova). */
+  /** 1 = à vista (Pix, boleto ou cartão, renova sozinho); 2+ = parcelas mensais no cartão, sem prender o limite (não renova). */
   const [installments, setInstallments] = useState(1)
   const effInstallments = installmentOptions(cycle, prices[cycle]).includes(installments) ? installments : 1
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -188,19 +188,20 @@ export function AddonCheckout({
                 onChange={(e) => setInstallments(Number(e.target.value))}
               >
                 {installmentOptions(cycle, prices[cycle]).map((n) => {
-                  const { each, last } = installmentSplit(prices[cycle], n)
+                  // parcelado mensal: cada mês cobra o total dividido por N (arredondado para baixo, nunca a mais)
+                  const { each } = installmentSplit(prices[cycle], n)
                   return (
                     <option key={n} value={n}>
                       {n === 1
                         ? `À vista: ${formatBrl(prices[cycle])} (Pix, boleto ou cartão)`
-                        : `${n}x de ${formatBrl(each)}${last !== each ? ` (última ${formatBrl(last)})` : ''} no cartão`}
+                        : `${n}x de ${formatBrl(each)} por mês no cartão`}
                     </option>
                   )
                 })}
               </select>
               <small className="home-muted">
                 {effInstallments > 1
-                  ? `Uma contratação de ${CYCLE_MONTHS[cycle]} meses dividida em ${effInstallments} parcelas no cartão. Não renova sozinha.`
+                  ? `Uma cobrança por mês no cartão, durante ${effInstallments} meses: o cartão não fica com o valor total preso no limite. O acesso de ${CYCLE_MONTHS[cycle]} meses vai sendo liberado a cada parcela paga. Não renova sozinha.`
                   : `Pago de uma vez; renova a cada ${CYCLE_MONTHS[cycle]} meses até você cancelar.`}
               </small>
             </div>

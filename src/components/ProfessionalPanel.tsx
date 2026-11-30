@@ -1,5 +1,4 @@
-import { PackageAccessManager } from './PackageAccessManager'
-import { AccessCodesPanel } from './AccessCodesPanel'
+import { FreeAccessPanel } from './FreeAccessPanel'
 import { useState } from 'react'
 import { useCityBadge } from '../hooks/useCity'
 import { CommunityMetricsPanel } from './CommunityMetricsPanel'
@@ -12,7 +11,6 @@ import { PostsModerationPanel } from './PostsModerationPanel'
 import { CityAdminPanel } from './CityAdminPanel'
 import { PanelImagesTab } from './PanelImagesTab'
 import { FeedbackInbox } from './FeedbackInbox'
-import { CarroAdmin } from './CarroAdmin'
 import { ContentSchedulePanel } from './ContentSchedulePanel'
 import { MorningMessagesManager } from './MorningMessagesManager'
 import { PanelInviteCta } from './PanelInviteCta'
@@ -54,7 +52,6 @@ const TABS: { key: PanelTab; label: string }[] = [
   { key: 'publicacoes', label: 'Publicações' },
   { key: 'cidade', label: 'Na minha cidade' },
   { key: 'feedback', label: 'Problemas e sugestões' },
-  { key: 'carro', label: 'Carro em Dia' },
   { key: 'imagens', label: 'Imagens da comunidade' },
   { key: 'metricas', label: 'Métricas' },
   { key: 'assinaturas', label: 'Assinaturas' },
@@ -229,12 +226,6 @@ export function ProfessionalPanel({
         </div>
       )}
 
-      {activeTab === 'carro' && (
-        <div className="panel-tab-content">
-          <CarroAdmin />
-        </div>
-      )}
-
       {activeTab === 'feedback' && (
         <div className="panel-tab-content">
           <FeedbackInbox onChanged={() => void cityBadge.reload()} />
@@ -263,7 +254,7 @@ export function ProfessionalPanel({
             <p className="plans-eyebrow">Sua comunidade</p>
             <h2>Planos e assinaturas</h2>
             <p className="plans-lead">
-              Acompanhe as assinaturas, libere conteúdos para cada membro, defina o preço da comunidade e veja o que você recebe. A página que a membro vê fica em Planos, no Início.
+              Dê acesso gratuito às suas pacientes, acompanhe as assinaturas, defina o preço da comunidade e veja o que você recebe. A página que a membro vê fica em Planos, no Início.
             </p>
           </header>
           <div className="panel-subtabs">
@@ -281,8 +272,9 @@ export function ProfessionalPanel({
 
           {assinaturasSubTab === 'assinaturas' && (
             <>
-              <PackageAccessManager community={community} profileId={profileId} />
-              <AccessCodesPanel communityId={communityId} />
+              {/* Os pacotes pagos (Help Nutri, avulsos, Premium) são liberados sozinhos quando o Asaas confirma o
+                  pagamento; aqui fica só o acesso gratuito que a nutri dá às pacientes (29/11/2026). */}
+              <FreeAccessPanel community={community} />
               <SubscriptionPanel subject="platform" />
               {/* Sem repasse: todo o valor é da plataforma (2026-12), então não há
                   conta Asaas da profissional para conectar. */}

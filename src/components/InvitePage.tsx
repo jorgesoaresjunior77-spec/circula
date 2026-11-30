@@ -11,7 +11,7 @@ export function InvitePage({ communityId }: { communityId: string | null }) {
       <m.header className="invite-page-hero" {...inViewOnce} variants={riseVariants}>
         <h2>Convide quem você ama</h2>
         <p>
-          Chame uma amiga, uma familiar ou uma colega para viver o Círcula com você. Ela abre o link <strong>@circulaapp</strong>,
+          Chame uma amiga, uma familiar ou uma colega para viver o Círcula com você. Ela recebe a sua mensagem pelo WhatsApp,
           faz o cadastro e já entra na comunidade.
         </p>
       </m.header>

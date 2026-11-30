@@ -181,6 +181,7 @@ export function EventManager({ communityId, profileId, canManage = true }: Event
 
               <CoverImageInput
                 id="event-cover"
+                label="Imagem do card do evento (aparece no card para as membros)"
                 communityId={communityId}
                 uid={profileId}
                 value={form.coverImageUrl}

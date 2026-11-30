@@ -83,7 +83,10 @@ export default function Clock3D({ onFail, variant = 'classico' }: Props) {
             update: (t, dt) => {
               const nowMs = Date.now()
               const p = timeParts(new Date(nowMs))
-              tick(p.h, variant === 'suico' ? p.m + p.s / 60 : p.m)
+              if (variant === 'suico') {
+                const sec = p.s + (nowMs % 1000) / 1000
+                ;(tick as (h: number, m: number, s?: number) => void)(p.h, p.m + sec / 60, sec)
+              } else tick(p.h, p.m)
               const k = 1 - Math.exp(-dt * 6)
               tilt.x += (tilt.tx - tilt.x) * k
               tilt.y += (tilt.ty - tilt.y) * k

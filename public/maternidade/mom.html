@@ -30,6 +30,11 @@ h4.sec{margin:22px 0 10px;font-size:15px;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tile{background:var(--card);border-radius:18px;padding:14px 6px;text-align:center;font-size:12.5px;font-weight:700;box-shadow:0 2px 8px rgba(180,90,110,.08);border:1px solid var(--line)}
 .tile i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.ic{display:grid;place-items:center;color:var(--rose-d)}
+.tile .ic{width:46px;height:46px;margin:0 auto 6px;border-radius:14px;background:var(--rose-l)}
+.tile .ic svg{width:30px;height:30px}
+.ic--s{display:inline-grid;vertical-align:-4px}
+.ic--s svg{width:16px;height:16px}
 .pop{display:grid;gap:8px}
 .pop button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
 .pop button::after{content:'›';color:var(--rose)}
@@ -154,6 +159,8 @@ const ROBOT = s => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hid
 <rect x="15" y="39" width="18" height="6" rx="3" fill="#FFE3E8" stroke="#E5677D" stroke-width="2"/></svg>`;
 
 /* ---------- Categorias ---------- */
+/* Ícones desenhados para o Círcula (29/11/2026): um para cada assunto, no lugar dos emojis. */
+const ICONS = {"cresc":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"7\" height=\"24\" rx=\"2\"/><path d=\"M12 9h-3M12 14h-3M12 19h-3M12 24h-3\"/><circle cx=\"21\" cy=\"10\" r=\"3.2\"/><path d=\"M16.5 27c0-5 2-9 4.5-9s4.5 4 4.5 9\"/></svg>","alim":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 4h6M14 4v4M18 4v4\"/><path d=\"M12 8h8l1 3v14a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V11z\"/><path d=\"M11.5 15h4M11.5 19h4M11.5 23h4\"/></svg>","doen":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 6a3 3 0 0 1 6 0v12.5a5.5 5.5 0 1 1-6 0z\"/><circle cx=\"17\" cy=\"23\" r=\"2.2\" fill=\"currentColor\"/><path d=\"M17 21V11\"/><path d=\"M23 8h3M23 12h3M23 16h3\"/></svg>","vac":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 4l9 3.5v7c0 6.5-4 11-9 13.5-5-2.5-9-7-9-13.5v-7z\"/><path d=\"M16 11v8M12 15h8\"/></svg>","cuid":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 16h24v3a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7z\"/><path d=\"M8 16V8a3 3 0 0 1 6 0\"/><circle cx=\"19\" cy=\"10\" r=\"1.6\"/><circle cx=\"23.5\" cy=\"7\" r=\"1.2\"/><circle cx=\"24\" cy=\"12\" r=\"1.4\"/><path d=\"M9 26l-1 3M23 26l1 3\"/></svg>","sono":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M24 19.5A10 10 0 1 1 12.5 8a8 8 0 0 0 11.5 11.5z\"/><path d=\"M22 5v4M20 7h4\"/></svg>","mae":"<svg viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 27s-9-5.2-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.8-9 12-9 12z\"/><path d=\"M12.5 16.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2\"/></svg>"};
 const CATS = {
   cresc:{n:'Crescimento',e:'📏'}, alim:{n:'Alimentação',e:'🍼'}, doen:{n:'Doenças',e:'🤒'},
   vac:{n:'Vacinas',e:'💉'}, cuid:{n:'Cuidados',e:'🛁'}, sono:{n:'Sono e choro',e:'😴'}, mae:{n:'Cuidar da mamãe',e:'💗'}
@@ -308,13 +315,13 @@ function init(){
   $('fabAv').innerHTML = ROBOT(30); $('chAv').innerHTML = ROBOT(34);
   $('ageSel').innerHTML = Array.from({length:25},(_,i)=>`<option value="${i}">${ageLabel(i)}</option>`).join('');
   $('ageSel').onchange = e => setAge(+e.target.value);
-  $('tiles').innerHTML = Object.entries(CATS).map(([k,c])=>`<button class="tile" onclick="openChat('${k}')"><i>${c.e}</i>${c.n}</button>`).join('')
+  $('tiles').innerHTML = Object.entries(CATS).map(([k,c])=>`<button class="tile" onclick="openChat('${k}')"><i class="ic">${ICONS[k]}</i>${c.n}</button>`).join('')
     + `<button class="tile" onclick="openChat()"><i>🤖</i>Perguntar</button>`;
   const pops=[10,17,29,40,44,57].filter(i=>DB[i]).map(i=>DB[i]);
   const popIds=['Quando começar a papinha e os alimentos?','O que fazer se o bebê estiver com febre?','Qual a próxima vacina do meu bebê?','O que é cólica e como aliviar?','Qual a posição mais segura para o bebê dormir?','Quando devo levar o bebê ao pronto-socorro?'];
   $('pop').innerHTML = popIds.map(q=>`<button onclick="openChat(null,'${q.replace(/'/g,"\\'")}')">${q}</button>`).join('');
   $('count').textContent = `${DB.length} perguntas com respostas prontas`;
-  $('cats').innerHTML = Object.entries(CATS).map(([k,c])=>`<button onclick="showCat('${k}')">${c.e} ${c.n}</button>`).join('');
+  $('cats').innerHTML = Object.entries(CATS).map(([k,c])=>`<button onclick="showCat('${k}')"><i class="ic ic--s">${ICONS[k]}</i> ${c.n}</button>`).join('');
   $('form').onsubmit = e => { e.preventDefault(); const v=$('q').value.trim(); if(v){ $('q').value=''; ask(v); } };
   setAge(age);
 }

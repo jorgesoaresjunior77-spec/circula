@@ -7,8 +7,8 @@ export type ClockStyle = 'classico' | 'rose' | 'suico'
 
 export const CLOCK_STYLES: { key: ClockStyle; label: string; hint: string }[] = [
   { key: 'classico', label: 'Clássico', hint: 'O de sempre, em bronze' },
-  { key: 'rose', label: 'Rosé digital', hint: 'Hora em cima, minutos embaixo' },
-  { key: 'suico', label: 'Suíço', hint: 'Ponteiros, prata e ouro' },
+  { key: 'rose', label: 'Ouro rosé digital', hint: 'Hora em cima, minutos embaixo' },
+  { key: 'suico', label: 'Suíço', hint: 'Ouro branco, minutos e segundos' },
 ]
 
 const KEY = 'circula:clock-style'

@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase'
 // revezam, um dia cada: Nutri Marluce, App Círcula e Comunidade Fluir & Florescer. Voz sem mensagem
 // ativa é pulada. Nada é escrito por IA: só o que a equipe cadastra (regra do Círcula).
 
-type Signer = 'marluce' | 'circula' | 'fluir'
+type Signer = 'marluce' | 'circula' | 'fluir' | 'circulos'
 interface MorningMessage {
   id: number
   signer: Signer
@@ -19,6 +19,7 @@ const VOICES: { key: Signer; label: string; title: string }[] = [
   { key: 'marluce', label: 'Nutri Marluce', title: 'Bom dia da Nutri Marluce' },
   { key: 'circula', label: 'App Círcula', title: 'Bom dia do Círcula' },
   { key: 'fluir', label: 'Comunidade Fluir & Florescer', title: 'Bom dia do Fluir & Florescer' },
+  { key: 'circulos', label: 'Círculos às 4h (Marluce)', title: 'Bom dia, meninas' },
 ]
 
 export function MorningMessagesManager() {
@@ -71,7 +72,8 @@ export function MorningMessagesManager() {
       <p className="home-muted">
         Todo dia às 5h o Círcula publica no Feed uma mensagem cadastrada aqui. As três vozes se revezam, um dia cada:
         Nutri Marluce, App Círcula e Comunidade Fluir &amp; Florescer. Uma voz sem mensagem ativa é pulada. Dentro de cada
-        voz, as mensagens seguem a ordem do cadastro.
+        voz, as mensagens seguem a ordem do cadastro. Na aba <strong>Círculos às 4h</strong> ficam os recados que a Nutri
+        Marluce posta todo dia às 4h em cada Círculo (cada Círculo recebe um recado diferente).
       </p>
       <div className="fluir-tabs" role="tablist">
         {VOICES.map((v) => {

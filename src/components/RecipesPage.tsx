@@ -186,6 +186,7 @@ export function RecipesPage({ communityId, profileId, isOwner, canUseLista = fal
       cover: editRec.cover_image_url ?? '',
       category_id: editRec.category_id ?? category?.id ?? null,
       status: editRec.status === 'draft' ? 'draft' : 'published',
+      servings: editRec.servings ?? null,
     })
     if (r.error) {
       setError('Não foi possível salvar a receita.')
@@ -288,6 +289,19 @@ export function RecipesPage({ communityId, profileId, isOwner, canUseLista = fal
               </option>
             ))}
           </select>
+        </label>
+        <label>
+          Para quantas pessoas é esta receita?
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="Ex.: 2"
+            value={editRec.servings ? String(editRec.servings) : ''}
+            onChange={(e) => {
+              const n = Number(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))
+              setEditRec((prev) => ({ ...(prev ?? {}), servings: n >= 1 && n <= 50 ? n : null }))
+            }}
+          />
         </label>
         <details className="rec-ingredients-field" open={!!(editRec.ingredients ?? '').trim()}>
           <summary>Ingredientes para a Minha Lista (opcional)</summary>

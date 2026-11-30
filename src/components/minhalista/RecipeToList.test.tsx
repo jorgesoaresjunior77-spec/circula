@@ -48,7 +48,7 @@ describe('Montar lista com minhas receitas', () => {
   it('ajustar as porções multiplica as quantidades, sem tocar na receita', () => {
     const { api } = fakeApi()
     render(<RecipeToList recipes={[r1]} fixed={r1} api={api} onClose={() => {}} onDone={() => {}} />)
-    fireEvent.change(screen.getByLabelText(/Porções/), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText(/Vezes a receita/), { target: { value: '2' } })
     expect(screen.getByText(/4 un/)).toBeInTheDocument()
     expect(r1.ingredients).toBe('2 ovos\n1 tomate\n200 g de frango')
   })
@@ -56,7 +56,7 @@ describe('Montar lista com minhas receitas', () => {
   it('o campo de porções pode ser apagado e aceita qualquer inteiro (ex.: 10)', () => {
     const { api } = fakeApi()
     render(<RecipeToList recipes={[r1]} fixed={r1} api={api} onClose={() => {}} onDone={() => {}} />)
-    const input = screen.getByLabelText(/Porções/) as HTMLInputElement
+    const input = screen.getByLabelText(/Vezes a receita/) as HTMLInputElement
     fireEvent.change(input, { target: { value: '' } })
     expect(input.value).toBe('') // apagou o 1 de verdade
     expect(screen.getByText(/2 un/)).toBeInTheDocument() // enquanto vazio, mantém o último cálculo
@@ -68,6 +68,15 @@ describe('Montar lista com minhas receitas', () => {
     fireEvent.change(input, { target: { value: '' } })
     fireEvent.blur(input)
     expect(input.value).toBe('25') // vazio ao sair volta ao último valor válido
+  })
+
+  it('com o número de pessoas da receita, recalcula a lista pelo número de pessoas', () => {
+    const { api } = fakeApi()
+    const r2 = { ...r1, servings: 2 }
+    render(<RecipeToList recipes={[r2]} fixed={r2} api={api} onClose={() => {}} onDone={() => {}} />)
+    expect(screen.getByText(/Esta receita é para/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/Pessoas/), { target: { value: '4' } })
+    expect(screen.getByText(/4 un/)).toBeInTheDocument()
   })
 
   it('avisa que a revisão dos itens vem na próxima etapa', () => {

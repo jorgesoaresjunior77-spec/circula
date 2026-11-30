@@ -1,0 +1,680 @@
+/* ==========================================================================
+   Rodada 29/11/2026: ajustes do Início, Ajuda, Convide, Minha cidade e páginas internas.
+   Importado por último (depois do rodada31.css).
+   ========================================================================== */
+
+/* ---- Topo da tela um pouco mais claro ---- */
+.hero-bg img {
+  filter: brightness(1.16) contrast(0.94) saturate(0.88) hue-rotate(3deg) !important;
+}
+.hero-bg::after {
+  background: linear-gradient(
+    180deg,
+    rgb(248, 242, 232) 0,
+    rgba(248, 242, 232, 0.88) 28px,
+    rgba(248, 242, 232, 0.4) 86px,
+    rgba(248, 242, 232, 0.12) 150px,
+    rgba(248, 242, 232, 0) 210px
+  ) !important;
+}
+
+/* ---- Minha cidade: um respiro a mais (bem pouco) ---- */
+.home-city-wrap {
+  margin-top: 64px !important;
+  margin-bottom: 8px;
+}
+
+/* ---- Meu Chef, Lista de Compras, Se exercite e Diário: sombra pequena nas bordas ---- */
+.home-pair .menu-banner-wrap .menu-banner-photo {
+  box-shadow:
+    0 0 0 4.5px rgba(243, 232, 219, 0.8),
+    0 0 0 6px rgba(125, 100, 79, 0.45),
+    0 2px 4px rgba(50, 32, 22, 0.18),
+    0 7px 12px -4px rgba(50, 32, 22, 0.3) !important;
+}
+
+/* ---- Maternidade sobe um pouco (e tudo o que vem depois sobe junto) ---- */
+.home-mat-title {
+  margin-top: 0 !important;
+}
+.home-mat-title + .home-section-divider {
+  margin-bottom: 6px !important;
+}
+
+/* ---- "Mom & Baby": zoom mínimo que vai e volta ---- */
+@keyframes mat-label-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+.home-mat-label {
+  animation: mat-label-breathe 3.2s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-mat-label {
+    animation: none;
+  }
+}
+
+/* ---- Linha entre Casamento e Fluir & Florescer ---- */
+.home-section-divider--cas-fluir {
+  margin: 30px 0 0 !important;
+}
+.home-section-divider--cas-fluir + .home-fluir {
+  margin-top: 26px !important;
+}
+
+/* ---- Fluir & Florescer: o mesmo respiro título → cards do Casamento; a frase de baixo cabe na tela ---- */
+.home-fluir > .home-group-title {
+  margin-bottom: 14px !important;
+}
+.home-fluir-row {
+  margin-top: 0;
+}
+.home-fluir-note {
+  white-space: normal !important;
+  max-width: 100%;
+  margin: 12px auto 0 !important;
+  padding: 0 6px;
+  font-size: clamp(10px, 2.9vw, 12.5px) !important;
+  line-height: 1.35;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Pacotes de Emagrecimento: espaço da linha e do título até a Marluce ---- */
+.home-plans-wrap > .home-plans-heading {
+  margin: 14px 0 30px !important;
+}
+.home-plans-wrap .home-plans-card--3d .plans3d-woman {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 52%, transparent 96%);
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 52%, transparent 96%);
+}
+/* o cartão da frente cresce mais (HOST_EXTRA = 0,3 no PlansCarousel3D) */
+.home-plans-wrap .home-plans-card--3d .plans3d-host {
+  inset: 0 0 -30% 0 !important;
+}
+.home-plans-wrap {
+  margin-bottom: 100px !important;
+}
+
+/* ---- Parceiros: espaço entre a palavra e os logos ---- */
+.home-partners .home-partners-title {
+  margin-bottom: 18px !important;
+}
+
+/* ---- Fim da página: espaço entre a linha e "Termos de Uso"; + Creative vira link ---- */
+.home-end-content .home-section-divider {
+  margin-bottom: 16px !important;
+}
+.home-footer-maker-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+/* ---- Frases curtas sem palavra sozinha na linha de baixo ---- */
+.mat-card-copy,
+.mat-page-lead,
+.home-editorial-card-eyebrow,
+.menu-banner-copy,
+.menu-banner-eyebrow {
+  text-wrap: balance;
+}
+
+/* ---- Ajuda: uma lupa só, dentro do campo (sem a lupa do próprio iPhone) ---- */
+.help-search {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+}
+.help-search .help-search-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--c-taupe, #8a7d72);
+}
+.help-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.help-search input::-webkit-search-decoration,
+.help-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ---- Ajuda: a bolinha com a quantidade de perguntas ao lado do título, sem ficar por cima ---- */
+.help-page .help-category {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.help-page .help-category-text {
+  flex: 1;
+  min-width: 0;
+}
+.help-page .help-category-count {
+  position: static !important;
+  flex: none;
+  align-self: center;
+}
+
+/* ---- Mensagens (nutri): botão Excluir ao lado de cada conversa ---- */
+.conversation-li--deletable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.conversation-li--deletable > .conversation-row {
+  flex: 1;
+  min-width: 0;
+}
+.conversation-delete {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid rgba(160, 70, 70, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: #9a4040;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---- Girassol: sem o sol que ficava em cima do título (o girassol continua virado para o sol) ---- */
+.ga3d-sun {
+  display: none !important;
+}
+
+/* ---- Minha cidade: "Mudar de cidade" e "Ver outra cidade" como botões ---- */
+.cty-head-buttons {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px !important;
+  margin-top: 10px;
+}
+.cty-head-buttons .cty-head-btn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 100, 79, 0.4);
+  background: rgba(255, 250, 244, 0.9);
+  color: #6a4f40;
+  font-weight: 600;
+}
+
+/* ---- Cards: botão Compartilhar em verde-água ---- */
+.cty-btn.cty-btn--share {
+  background: #7fcfc3 !important;
+  border-color: #5fb8ab !important;
+  color: #0f4c45 !important;
+  font-weight: 700;
+}
+
+/* ---- "Este negócio é meu" dentro de um card simples ---- */
+.cty-claim-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(125, 100, 79, 0.28);
+  border-radius: 14px;
+  background: #fffaf4;
+  color: #5b4336;
+  text-align: left;
+  cursor: pointer;
+}
+.cty-claim-card strong {
+  font-size: 14.5px;
+}
+.cty-claim-card span {
+  font-size: 12.5px;
+  color: #8a7466;
+}
+
+/* ---- Minha cidade: cards de empresas e profissionais mais bonitos ---- */
+.cty-card.cty-card--lugar,
+.cty-card.cty-card--profissional {
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fffdf9 0%, #fbf4ea 100%);
+  box-shadow:
+    0 0 0 1px rgba(170, 140, 110, 0.22),
+    0 2px 4px rgba(60, 40, 28, 0.06),
+    0 12px 26px -12px rgba(60, 40, 28, 0.32);
+}
+.cty-card--lugar .cty-card-photo,
+.cty-card--profissional .cty-card-photo {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  height: auto;
+}
+.cty-card--lugar .cty-card-body,
+.cty-card--profissional .cty-card-body {
+  gap: 10px;
+  padding: 16px 16px 18px;
+}
+.cty-card--lugar .cty-card-photo + .cty-card-body .cty-card-head--logo,
+.cty-card--profissional .cty-card-photo + .cty-card-body .cty-card-head--logo {
+  margin-top: -44px;
+}
+.cty-card--lugar .cty-card-logo,
+.cty-card--profissional .cty-card-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 0 0 3px #fffdf9, 0 6px 14px -4px rgba(60, 40, 28, 0.35);
+}
+.cty-card--lugar .cty-card-title,
+.cty-card--profissional .cty-card-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cty-card--lugar .cty-rating,
+.cty-card--profissional .cty-rating {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(170, 140, 110, 0.2);
+}
+
+/* 5 estrelas: o card fica amarelo-claro por dentro */
+.cty-card.cty-card--five {
+  background: linear-gradient(180deg, #fffbe6 0%, #fff3c4 100%) !important;
+  box-shadow:
+    0 0 0 1.5px rgba(222, 182, 60, 0.55),
+    0 12px 26px -12px rgba(140, 105, 20, 0.35) !important;
+}
+.cty-card--five .cty-rating {
+  background: rgba(255, 249, 220, 0.9) !important;
+}
+
+/* ---- Receitas: 3 cards por linha (categorias e receitas) ---- */
+.rec-cat-grid,
+.rec-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px 10px !important;
+}
+.rec-cat-card-title,
+.rec-tile-caption-title,
+.rec-tile-title {
+  font-size: 13px !important;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.rec-cat-card-meta,
+.rec-tile-caption-meta {
+  font-size: 10.5px !important;
+}
+
+/* ---- Playlist: card só com imagem e nome; dentro, descrição e "Ouvir no Spotify" ---- */
+.playlist-card-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.playlist-card-btn .playlist-card-frame {
+  display: block;
+}
+.playlist-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.playlist-detail .back-button {
+  align-self: flex-start;
+}
+.playlist-detail-title {
+  margin: 4px 0 0;
+}
+.playlist-detail-desc {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.playlist-detail-open {
+  align-self: flex-start;
+}
+
+/* ---- Viagens: bandeira do estado no card ---- */
+.tv-card-img {
+  position: relative;
+}
+.tv-card-img img.tv-card-flag {
+  position: absolute !important;
+  inset: auto auto 8px 8px !important;
+  width: 38% !important;
+  max-width: 64px;
+  height: auto !important;
+  aspect-ratio: 10 / 7;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- Lista de compras da receita: caixa bem visível de "para quantas pessoas" ---- */
+.ml-people-box {
+  margin: 10px 0 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff6e6, #ffecc8);
+  box-shadow: 0 0 0 2px #e8b65a, 0 8px 18px -10px rgba(140, 95, 20, 0.45);
+}
+.ml-people-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #5a3d1c;
+}
+.ml-people-help {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #6b5236;
+}
+.ml-people-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  color: #5a3d1c;
+}
+.ml-people-field input {
+  width: 96px;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 2px solid #d99a2b;
+  background: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---- Mom & Baby: frases pequenas numa linha só (sem palavra solta embaixo) ---- */
+.mat-card-copy {
+  white-space: nowrap;
+  font-size: clamp(9.5px, 2.7vw, 12.5px) !important;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 4px;
+}
+.mat-page-note,
+.mat-page-lead {
+  text-wrap: balance;
+}
+
+/* ---- Carro em Dia: dúvidas no formato da Central de Ajuda ---- */
+.car-help .help-category-text span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.car-help .car-duvida > summary {
+  padding: 14px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.car-help .car-duvida[open] > summary {
+  color: var(--c-chocolate, #6a4f40);
+}
+.car-help .car-duvida > .car-livi-card {
+  margin: 0 12px 12px;
+}
+.car-help .help-results,
+.car-help .help-category-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---- Carro em Dia: Tabela FIPE ---- */
+.fipe {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fipe select {
+  width: 100%;
+}
+.fipe-result {
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf9, #f6eadb);
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.25), 0 10px 22px -12px rgba(60, 40, 28, 0.35);
+  text-align: center;
+}
+.fipe-result p {
+  margin: 0;
+}
+.fipe-result-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a7466;
+}
+.fipe-result-valor {
+  margin: 4px 0 8px !important;
+  font-size: 32px;
+  font-weight: 800;
+  color: #4b3428;
+}
+.fipe-result-carro {
+  font-weight: 700;
+  color: #5b4336;
+}
+.fipe-result-meta {
+  margin-top: 4px !important;
+  font-size: 12.5px;
+  color: #8a7466;
+}
+
+/* ---- Livro (e as outras janelas de detalhe): tela fixa, sem balançar para os lados ---- */
+.reading-detail-backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.reading-detail {
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  max-width: 100%;
+}
+.reading-detail * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.reading-detail-cover {
+  height: auto;
+}
+
+/* ---- Painel → Parceiros: botão de cupons em cada parceiro ---- */
+.partner-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.partner-coupons-open {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+}
+
+/* ---- Painel → Assinaturas: pacientes com acesso gratuito ---- */
+.free-access {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 24px;
+  padding: 18px;
+  border-radius: 22px;
+  background: #fffaf4;
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.22);
+}
+.free-access h3,
+.free-access p {
+  margin: 0;
+}
+.free-access-subtitle {
+  margin: 8px 0 0;
+}
+.free-access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.free-access-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.18);
+}
+.free-access-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f1e4d6;
+  color: #6a4f40;
+  font-weight: 700;
+}
+.free-access-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.free-access-name {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  font-weight: 600;
+}
+.free-access-name small {
+  font-weight: 400;
+  font-size: 12px;
+  color: #8a7466;
+}
+.free-access-btn {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.free-access-tag {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f7d5b;
+}
+.free-access-ok {
+  color: #2f7d5b;
+  font-weight: 600;
+}
+
+/* ---- Painel → Recebimentos: explicação simples e extrato pelo WhatsApp ---- */
+.revenue-explain {
+  margin: 8px 0 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #fffaf4;
+  box-shadow: 0 0 0 1px rgba(170, 140, 110, 0.22);
+}
+.revenue-explain > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.revenue-explain-steps {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding-left: 20px;
+  line-height: 1.45;
+}
+.revenue-glossary {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.revenue-glossary div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.revenue-glossary dt {
+  font-weight: 700;
+}
+.revenue-glossary dt::after {
+  content: ':';
+}
+.revenue-glossary dd {
+  margin: 0;
+  color: #6b5236;
+}
+.revenue-zap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #eefaf3;
+  box-shadow: 0 0 0 1px rgba(60, 150, 100, 0.25);
+}
+.revenue-zap p {
+  margin: 0;
+}
+.revenue-zap-title {
+  font-weight: 700;
+  color: #1f6b47;
+}
+.revenue-zap-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.revenue-zap-row input {
+  flex: 1;
+  min-width: 180px;
+}

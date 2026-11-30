@@ -17,7 +17,10 @@ export function HomeFooter() {
       </nav>
       <p className="home-footer-line">© {YEAR} Círcula. Todos os direitos reservados.</p>
       <p className="home-footer-line home-footer-maker">
-        Desenvolvido por <strong>+ Creative</strong>
+        Desenvolvido por{' '}
+        <a className="home-footer-maker-link" href="https://www.instagram.com/maiscreative_/" target="_blank" rel="noopener noreferrer" aria-label="+ Creative no Instagram (@maiscreative_)">
+          <strong>+ Creative</strong>
+        </a>
       </p>
     </footer>
   )

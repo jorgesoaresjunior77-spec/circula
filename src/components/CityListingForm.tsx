@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   HEALTH_NOTE,
@@ -99,6 +99,11 @@ export function CityListingForm({
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const errorRef = useRef<HTMLParagraphElement>(null)
+  // o aviso aparece perto do botão: rola até ele para não passar despercebido
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [error])
 
   const category = categories.find((c) => c.id === categoriaId) ?? null
   const isHealth = category?.grupo === 'saude'
@@ -459,7 +464,7 @@ export function CityListingForm({
       )}
 
       {error && (
-        <p className="auth-error" role="alert">
+        <p ref={errorRef} className="auth-error" role="alert">
           {error}
         </p>
       )}

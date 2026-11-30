@@ -130,9 +130,11 @@ interface InviteMessageComposerProps {
   premiumBonus?: boolean
   /** Código de acesso ilimitado que vai no fim da mensagem (Painel da nutricionista). */
   accessCode?: string | null
+  /** Página Convide da membro (29/11/2026): sem a linha do link e só com "Enviar pelo WhatsApp". */
+  simple?: boolean
 }
 
-export function InviteMessageComposer({ communityName, inviteUrl, circleName, premiumBonus, accessCode = null }: InviteMessageComposerProps) {
+export function InviteMessageComposer({ communityName, inviteUrl, circleName, premiumBonus, accessCode = null, simple = false }: InviteMessageComposerProps) {
   // Na tela o link aparece como a frase @circulaapp; o endereço de verdade entra na
   // mensagem só na hora de enviar, copiar ou compartilhar.
   const suggestions = useMemo(
@@ -195,12 +197,14 @@ ${ACCESS_CODE_INVITE_LINE(accessCode)}`
           : 'Com DDD. O WhatsApp abre na conversa dessa pessoa, com a mensagem pronta; o envio é você quem faz, de lá.'}
       </p>
 
+      {!simple && (
       <p className="invite-mask-row">
         Link de convite:{' '}
         <a className="invite-mask" href={inviteUrl} target="_blank" rel="noopener noreferrer" title={inviteUrl}>
           {INVITE_LINK_LABEL}
         </a>
       </p>
+      )}
       <p className="challenge-field-hint">
         A mensagem é toda sua: escolha uma sugestão ou escreva a sua e mantenha a frase @circulaapp, que vira o link na hora de enviar.
       </p>
@@ -236,6 +240,8 @@ ${ACCESS_CODE_INVITE_LINE(accessCode)}`
         >
           Enviar pelo WhatsApp
         </button>
+        {!simple && (
+        <>
         <button
           type="button"
           className="invite-whatsapp-copy"
@@ -252,6 +258,8 @@ ${ACCESS_CODE_INVITE_LINE(accessCode)}`
         >
           Compartilhar no WhatsApp
         </button>
+        </>
+        )}
       </div>
     </>
   )

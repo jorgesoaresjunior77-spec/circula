@@ -196,7 +196,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: 'ap-9',
         q: 'Recebi um código de acesso. Onde digito?',
-        a: 'O código de acesso ilimitado é dado pela nutricionista e vale para uma pessoa só. Digite no cadastro, no campo Código de acesso, ou depois em Planos, em Tenho um código de acesso. Com ele, você fica com o Círcula inteiro, sem cobrança.',
+        a: 'O código de acesso ilimitado é dado pela nutricionista e vale para uma pessoa só. Digite no cadastro, no campo Código de acesso, ou depois em Planos, em Tenho um código de acesso. Com ele, você fica com o Círcula inteiro, sem cobrança. Se você é paciente da nutricionista, ela também pode liberar o seu acesso gratuito direto pelo Painel, sem código.',
         k: 'código acesso ilimitado cortesia convite digitar',
       },
       {
@@ -214,7 +214,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: 'ap-12',
         q: 'Como cancelar minha assinatura?',
-        a: 'Em Planos, abra o plano e toque em Cancelar assinatura. Atenção: o acesso termina na hora, mesmo que o período já esteja pago, e nenhuma nova cobrança é feita. Cancelar a assinatura do Círcula cancela junto os avulsos e o Premium. Um plano parcelado no cartão que já foi pago vale até o fim do período; para estorno, fale com o suporte pelo Help Nutri.',
+        a: 'Em Planos, abra o plano e toque em Cancelar assinatura. Atenção: o acesso termina na hora, mesmo que o período já esteja pago, e nenhuma nova cobrança é feita. Cancelar a assinatura do Círcula cancela junto os avulsos e o Premium. No semestral ou anual em parcelas mensais, cancelar para as próximas parcelas e encerra o acesso. Para estorno, fale com o suporte pelo Help Nutri.',
         k: 'cancelar encerrar assinatura parar de pagar premium avulso estorno',
       },
       {
@@ -781,8 +781,8 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: 'mr-relogio-modelos',
         q: 'Como trocar o modelo do relógio da página inicial?',
-        a: 'Toque no relógio da página inicial para abrir o Relógio do mundo. No alto, em Seu relógio na página inicial, escolha entre o clássico, o rosé digital (estilo Apple Watch, com a hora em cima e os minutos embaixo) e o suíço de ponteiros, em prata e ouro. A data embaixo do relógio muda de fonte e cor junto. A escolha fica guardada no aparelho.',
-        k: 'relógio modelo trocar rosé digital suíço apple watch',
+        a: 'Toque no relógio da página inicial para abrir o Relógio do mundo. No alto, em Seu relógio na página inicial, escolha entre o clássico, o digital em ouro rosé (estilo Apple Watch, com a hora em cima e os minutos embaixo) e o suíço de ponteiros em ouro branco, com os minutos no mostrador e ponteiro de segundos. A data embaixo do relógio muda de fonte e cor junto. A escolha fica guardada no aparelho.',
+        k: 'relógio modelo trocar rosé ouro rosé digital suíço ouro branco segundos apple watch',
       },
       {
         id: 'mr-neve',

@@ -154,9 +154,22 @@ export function PartnersManager({ communityId, profileId }: Props) {
             <p className="inspiration-item-meta">
               {p.link_url ? `Link: ${p.link_url}` : 'Sem link (o logo não abre nenhum site)'}
             </p>
-            <button type="button" className="water-link" onClick={() => openEdit(p)}>
-              Editar
-            </button>
+            <div className="partner-row-actions">
+              <button type="button" className="water-link" onClick={() => openEdit(p)}>
+                Editar
+              </button>
+              <button
+                type="button"
+                className="water-primary partner-coupons-open"
+                onClick={() => {
+                  openEdit(p)
+                  // leva direto à parte dos cupons, no fim do formulário
+                  setTimeout(() => document.getElementById('partner-coupons')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+                }}
+              >
+                Cupons de desconto
+              </button>
+            </div>
           </li>
         ))}
       </ul>
@@ -259,7 +272,12 @@ export function PartnersManager({ communityId, profileId }: Props) {
           </div>
         </form>
       )}
-      {form?.id && <PartnerCouponsManager communityId={communityId} partnerId={form.id} />}
+      {form?.id && (
+        <div id="partner-coupons">
+          <PartnerCouponsManager communityId={communityId} partnerId={form.id} />
+        </div>
+      )}
+      {form && !form.id && <p className="home-muted">Depois de salvar o parceiro, toque em “Cupons de desconto” para cadastrar os cupons dele.</p>}
       {form && !form.id && <p className="home-muted">Depois de salvar o parceiro, abra “Editar” para cadastrar os cupons dele.</p>}
     </div>
   )

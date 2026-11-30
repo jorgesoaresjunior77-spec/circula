@@ -50,6 +50,7 @@ export function MemberInvitePanel({ communityId, circleName }: { communityId: st
           inviteUrl={url}
           circleName={circleName}
           premiumBonus={premium}
+          simple
         />
       )}
     </div>

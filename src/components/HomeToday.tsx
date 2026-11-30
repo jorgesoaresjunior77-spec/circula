@@ -456,6 +456,8 @@ export function HomeToday({
       <HomeGroupTitle>Casamento</HomeGroupTitle>
       <HomeCasamentoBanner image={casamentoCover} onOpen={() => onNavigate('casamento')} />
 
+      <hr className="home-section-divider home-section-divider--cas-fluir" />
+
       {/* Fluir & Florescer: os 3 pacotes de emagrecimento (Saiba mais pelo WhatsApp). */}
       <HomeFluirCards
         communityId={focusCommunity.id}

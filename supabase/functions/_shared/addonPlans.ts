@@ -318,6 +318,24 @@ export function fixedPeriodEnd(start: Date, cycle: AsaasCycle): Date {
   return plusCycle(start, cycle)
 }
 
+/**
+ * Parcelado mensal (29/11/2026): o semestral/anual "em N vezes" virou uma assinatura MENSAL no Asaas com N
+ * cobranças (maxPayments). Cada parcela paga libera a fração proporcional da vigência (6 ou 12 meses a partir
+ * do primeiro pagamento); a última parcela fecha a vigência inteira. Assim o cartão só é cobrado mês a mês e
+ * o limite não fica preso, e quem para de pagar perde o acesso como em qualquer assinatura.
+ */
+export function installmentPeriodEnd(start: Date, cycle: AsaasCycle, paidCount: number, total: number): Date {
+  const full = plusCycle(start, cycle)
+  if (total <= 1 || paidCount >= total) return full
+  const ms = full.getTime() - start.getTime()
+  return new Date(start.getTime() + Math.round((ms * Math.max(0, paidCount)) / total))
+}
+
+/** Valor de cada parcela mensal: o total dividido por N, arredondado para baixo (nunca cobra a mais). */
+export function installmentValueCents(totalCents: number, count: number): number {
+  return Math.floor(totalCents / Math.max(1, count))
+}
+
 /** Dias de tolerância depois do fim do período pago antes de retirar o acesso. */
 export const ADDON_GRACE_DAYS = 3
 

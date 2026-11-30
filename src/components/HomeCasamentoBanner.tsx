@@ -34,11 +34,11 @@ export function HomeCasamentoBanner({ image, onOpen }: { image: string | null; o
               <stop offset="1" stopColor="#dcc0a6" />
             </linearGradient>
             <filter id={`cass-${id}`} x="-20%" y="-100%" width="140%" height="300%">
-              <feGaussianBlur stdDeviation="1.6" />
+              <feGaussianBlur stdDeviation="2.1" />
             </filter>
           </defs>
           {BOTTOM_ROW.map((p, i) => (
-            <ellipse key={i} cx={p.x + p.w / 2} cy={p.y + p.h + 0.6} rx={p.w * 0.46} ry={2.2} fill="rgba(60,38,24,0.38)" filter={`url(#cass-${id})`} />
+            <ellipse key={i} cx={p.x + p.w / 2} cy={p.y + p.h + 1} rx={p.w * 0.48} ry={3.1} fill="rgba(60,38,24,0.52)" filter={`url(#cass-${id})`} />
           ))}
           <g clipPath={`url(#cas-${id})`}>
             <rect x="0" y="0" width="160" height="90" fill={`url(#casg-${id})`} />

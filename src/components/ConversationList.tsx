@@ -10,6 +10,8 @@ interface ConversationListProps {
   myProfileId: string
   onSelect: (conversationId: string) => void
   onNew: () => void
+  /** Só a nutri: excluir a conversa (some para as duas). */
+  onDelete?: (conversationId: string) => void
 }
 
 export function ConversationList({
@@ -20,6 +22,7 @@ export function ConversationList({
   myProfileId,
   onSelect,
   onNew,
+  onDelete,
 }: ConversationListProps) {
   return (
     <div className="conversation-list">
@@ -44,7 +47,7 @@ export function ConversationList({
             ? `${mine ? 'Você: ' : ''}${item.last_message_body}`
             : 'Conversa iniciada'
           return (
-            <li key={item.conversation_id}>
+            <li key={item.conversation_id} className={onDelete ? 'conversation-li--deletable' : undefined}>
               <button
                 type="button"
                 className={`conversation-row${
@@ -80,6 +83,18 @@ export function ConversationList({
                   </span>
                 </span>
               </button>
+              {onDelete && (
+                <button
+                  type="button"
+                  className="conversation-delete"
+                  aria-label={`Excluir a conversa com ${name}`}
+                  onClick={() => {
+                    if (window.confirm(`Excluir a conversa com ${name}? As mensagens somem para vocês duas e não dá para desfazer.`)) onDelete(item.conversation_id)
+                  }}
+                >
+                  Excluir
+                </button>
+              )}
             </li>
           )
         })}

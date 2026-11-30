@@ -274,18 +274,17 @@ export function CityPage({ profile, onOpenCarro }: { profile: Profile; onOpenCar
         <p className="cty-stats">
           {city.mulheres} {city.mulheres === 1 ? 'mulher' : 'mulheres'} · {totalListings} {totalListings === 1 ? 'cadastro' : 'cadastros'} · {stateName}
         </p>
-        <div className="cty-head-links">
+        <div className="cty-head-links cty-head-buttons">
           {readOnly ? (
-            <button type="button" className="cty-link" onClick={() => { setOther(null); resetFilters() }}>
+            <button type="button" className="cty-btn cty-btn--small cty-head-btn" onClick={() => { setOther(null); resetFilters() }}>
               Voltar para a minha cidade
             </button>
           ) : (
-            <button type="button" className="cty-link" onClick={() => { setPickerError(null); setPicker('mine') }}>
-              Mudar cidade
+            <button type="button" className="cty-btn cty-btn--small cty-head-btn" onClick={() => { setPickerError(null); setPicker('mine') }}>
+              Mudar de cidade
             </button>
           )}
-          <span aria-hidden="true">·</span>
-          <button type="button" className="cty-link" onClick={() => { setPickerError(null); setPicker('other') }}>
+          <button type="button" className="cty-btn cty-btn--small cty-head-btn" onClick={() => { setPickerError(null); setPicker('other') }}>
             Ver outra cidade
           </button>
         </div>

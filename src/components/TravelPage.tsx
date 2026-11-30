@@ -71,12 +71,14 @@ interface CardProps {
   label: string
   sub?: string
   path: string | null
+  /** Bandeira do estado (UF), no canto do card. */
+  flag?: string
   onOpen: () => void
   /** Dona: mostra "Trocar imagem". */
   editable?: { communityId: string; uid: string; onSave: (path: string) => Promise<{ error: string | null }> }
 }
 
-function TravelCard({ label, sub, path, onOpen, editable }: CardProps) {
+function TravelCard({ label, sub, path, flag, onOpen, editable }: CardProps) {
   const { url } = useSignedImageUrl(path)
   const [editing, setEditing] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
@@ -85,6 +87,7 @@ function TravelCard({ label, sub, path, onOpen, editable }: CardProps) {
       <button type="button" className="tv-card-main" onClick={onOpen}>
         <span className="tv-card-img">
           {url ? <img src={url} alt="" loading="lazy" decoding="async" /> : <span className="tv-card-ph" aria-hidden="true" />}
+          {flag && <img className="tv-card-flag" src={`${import.meta.env.BASE_URL}bandeiras/${flag}.webp`} alt={`Bandeira de ${label}`} loading="lazy" decoding="async" />}
         </span>
         <span className="tv-card-label">{label}</span>
         {sub && <span className="tv-card-sub">{sub}</span>}
@@ -358,6 +361,7 @@ export function TravelPage({
                           key={s.uf}
                           label={s.name}
                           sub={s.uf}
+                          flag={s.uf}
                           path={images.get('estado', s.uf)}
                           editable={editable('estado', s.uf)}
                           onOpen={() => {

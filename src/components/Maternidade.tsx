@@ -38,7 +38,7 @@ function MatCard({
   return (
     <button type="button" className={`mat-card mat-card--${tone}`} onClick={onOpen}>
       <span className="mat-card-media">
-        {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : <Icon size={54} />}
+        {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : <Icon size={108} />}
       </span>
       <span className="mat-card-title">{title}</span>
       <span className="mat-card-copy">{copy}</span>

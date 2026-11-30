@@ -292,11 +292,18 @@ export function ListView({
       )}
 
       {items.length === 0 && <p className="home-muted">A lista está vazia. Adicione produtos acima ou traga ingredientes das receitas.</p>}
-      {groupByCategory(items).map((g) => (
+      {groupByCategory(items).map((g, _i, groups) => (
         <section key={g.key} className="ml-cat">
-          <h4>
-            {g.label} <small>({g.items.length})</small>
-          </h4>
+          {/* sem o título "Outros": os itens sem categoria ficam no fim, sem rótulo (29/11/2026) */}
+          {g.key !== 'outros' ? (
+            <h4>
+              {g.label} <small>({g.items.length})</small>
+            </h4>
+          ) : groups.length > 1 ? (
+            <h4>
+              Mais itens <small>({g.items.length})</small>
+            </h4>
+          ) : null}
           <ul className="ml-items">
             {g.items.map((i) => (
               <ItemRow key={i.id} item={i} canEdit={canEdit} onChange={(p) => void api.updateItem(i, p)} onRemove={() => void api.removeItem(i)} />

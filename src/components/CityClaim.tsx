@@ -209,8 +209,9 @@ export function CityClaim({ listing, readOnly, onChanged }: { listing: CityListi
     <div className="cty-claim">
       {recusada && <p className="cty-note">Seu pedido anterior foi recusado. Você pode fazer um novo pedido.</p>}
       {!open ? (
-        <button type="button" className="cty-link" onClick={() => setOpen(true)}>
-          Este negócio é meu: reivindicar e pedir destaque
+        <button type="button" className="cty-claim-card" onClick={() => setOpen(true)}>
+          <strong>Este negócio é meu</strong>
+          <span>Reivindicar e pedir destaque</span>
         </button>
       ) : (
         <form className="cty-claim-form" onSubmit={(e) => void submit(e)}>

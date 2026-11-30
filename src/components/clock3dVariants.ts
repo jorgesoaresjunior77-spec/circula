@@ -3,6 +3,7 @@ import {
   CircleGeometry,
   CylinderGeometry,
   CapsuleGeometry,
+  BoxGeometry,
   ExtrudeGeometry,
   Group,
   Mesh,
@@ -54,7 +55,8 @@ export function buildRoseDigital(watch: Group, track: Track): (h: number, m: num
   const H = 2.08
   const R = 0.8
   const BEZEL = 0.13
-  const rose = track(new MeshPhysicalMaterial({ color: 0xe9b5ab, metalness: 0.8, roughness: 0.24, clearcoat: 0.7, clearcoatRoughness: 0.18 }))
+  // ouro rosé (29/11/2026): mais quente e dourado que o rosé de antes
+  const rose = track(new MeshPhysicalMaterial({ color: 0xe7ad8f, metalness: 0.95, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 }))
 
   const frame = roundedRect(W, H, R) as Shape
   frame.holes.push(roundedRect(W - BEZEL * 2, H - BEZEL * 2, R - BEZEL, new Path()) as Path)
@@ -112,7 +114,7 @@ export function buildRoseDigital(watch: Group, track: Track): (h: number, m: num
     c.textAlign = 'center'
     c.textBaseline = 'alphabetic'
     c.font = `400 ${Math.round(hh * 0.36)}px Jost, "Helvetica Neue", Arial, sans-serif`
-    c.fillStyle = '#f4c6c0'
+    c.fillStyle = '#f0bd9e'
     c.fillText(pad(h), w / 2, hh * 0.47)
     c.fillStyle = '#ffffff'
     c.fillText(pad(m), w / 2, hh * 0.87)
@@ -153,10 +155,11 @@ function dialTexture(track: Track): CanvasTexture {
     c.stroke()
   }
   c.restore()
+  // índices em ouro branco
   const gold = c.createLinearGradient(0, 0, S, S)
-  gold.addColorStop(0, '#f6e3a8')
-  gold.addColorStop(0.45, '#d4ab55')
-  gold.addColorStop(1, '#9c7428')
+  gold.addColorStop(0, '#fbfaf6')
+  gold.addColorStop(0.45, '#cfccc4')
+  gold.addColorStop(1, '#8e8b84')
   // trilho dos minutos
   c.save()
   c.translate(cx, cx)
@@ -180,13 +183,24 @@ function dialTexture(track: Track): CanvasTexture {
     c.rotate((Math.PI * 2) / 12)
   }
   c.restore()
-  c.fillStyle = '#8a6a2c'
+  // os minutos (05, 10 … 60) do lado de fora dos índices
+  c.fillStyle = '#6f6c66'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.font = `500 ${Math.round(S * 0.034)}px Jost, "Helvetica Neue", Arial, sans-serif`
+  for (let i = 1; i <= 12; i++) {
+    const a = (i / 12) * Math.PI * 2
+    const r = cx * 0.62
+    c.fillText(String(i * 5).padStart(2, '0'), cx + Math.sin(a) * r, cx - Math.cos(a) * r)
+  }
+  c.textBaseline = 'alphabetic'
+  c.fillStyle = '#7d7a73'
   c.textAlign = 'center'
   c.font = `italic ${Math.round(S * 0.05)}px Georgia, "Times New Roman", serif`
-  c.fillText('Círcula', cx, cx * 0.62)
+  c.fillText('Círcula', cx, cx * 0.8)
   c.font = `${Math.round(S * 0.022)}px Georgia, serif`
   c.fillStyle = '#9a9a94'
-  c.fillText('AUTOMATIC', cx, cx * 1.42)
+  c.fillText('AUTOMATIC', cx, cx * 1.3)
   const tex = track(new CanvasTexture(canvas))
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 8
@@ -203,9 +217,11 @@ function dauphineShape(len: number, w: number, tail: number): Shape {
   return s
 }
 
-export function buildSwiss(watch: Group, track: Track): (h: number, m: number) => void {
+export function buildSwiss(watch: Group, track: Track): (h: number, m: number, sec?: number) => void {
   const silver = track(new MeshPhysicalMaterial({ color: 0xdfe1e4, metalness: 0.92, roughness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.12 }))
-  const gold = track(new MeshPhysicalMaterial({ color: 0xd8ad57, metalness: 1, roughness: 0.22, clearcoat: 0.6 }))
+  // ouro branco (29/11/2026)
+  const gold = track(new MeshPhysicalMaterial({ color: 0xeceae4, metalness: 1, roughness: 0.16, clearcoat: 0.8 }))
+  const secMat = track(new MeshPhysicalMaterial({ color: 0xb08a5a, metalness: 0.9, roughness: 0.25 }))
 
   const caseMesh = new Mesh(track(new CylinderGeometry(1.0, 1.0, 0.26, 128)), silver)
   caseMesh.rotation.x = Math.PI / 2
@@ -233,13 +249,21 @@ export function buildSwiss(watch: Group, track: Track): (h: number, m: number) =
   minuteHand.add(new Mesh(track(new ExtrudeGeometry(dauphineShape(0.76, 0.05, 0.1), extrude)), gold))
   minuteHand.position.z = 0.07
   watch.add(minuteHand)
+  // ponteiro de segundos, fino
+  const secondHand = new Group()
+  const secBar = new Mesh(track(new BoxGeometry(0.014, 0.98, 0.01)), secMat)
+  secBar.position.y = 0.33
+  secondHand.add(secBar)
+  secondHand.position.z = 0.1
+  watch.add(secondHand)
   const pin = new Mesh(track(new SphereGeometry(0.05, 24, 16)), gold)
   pin.scale.z = 0.6
-  pin.position.z = 0.11
+  pin.position.z = 0.12
   watch.add(pin)
 
-  return (h: number, m: number) => {
+  return (h: number, m: number, sec?: number) => {
     hourHand.rotation.z = -((h % 12) + m / 60) * 30 * DEG
     minuteHand.rotation.z = -m * 6 * DEG
+    if (sec !== undefined) secondHand.rotation.z = -sec * 6 * DEG
   }
 }

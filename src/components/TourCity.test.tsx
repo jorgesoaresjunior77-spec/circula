@@ -22,13 +22,13 @@ describe('Tour · passo "Na minha cidade"', () => {
     expect(titles.indexOf('Na minha cidade')).toBe(titles.indexOf('Círculos') + 1)
   })
 
-  it('quem já fez o tour vê só a novidade, com selo "Novo", e depois ela não volta', () => {
+  it('quem já fez o tour vê só a novidade, com selo "Novo", e depois ela não volta', async () => {
     expect(cityTourSeen()).toBe(false)
     const onDone = vi.fn()
     render(<Tour onNavigate={vi.fn()} onDone={onDone} noveltyOnly />)
     expect(screen.getByText('Na minha cidade')).toBeTruthy()
     expect(screen.getByText(/Novo/)).toBeTruthy()
-    expect(screen.getByText(/de restaurantes a eletricistas/)).toBeTruthy()
+    expect(await screen.findByText(/Casa e obras ficam materiais de construção/)).toBeTruthy()
     fireEvent.click(screen.getByText('Entendi'))
     expect(onDone).toHaveBeenCalled()
     markCityTourSeen()
@@ -38,7 +38,7 @@ describe('Tour · passo "Na minha cidade"', () => {
   it('no tour completo o botão deste passo é "Próximo"', () => {
     render(<Tour onNavigate={vi.fn()} onDone={vi.fn()} />)
     // avança até o passo da cidade: Círculos vem antes dele nesta página de teste
-    for (let i = 0; i < 12 && !screen.queryByText(/de restaurantes a eletricistas/); i++) {
+    for (let i = 0; i < 12 && !screen.queryByText(/Casa e obras ficam materiais de construção/); i++) {
       fireEvent.click(screen.getByText(/Avançar|Próximo/))
     }
     expect(screen.getByText('Próximo')).toBeTruthy()

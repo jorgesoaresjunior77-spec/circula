@@ -43,7 +43,6 @@ function PickTile({ p, onOpen }: { p: SeriesPick; onOpen: () => void }) {
     <button type="button" className="sf-tile" onClick={onOpen} aria-label={`${p.title}: ver detalhes`}>
       {url ? <img className="sf-tile-cover" src={url} alt="" loading="lazy" decoding="async" /> : <span className="sf-tile-cover sf-tile-cover--ph" aria-hidden="true" />}
       <span className="sf-tile-title">{p.title}</span>
-      <span className="sf-tile-kind">{p.kind === 'serie' ? 'Série' : 'Filme'}</span>
       {p.status === 'draft' && <span className="reading-draft">Rascunho</span>}
     </button>
   )

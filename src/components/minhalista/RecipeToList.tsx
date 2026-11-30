@@ -46,6 +46,53 @@ function PortionsInput({ value, onChange, label }: { value: number; onChange: (n
   )
 }
 
+/**
+ * Caixa bem visível: "Esta receita é para N pessoas. Vai cozinhar para mais? Preencha aqui".
+ * Com o número de pessoas da receita cadastrado, a lista é recalculada por pessoa (ex.: 2 → 5 = 2,5×).
+ * Sem esse número, vale "quantas vezes a receita" (2 = o dobro).
+ */
+function PeopleBox({ base, factor, onFactor }: { base: number | null; factor: number; onFactor: (f: number) => void }) {
+  const people = base ? Math.round(base * factor) : factor
+  const [text, setText] = useState(String(people))
+  return (
+    <div className="ml-people-box" role="group" aria-label="Para quantas pessoas">
+      <p className="ml-people-title">
+        {base ? (
+          <>
+            Esta receita é para <strong>{base} {base === 1 ? 'pessoa' : 'pessoas'}</strong>.
+          </>
+        ) : (
+          <>Esta receita está escrita para uma vez.</>
+        )}
+      </p>
+      <p className="ml-people-help">
+        {base
+          ? 'Vai cozinhar para mais pessoas? É só preencher aqui e o Círcula calcula a nova lista de compras.'
+          : 'Vai fazer mais? Preencha quantas vezes a receita (2 = o dobro) e o Círcula calcula a nova lista de compras.'}
+      </p>
+      <label className="ml-people-field">
+        <span>{base ? 'Pessoas' : 'Vezes a receita'}</span>
+        <input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          value={text}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 3)
+            setText(digits)
+            const n = parsePortions(digits)
+            if (n != null) onFactor(base ? n / base : n)
+          }}
+          onBlur={() => {
+            if (parsePortions(text) == null) setText(String(people))
+          }}
+        />
+      </label>
+    </div>
+  )
+}
+
 interface Props {
   recipes: Recipe[]
   /** Receita fixa (botão dentro da receita). Sem isso, a usuária escolhe várias. */
@@ -182,7 +229,13 @@ export function RecipeToList({ recipes, fixed = null, api, onClose, onDone, defa
           </>
         )}
 
-        {fixed && <PortionsInput label="Porções" value={picked[fixed.id] ?? 1} onChange={(n) => setPicked({ [fixed.id]: n })} />}
+        {fixed && (
+          <PeopleBox
+            base={fixed.servings ?? null}
+            factor={picked[fixed.id] ?? 1}
+            onFactor={(f) => setPicked({ [fixed.id]: f })}
+          />
+        )}
 
         <p className="ml-next-step" role="note">
           Na próxima etapa, você poderá revisar, adicionar ou remover itens da sua lista de compras.

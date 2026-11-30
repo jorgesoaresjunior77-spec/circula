@@ -4,6 +4,7 @@ import { CARRO_BASE } from '../lib/carroConhecimento'
 import { CARRO_PLAN_KEY, CARRO_PRICES, sendToCity, takeCarroRequest, useCarroHome } from '../lib/carro'
 import { AddonCheckout } from './AddonCheckout'
 import { CarIcon } from './CarIcon'
+import { CarroFipe } from './CarroFipe'
 
 // Carro em Dia: as dúvidas mais comuns sobre carro, com resposta, próximos passos e quando procurar um profissional
 // (base reunida a partir de guias de manutenção, segurança e documentação: lib/carroConhecimento*). A profissional não
@@ -19,7 +20,7 @@ function Aviso() {
 
 export function CarroPage({ communityId, profileId, onOpenCity }: { communityId: string | null; profileId: string; onOpenCity: () => void }) {
   const { home, error, reload } = useCarroHome()
-  const [tab, setTab] = useState<'duvidas' | 'livi'>('duvidas')
+  const [tab, setTab] = useState<'duvidas' | 'fipe' | 'livi'>('duvidas')
   // pedido antigo de abrir numa categoria (vindo de outra tela): só descarta; a lista já abre por assunto
   useEffect(() => {
     takeCarroRequest()
@@ -69,6 +70,7 @@ export function CarroPage({ communityId, profileId, onOpenCity }: { communityId:
             {(
               [
                 ['duvidas', 'Dúvidas e respostas'],
+                ['fipe', 'Tabela FIPE'],
                 ['livi', 'Pergunte à Livi'],
               ] as const
             ).map(([k, label]) => (
@@ -85,6 +87,7 @@ export function CarroPage({ communityId, profileId, onOpenCity }: { communityId:
               }}
             />
           )}
+          {tab === 'fipe' && <CarroFipe />}
           {tab === 'livi' && (
             <CarroLivi
               onGoCity={(ids) => {

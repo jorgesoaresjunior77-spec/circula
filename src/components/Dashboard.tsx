@@ -813,7 +813,29 @@ export function Dashboard({
     window.scrollTo({ top: 0 })
   }
 
+  // "Voltar" leva à página anterior (ex.: Mom → Maternidade → Início), não sempre ao Início.
+  const navTrail = useRef<NavKey[]>([])
+  function goBack() {
+    const prev = navTrail.current.pop()
+    if (prev && prev !== effectiveNav) {
+      if (prev === 'circulos') {
+        setSelectedCircleId(null)
+        setShowNewCircleForm(false)
+      }
+      onNavigate(prev)
+    } else {
+      navTrail.current = []
+      onNavigate('inicio')
+    }
+  }
+
   function handleNavigate(key: NavKey) {
+    if (INNER_SCREENS.includes(key) && key !== effectiveNav) {
+      if (INNER_SCREENS.includes(effectiveNav)) navTrail.current.push(effectiveNav)
+      else navTrail.current = []
+    } else if (!INNER_SCREENS.includes(key)) {
+      navTrail.current = []
+    }
     if (key === 'circulos') {
       setSelectedCircleId(null)
       setShowNewCircleForm(false)
@@ -957,6 +979,7 @@ export function Dashboard({
           onConsumedInitial={() => setPendingConversationId(null)}
           onStartConversation={startConversation}
           onActivity={refreshConversations}
+          canDelete={profile.role === 'professional'}
         />
       )
     }
@@ -1833,7 +1856,7 @@ export function Dashboard({
             {!loading && !error && (
               <>
                 {INNER_SCREENS.includes(effectiveNav) && (
-                  <button type="button" className="back-button" onClick={() => handleNavigate('inicio')}>
+                  <button type="button" className="back-button" onClick={goBack}>
                     <ChevronLeftIcon size={18} /> Voltar
                   </button>
                 )}

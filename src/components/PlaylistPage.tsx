@@ -59,6 +59,20 @@ export function PlaylistPage({ communityId = null, isOwner = false, profileId }:
   const [form, setForm] = useState<FormState | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // 29/11/2026: o card mostra só a imagem e o nome; a descrição e o botão do Spotify ficam na página de dentro
+  const [openId, setOpenId] = useState<string | null>(null)
+  const opened = openId ? items.find((p) => p.id === openId) ?? null : null
+  function editPlaylist(pl: CommunityPlaylist) {
+    setForm({
+      id: pl.id,
+      title: pl.title,
+      description: pl.description ?? '',
+      cover: pl.cover_image_url ?? '',
+      url: pl.spotify_url,
+      status: pl.status,
+    })
+    setFormError(null)
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -98,6 +112,30 @@ export function PlaylistPage({ communityId = null, isOwner = false, profileId }:
     else setForm(null)
   }
 
+  if (opened && !form) {
+    return (
+      <section className="playlist-page playlist-detail">
+        <button type="button" className="back-button" onClick={() => setOpenId(null)}>
+          ← Voltar
+        </button>
+        <div className="playlist-card-frame playlist-detail-frame">
+          <PlaylistCover path={opened.cover_image_url} />
+        </div>
+        <h2 className="playlist-detail-title">{opened.title}</h2>
+        {opened.status === 'draft' && <p className="reading-draft">Rascunho — só você vê</p>}
+        {opened.description && <p className="playlist-detail-desc">{opened.description}</p>}
+        <a className="playlist-card-open playlist-detail-open" href={opened.spotify_url} target="_blank" rel="noopener noreferrer">
+          <SpotifyMark /> Ouvir no Spotify
+        </a>
+        {isOwner && (
+          <button type="button" className="water-link" onClick={() => editPlaylist(opened)}>
+            Editar
+          </button>
+        )}
+      </section>
+    )
+  }
+
   return (
     <section className="playlist-page">
       <h2>Playlist</h2>
@@ -116,35 +154,14 @@ export function PlaylistPage({ communityId = null, isOwner = false, profileId }:
       {items.length > 0 && (
         <ul className="playlist-grid">
           {items.map((pl) => (
-            <li key={pl.id} className="playlist-card">
-              <div className="playlist-card-frame">
-                <PlaylistCover path={pl.cover_image_url} />
-              </div>
-              <strong className="playlist-card-title">{pl.title}</strong>
-              {pl.status === 'draft' && <p className="reading-draft">Rascunho — só você vê</p>}
-              {pl.description && <p className="playlist-card-desc">{pl.description}</p>}
-              <a className="playlist-card-open" href={pl.spotify_url} target="_blank" rel="noopener noreferrer">
-                <SpotifyMark /> Ouvir no Spotify
-              </a>
-              {isOwner && (
-                <button
-                  type="button"
-                  className="water-link"
-                  onClick={() => {
-                    setForm({
-                      id: pl.id,
-                      title: pl.title,
-                      description: pl.description ?? '',
-                      cover: pl.cover_image_url ?? '',
-                      url: pl.spotify_url,
-                      status: pl.status,
-                    })
-                    setFormError(null)
-                  }}
-                >
-                  Editar
-                </button>
-              )}
+            <li key={pl.id} className="playlist-card playlist-card--simple">
+              <button type="button" className="playlist-card-btn" onClick={() => setOpenId(pl.id)}>
+                <span className="playlist-card-frame">
+                  <PlaylistCover path={pl.cover_image_url} />
+                </span>
+                <strong className="playlist-card-title">{pl.title}</strong>
+                {pl.status === 'draft' && <span className="reading-draft">Rascunho — só você vê</span>}
+              </button>
             </li>
           ))}
         </ul>

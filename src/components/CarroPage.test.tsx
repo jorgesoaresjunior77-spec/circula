@@ -41,7 +41,9 @@ describe('CarroPage', () => {
   it('quem liberou vê as dúvidas por assunto, abre a resposta e procura', async () => {
     acesso = true
     render(<CarroPage communityId="com1" profileId="p1" onOpenCity={() => undefined} />)
-    fireEvent.click(await screen.findByText('O pneu furou com o carro andando. O que fazer?'))
+    // como na Central de Ajuda: primeiro o assunto, depois a pergunta
+    fireEvent.click(await screen.findByText('Emergências na estrada'))
+    fireEvent.click(screen.getByText('O pneu furou com o carro andando. O que fazer?'))
     expect(screen.getByText(/Segure o volante firme/)).toBeInTheDocument()
     fireEvent.change(screen.getByPlaceholderText(/pneu, bateria/), { target: { value: 'ipva atrasado' } })
     await waitFor(() => expect(screen.getByText('Atrasei o IPVA. O que acontece?')).toBeInTheDocument())

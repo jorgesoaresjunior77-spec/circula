@@ -90,7 +90,11 @@ export function CityListingCard({
   }
 
   return (
-    <article className={`cty-card${l.status === 'oculto' ? ' cty-card--hidden' : ''}`}>
+    <article
+      className={`cty-card cty-card--${l.tipo}${l.status === 'oculto' ? ' cty-card--hidden' : ''}${
+        canVote && summary.total > 0 && summary.media !== null && summary.media >= 4.95 ? ' cty-card--five' : ''
+      }`}
+    >
       {l.foto && <img className="cty-card-photo" src={l.foto} alt="" loading="lazy" decoding="async" />}
       <div className="cty-card-body">
         {/* 1. Quem é: logo, nome e categoria */}
@@ -253,7 +257,7 @@ export function CityListingCard({
           <button type="button" className={`cty-btn cty-btn--small${l.salvei ? ' cty-btn--on' : ''}`} disabled={busy} aria-pressed={l.salvei} onClick={() => void run(() => onSave(l))}>
             {l.salvei ? '★ Salvo' : '☆ Salvar'}
           </button>
-          <a className="cty-btn cty-btn--small" href={shareListingUrl(l)} target="_blank" rel="noopener noreferrer">
+          <a className="cty-btn cty-btn--small cty-btn--share" href={shareListingUrl(l)} target="_blank" rel="noopener noreferrer">
             Compartilhar
           </a>
         </div>

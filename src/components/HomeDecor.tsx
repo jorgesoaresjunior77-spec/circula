@@ -150,7 +150,7 @@ export function HeroSantaHat({ decor }: { decor: HomeDecor }) {
   )
 }
 
-// ---------------------------------------------------------------- neve ao sacudir
+// ---------------------------------------------------------------- neve fixa
 interface Flake {
   x: number
   y: number
@@ -160,7 +160,7 @@ interface Flake {
   a: number
 }
 
-/** Neve pela tela toda quando o celular é sacudido ou movido, assentando devagar como num globo de neve. */
+/** Neve fixa e tranquila pela tela toda (sem sensor de movimento): começa assim que a membro entra. */
 export function SnowGlobe({ enabled }: { enabled: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -176,11 +176,11 @@ export function SnowGlobe({ enabled }: { enabled: boolean }) {
       /* ignore */
     }
     if (reduced) return
+    const MAX = 46
     const flakes: Flake[] = []
     let raf = 0
-    let energy = 0
-    let tiltX = 0
     let last = performance.now()
+    let acc = 0
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     function size() {
       canvas!.width = Math.round(window.innerWidth * dpr)
@@ -189,34 +189,36 @@ export function SnowGlobe({ enabled }: { enabled: boolean }) {
     size()
     window.addEventListener('resize', size)
 
-    function spawn(n: number) {
-      const W = window.innerWidth
-      for (let i = 0; i < n && flakes.length < 140; i++) {
-        flakes.push({
-          x: Math.random() * W,
-          y: -10 - Math.random() * window.innerHeight * 0.5,
-          vx: (Math.random() - 0.5) * 20,
-          vy: 18 + Math.random() * 30,
-          r: 1.2 + Math.random() * 2.6,
-          a: 0.55 + Math.random() * 0.4,
-        })
-      }
+    function spawn(y?: number) {
+      if (flakes.length >= MAX) return
+      flakes.push({
+        x: Math.random() * window.innerWidth,
+        y: y ?? -8,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 12 + Math.random() * 16,
+        r: 1 + Math.random() * 2.2,
+        a: 0.5 + Math.random() * 0.4,
+      })
     }
+    // já entra com alguns flocos espalhados, para não parecer que "liga" de repente
+    for (let i = 0; i < 18; i++) spawn(Math.random() * window.innerHeight)
+
     function frame(now: number) {
-      raf = 0
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const W = window.innerWidth
       const H = window.innerHeight
+      // um floco novo a cada ~0,45 s: neve bem calma
+      acc += dt
+      while (acc > 0.45) {
+        acc -= 0.45
+        spawn()
+      }
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx!.clearRect(0, 0, W, H)
-      energy *= Math.pow(0.6, dt)
       for (let i = flakes.length - 1; i >= 0; i--) {
         const f = flakes[i]
-        // gira devagar como neve de globo: segue a inclinação do celular e o balanço do sacudir
-        f.vx += (tiltX * 30 - f.vx) * dt * 0.8 + (Math.random() - 0.5) * energy * 40 * dt
-        f.vy += (26 - f.vy) * dt * 0.5
-        f.x += f.vx * dt + Math.sin(now / 900 + i) * 0.25
+        f.x += f.vx * dt + Math.sin(now / 1400 + i) * 0.18
         f.y += f.vy * dt
         if (f.y > H + 10) {
           flakes.splice(i, 1)
@@ -231,54 +233,23 @@ export function SnowGlobe({ enabled }: { enabled: boolean }) {
         ctx!.arc(f.x, f.y, f.r, 0, Math.PI * 2)
         ctx!.fill()
       }
-      if (flakes.length > 0) raf = requestAnimationFrame(frame)
+      raf = requestAnimationFrame(frame)
     }
-    function kick(strength: number) {
-      energy = Math.min(3, energy + strength)
-      spawn(Math.round(18 + strength * 30))
-      if (!raf) {
+    function onVisibility() {
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf)
+        raf = 0
+      } else if (!raf) {
         last = performance.now()
         raf = requestAnimationFrame(frame)
       }
     }
-    let lastMag = 0
-    let lastKick = 0
-    function onMotion(e: DeviceMotionEvent) {
-      const a = e.acceleration ?? e.accelerationIncludingGravity
-      if (!a) return
-      const mag = Math.abs(a.x ?? 0) + Math.abs(a.y ?? 0) + Math.abs(a.z ?? 0)
-      const g = e.accelerationIncludingGravity
-      if (g && typeof g.x === 'number') tiltX = Math.max(-1, Math.min(1, -g.x / 6))
-      // só com movimento de verdade (sacudir, virar), não com o tremor da mão
-      const jolt = e.acceleration ? mag : Math.abs(mag - lastMag)
-      lastMag = mag
-      const now = performance.now()
-      if (jolt > 9 && now - lastKick > 350) {
-        lastKick = now
-        kick(Math.min(2, jolt / 15))
-      }
-    }
-    // iPhone: o sensor só liga com permissão, pedida no primeiro toque na tela
-    type MotionPerm = { requestPermission?: () => Promise<'granted' | 'denied'> }
-    const needsPerm = typeof (window.DeviceMotionEvent as unknown as MotionPerm)?.requestPermission === 'function'
-    function listen() {
-      window.addEventListener('devicemotion', onMotion)
-    }
-    function askOnce() {
-      document.removeEventListener('touchend', askOnce)
-      void (window.DeviceMotionEvent as unknown as MotionPerm).requestPermission!()
-        .then((r) => {
-          if (r === 'granted') listen()
-        })
-        .catch(() => {})
-    }
-    if (needsPerm) document.addEventListener('touchend', askOnce)
-    else listen()
+    document.addEventListener('visibilitychange', onVisibility)
+    raf = requestAnimationFrame(frame)
     return () => {
       if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('resize', size)
-      window.removeEventListener('devicemotion', onMotion)
-      document.removeEventListener('touchend', askOnce)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [enabled])
   if (!enabled) return null
@@ -317,7 +288,7 @@ export function HomeDecorManager({ communityId }: { communityId: string }) {
   return (
     <div className="decor-admin">
       <label className="decor-check">
-        <input type="checkbox" checked={d.snow_enabled} onChange={(e) => set({ snow_enabled: e.target.checked })} /> Neve ao sacudir o celular (15/11 a 06/01)
+        <input type="checkbox" checked={d.snow_enabled} onChange={(e) => set({ snow_enabled: e.target.checked })} /> Neve caindo devagar no app (15/11 a 06/01)
       </label>
       <button
         type="button"

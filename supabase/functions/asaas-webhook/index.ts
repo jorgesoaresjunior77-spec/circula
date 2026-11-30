@@ -4,7 +4,7 @@ import { addCycleMonths, asaasFetch } from '../_shared/asaas.ts'
 import { timingSafeEqualStrings } from '../_shared/security.ts'
 import { classifyWebhookPayload } from '../_shared/webhookPayload.ts'
 import { isNoSplitSubscription } from '../_shared/communitySplitMode.ts'
-import { addonPeriodEnd, fixedPeriodEnd, packagesForPlan } from '../_shared/addonPlans.ts'
+import { addonPeriodEnd, fixedPeriodEnd, installmentPeriodEnd, packagesForPlan } from '../_shared/addonPlans.ts'
 import type { AddonPlanKey } from '../_shared/addonPlans.ts'
 
 const WEBHOOK_TOKEN = Deno.env.get('ASAAS_WEBHOOK_TOKEN') ?? ''
@@ -395,11 +395,27 @@ async function handleAddonSubscriptionEvent(
     // Parcelado: a vigência é fixa (6 ou 12 meses a partir da primeira confirmação) e as
     // parcelas seguintes NÃO estendem o período.
     const currentEnd = (addon.current_period_end as string | null) ?? null
-    const newEnd = isInstallment
-      ? currentEnd
-        ? null
-        : fixedPeriodEnd(now, cycle)
-      : addonPeriodEnd(payment.dueDate, cycle, currentEnd, now)
+    let newEnd: Date | null
+    if (isInstallment && !addon.asaas_installment_id) {
+      // Parcelado mensal (assinatura com N cobranças): cada parcela paga libera a fração da vigência,
+      // contada do primeiro pagamento. Reentregas do mesmo pagamento não contam duas vezes.
+      const { data: paidRows } = await admin
+        .from('addon_payments')
+        .select('asaas_payment_id, paid_at')
+        .eq('addon_subscription_id', addon.id)
+        .not('paid_at', 'is', null)
+        .order('paid_at', { ascending: true })
+      const paidCount = new Set((paidRows ?? []).map((r: { asaas_payment_id: string }) => r.asaas_payment_id)).size
+      const start = paidRows && paidRows.length > 0 ? new Date(paidRows[0].paid_at as string) : now
+      const target = installmentPeriodEnd(start, cycle, Math.max(1, paidCount), (addon.installment_count as number | null) ?? 1)
+      newEnd = currentEnd && new Date(currentEnd).getTime() >= target.getTime() ? null : target
+    } else {
+      newEnd = isInstallment
+        ? currentEnd
+          ? null
+          : fixedPeriodEnd(now, cycle)
+        : addonPeriodEnd(payment.dueDate, cycle, currentEnd, now)
+    }
     await admin
       .from('addon_subscriptions')
       .update({

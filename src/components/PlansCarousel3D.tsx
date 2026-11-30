@@ -63,14 +63,14 @@ const CARD_H = (CARD_W * CH) / CW
 const DEPTH = 0.14
 const RADIUS = 2.1
 /** Quanto o cartão da frente cresce (14%). */
-const FRONT_ZOOM = 0.22
+const FRONT_ZOOM = 0.29
 // Ícone do meio: 20% da altura dele mais para baixo do que antes (0,15).
 const ICON_Y = 0.15 - 0.2 * 1.7
 // Pulsada leve do cartão ao chegar na frente: duração (s) e quanto cresce.
 const PULSE_S = 0.7
 const PULSE_AMOUNT = 0.035
 /** A área de desenho é 16% mais alta que o card (passa da borda de baixo). Igual ao bottom de .plans3d-host. */
-const HOST_EXTRA = 0.24
+const HOST_EXTRA = 0.3
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
@@ -180,19 +180,7 @@ function verso(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillStyle = g
   rr(ctx, 44, 44, w - 88, h - 88, 40)
   ctx.fill()
-  const foil = gold(ctx, w, h)
-  // símbolo do Círcula (o anel) e o nome em ouro
-  ctx.strokeStyle = foil
-  ctx.lineWidth = 34
-  ctx.beginPath()
-  ctx.arc(w / 2, h / 2 - 90, 120, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.textAlign = 'center'
-  ctx.fillStyle = foil
-  ctx.font = 'italic 96px Georgia, serif'
-  ctx.fillText('Círcula', w / 2, h / 2 + 150)
-  ctx.font = '44px Georgia, serif'
-  ctx.fillText('conectando mulheres', w / 2, h / 2 + 222)
+  // 29/11/2026: o verso fica só na cor marrom, sem desenho
   sheen(ctx, w, h)
 }
 
@@ -277,7 +265,7 @@ export default function PlansCarousel3D({ images, reduced = false, onFail }: Pro
 
     // Ícone do Círcula (só o símbolo) no meio do anel, atrás dos cartões da frente.
     // 10% maior e 20% mais baixo (pedido de 28/11/2026)
-    const iconGeo = new PlaneGeometry(1.87, 1.87)
+    const iconGeo = new PlaneGeometry(1.87 * 1.2, 1.87 * 1.2)
     const iconMat = new MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false })
     const icon = new Mesh(iconGeo, iconMat)
     icon.position.set(0, ICON_Y, -0.4)
@@ -295,7 +283,7 @@ export default function PlansCarousel3D({ images, reduced = false, onFail }: Pro
     const faceGeo = new ShapeGeometry(faceShape, 10)
     normalizeUv(faceGeo, CARD_W, CARD_H)
     // lateral dourada, como o fio de um cartão premium
-    const bodyMat = new MeshBasicMaterial({ color: new Color('#d9b56c') })
+    const bodyMat = new MeshBasicMaterial({ color: new Color('#b8975a') })
 
     // sombra leve embaixo de cada cartão (acompanha o giro e dá sensação de movimento)
     const shadowCanvas = document.createElement('canvas')
@@ -304,14 +292,14 @@ export default function PlansCarousel3D({ images, reduced = false, onFail }: Pro
     const sc = shadowCanvas.getContext('2d')
     if (sc) {
       const g = sc.createRadialGradient(128, 32, 4, 128, 32, 128)
-      g.addColorStop(0, 'rgba(30, 18, 10, 0.52)')
+      g.addColorStop(0, 'rgba(30, 18, 10, 0.7)')
       g.addColorStop(1, 'rgba(30, 18, 10, 0)')
       sc.fillStyle = g
       sc.setTransform(1, 0, 0, 0.25, 0, 24)
       sc.fillRect(0, 0, 256, 256)
     }
     const shadowTex = new CanvasTexture(shadowCanvas)
-    const shadowGeo = new PlaneGeometry(CARD_W * 1.1, 0.36)
+    const shadowGeo = new PlaneGeometry(CARD_W * 1.15, 0.44)
     const shadowMat = new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })
 
     const aniso = renderer.capabilities.getMaxAnisotropy()
@@ -338,7 +326,7 @@ export default function PlansCarousel3D({ images, reduced = false, onFail }: Pro
       b.rotation.y = Math.PI
       b.position.z = -DEPTH / 2 - 0.002
       const shadow = new Mesh(shadowGeo, shadowMat)
-      shadow.position.set(0, -CARD_H / 2 - 0.1, -0.05)
+      shadow.position.set(0, -CARD_H / 2 - 0.2, -0.05)
       group.add(shadow, body, f, b)
       ring.add(group)
 
