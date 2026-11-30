@@ -418,7 +418,7 @@ export function PlansPage({
                 {!viewOnly && <TrialNotice />}
                 <PriceRow prices={circulaPrices} reference={circulaPrices.monthly} />
                 {showPitch && <PremiumPitch ownedKeys={ownedKeys} onOpenPremium={() => setOpen('premium')} />}
-                <p className="plans-note">Mensal, semestral ou anual: quanto mais longo o ciclo, menor o valor por mês.</p>
+                <p className="plans-note">Mensal, semestral ou anual: quanto mais longo o ciclo, menor o valor por mês. O semestral e o anual são pagos em 6 ou 12 parcelas mensais (Pix, boleto ou cartão), sem prender o limite do cartão.</p>
                 {viewOnly ? (
                   <p className="home-muted">
                     Esta é a página que a membro vê. Como responsável pela comunidade, você não precisa
@@ -438,6 +438,7 @@ export function PlansPage({
                 <CartCheckout
                   communityId={communityId}
                   ownedKeys={ownedKeys}
+                  basePrices={circulaPrices}
                   onCheckoutStarted={comecouPagamento}
                   onOpenPremium={() => setOpen('premium')}
                 />

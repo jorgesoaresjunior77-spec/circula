@@ -6,6 +6,9 @@ import {
   BUNDLE_PLAN_KEY,
   addonPriceCents,
   bundlePriceCents,
+  communityCyclePriceCents,
+  cycleMonths,
+  installmentValueCents,
   isAsaasCycle,
   sanitizeBundle,
 } from '../_shared/addonPlans.ts'
@@ -45,7 +48,6 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}))
     const { plan_keys: rawKeys, billing_cycle: cycle, community_id: communityId } = body as Record<string, unknown>
     const keys = sanitizeBundle(rawKeys)
-    if (keys.length < 2) return json(400, { error: 'Escolha pelo menos 2 conteúdos para a cesta.', code: 'INVALID_BUNDLE' })
     if (!isAsaasCycle(cycle)) return json(400, { error: 'Ciclo inválido.', code: 'INVALID_CYCLE' })
     if (typeof communityId !== 'string' || !UUID_RE.test(communityId)) {
       return json(400, { error: 'community_id inválido.', code: 'INVALID_COMMUNITY_ID' })
@@ -90,14 +92,47 @@ Deno.serve(async (req) => {
     const { data: overrides } = await admin.from('product_price_overrides').select('plan_key, monthly_cents').in('plan_key', keys)
     const overrideMap: Partial<Record<AddonPlanKey, number>> = {}
     for (const o of (overrides ?? []) as { plan_key: AddonPlanKey; monthly_cents: number }[]) overrideMap[o.plan_key] = o.monthly_cents
-    const priceCents = bundlePriceCents(keys, cycle, overrideMap)
+    const addonsCents = bundlePriceCents(keys, cycle, overrideMap)
+
+    // 30/11/2026: a base do Círcula entra no MESMO carrinho quando a membro ainda não paga a base
+    // (sem assinatura da comunidade ligada ao Asaas). Vale sempre o valor final do carrinho.
+    const { data: baseSub } = await admin
+      .from('subscriptions')
+      .select('id, status, asaas_subscription_id')
+      .eq('subject', 'community')
+      .eq('profile_id', user.id)
+      .eq('community_id', communityId)
+      .neq('status', 'canceled')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    const basePaga =
+      !!baseSub &&
+      !!baseSub.asaas_subscription_id &&
+      !(baseSub.asaas_subscription_id as string).startsWith('__provisioning__') &&
+      (baseSub.status === 'active' || baseSub.status === 'past_due')
+    let baseCents = 0
+    if (!basePaga) {
+      const { data: priceRow } = await admin.from('community_billing_settings').select('price_cents').eq('community_id', communityId).maybeSingle()
+      const monthlyBase = Number(priceRow?.price_cents ?? 0)
+      if (!Number.isInteger(monthlyBase) || monthlyBase < 1490) {
+        return json(422, { error: 'O preço do Círcula desta comunidade ainda não está configurado.', code: 'PRICE_NOT_SET' })
+      }
+      baseCents = communityCyclePriceCents(monthlyBase, cycle)
+    }
+    const includesBase = baseCents > 0
+    if (keys.length === 0 && !includesBase) {
+      return json(400, { error: 'Escolha pelo menos 1 conteúdo para o carrinho.', code: 'INVALID_BUNDLE' })
+    }
+    const priceCents = addonsCents + baseCents
+    const parcelas = cycleMonths(cycle)
 
     // Uma cesta viva por vez. Mesma cesta, mesmo ciclo e valor ainda não paga: devolve a mesma fatura.
     // Cesta diferente (outro ciclo, outros conteúdos ou outro valor) ainda não paga: cancela a antiga e cria a nova,
     // para nunca cobrar o valor velho. Cesta já ativa: não cobra de novo.
     const { data: existing } = await admin
       .from('addon_subscriptions')
-      .select('id, asaas_subscription_id, status, billing_cycle, price_cents, bundle_keys')
+      .select('id, asaas_subscription_id, status, billing_cycle, price_cents, bundle_keys, includes_base')
       .eq('profile_id', user.id)
       .eq('community_id', communityId)
       .eq('plan_key', BUNDLE_PLAN_KEY)
@@ -108,7 +143,13 @@ Deno.serve(async (req) => {
         return json(409, { error: 'Você já tem uma cesta ativa. Cancele um conteúdo dela ou fale com o suporte para trocar.', code: 'BUNDLE_ACTIVE' })
       }
       const sameKeys = [...((existing.bundle_keys as string[] | null) ?? [])].sort().join(',') === [...keys].sort().join(',')
-      if (sameKeys && existing.billing_cycle === cycle && existing.price_cents === priceCents && existing.asaas_subscription_id) {
+      if (
+        sameKeys &&
+        existing.billing_cycle === cycle &&
+        existing.price_cents === priceCents &&
+        !!existing.includes_base === includesBase &&
+        existing.asaas_subscription_id
+      ) {
         const pay = await asaasFetch(`/payments?subscription=${existing.asaas_subscription_id}&limit=1`).catch(() => null)
         return json(200, { asaasSubscriptionId: existing.asaas_subscription_id, invoiceUrl: pay?.data?.[0]?.invoiceUrl ?? null, reused: true })
       }
@@ -122,7 +163,7 @@ Deno.serve(async (req) => {
     }
     // a cesta nunca custa mais que o Premium no mesmo ciclo: nesse caso, o Premium é a melhor escolha
     const premiumCents = addonPriceCents('premium', cycle, null)
-    if (priceCents >= premiumCents) {
+    if (keys.length > 0 && priceCents >= premiumCents) {
       return json(409, { error: 'Essa cesta custa o mesmo que o Círcula Premium (ou mais). No Premium você leva tudo.', code: 'USE_PREMIUM' })
     }
 
@@ -154,6 +195,8 @@ Deno.serve(async (req) => {
         bundle_keys: keys,
         billing_cycle: cycle,
         price_cents: priceCents,
+        includes_base: includesBase,
+        installment_count: parcelas,
         asaas_customer_id: customerId,
       })
       .select('id')
@@ -169,10 +212,13 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           customer: customerId,
           billingType: 'UNDEFINED',
-          value: priceCents / 100,
-          cycle,
+          // Mensal: recorrente. Semestral/anual: 6 ou 12 cobranças mensais com o total dividido (maxPayments);
+          // o cartão nunca fica com o valor inteiro preso no limite.
+          value: (parcelas > 1 ? installmentValueCents(priceCents, parcelas) : priceCents) / 100,
+          cycle: 'MONTHLY',
+          ...(parcelas > 1 ? { maxPayments: parcelas } : {}),
           nextDueDate: new Date().toISOString().slice(0, 10),
-          description: `Círcula — ${keys.map((k) => ADDON_NAMES[k]).join(', ')}`.slice(0, 500),
+          description: `Círcula — ${[...(includesBase ? ['Círcula (base)'] : []), ...keys.map((k) => ADDON_NAMES[k])].join(', ')}${parcelas > 1 ? ` (${parcelas} parcelas mensais)` : ''}`.slice(0, 500),
           externalReference: `${ADDON_REF_PREFIX}${row.id}`,
         }),
       })

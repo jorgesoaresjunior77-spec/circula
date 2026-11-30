@@ -226,7 +226,11 @@ async function handleCommunitySubscription(
     // Mensal, semestral ou anual (2026-11-27): o ciclo vem da escolha da membro; o valor, só daqui.
     const requestedCycle = requestedPlanCode ? COMMUNITY_PLAN_CYCLE[requestedPlanCode] : undefined
     const billingCycle = requestedCycle ?? ((priceRow.billing_cycle as string | null) ?? 'MONTHLY')
-    const priceCents = communityCyclePriceCents(monthlyCents, billingCycle as 'MONTHLY' | 'SEMIANNUALLY' | 'YEARLY')
+    const totalCicloCents = communityCyclePriceCents(monthlyCents, billingCycle as 'MONTHLY' | 'SEMIANNUALLY' | 'YEARLY')
+    const parcelasBase = billingCycle === 'YEARLY' ? 12 : billingCycle === 'SEMIANNUALLY' ? 6 : 1
+    // 30/11/2026: semestral/anual em 6 ou 12 cobranças mensais; daqui em diante o valor é o de CADA cobrança
+    // (rateio, snapshot e recebimentos ficam por cobrança).
+    const priceCents = parcelasBase > 1 ? Math.floor(totalCicloCents / parcelasBase) : totalCicloCents
     const currency = (priceRow.currency as string | null) ?? 'BRL'
 
     // 7) SPLIT — resolvido no servidor. resolve_split lê a conta da dona.
@@ -380,10 +384,12 @@ async function handleCommunitySubscription(
         body: JSON.stringify({
           customer: asaasCustomerId,
           billingType: 'UNDEFINED',
+          // 30/11/2026: semestral/anual em 6 ou 12 cobranças mensais (o total dividido), sem prender o limite.
           value: priceCents / 100,
-          cycle: billingCycle,
+          cycle: 'MONTHLY',
+          ...(parcelasBase > 1 ? { maxPayments: parcelasBase } : {}),
           nextDueDate,
-          description: `Círcula — ${community.name}`,
+          description: `Círcula — ${community.name}${parcelasBase > 1 ? ` (${parcelasBase} parcelas mensais)` : ''}`,
           externalReference,
           ...(walletId ? { split: [{ walletId, percentualValue: professionalPercent }] } : {}),
         }),
@@ -397,7 +403,8 @@ async function handleCommunitySubscription(
         asaas_customer_id: asaasCustomerId,
         asaas_subscription_id: asaasSubscription.id,
         price_cents_snapshot: priceCents,
-        billing_cycle_snapshot: billingCycle,
+        // cada cobrança mensal estende o acesso em 1 mês (o webhook soma o ciclo do snapshot)
+        billing_cycle_snapshot: parcelasBase > 1 ? 'MONTHLY' : billingCycle,
         currency_snapshot: currency,
         split_model_snapshot: splitModel,
         circula_percent_snapshot: circulaPercent,

@@ -3,7 +3,7 @@ import { maskDocument } from '../lib/billingDocument'
 import type { FormEvent } from 'react'
 import { useAddonCheckout } from '../hooks/useAddonCheckout'
 import { useSubscription } from '../hooks/useSubscription'
-import { CYCLE_LABEL, PREMIUM_PRICES_CENTS, PRODUCTS, formatBrl, pricesOf } from '../lib/plansCatalog'
+import { CYCLE_LABEL, CYCLE_MONTHS, PREMIUM_PRICES_CENTS, PRODUCTS, formatBrl, installmentSplit, pricesOf } from '../lib/plansCatalog'
 import type { PlanCycle } from '../lib/plansCatalog'
 import type { DocumentType } from '../types/billing'
 import { RoboInsiste } from './RoboPlanos'
@@ -19,14 +19,21 @@ export function CartCheckout({
   ownedKeys,
   onCheckoutStarted,
   onOpenPremium,
+  basePrices,
 }: {
   communityId: string | null
+  /** Preço do Círcula (base) em cada ciclo: entra no carrinho quando a base ainda não está paga. */
+  basePrices?: Record<PlanCycle, number>
   /** Conteúdos que a membro já tem (não entram na cesta). */
   ownedKeys: string[]
   onCheckoutStarted?: (cycle: PlanCycle) => void
   onOpenPremium?: () => void
 }) {
-  const { hasBillingCustomerData, saveBillingCustomerData } = useSubscription({ subject: 'community', communityId: communityId ?? undefined })
+  const { hasBillingCustomerData, saveBillingCustomerData, subscription } = useSubscription({ subject: 'community', communityId: communityId ?? undefined })
+  // 30/11/2026: a base do Círcula vai no mesmo carrinho quando ainda não está paga (o servidor confirma e calcula)
+  const asaasBase = (subscription as { asaas_subscription_id?: string | null } | null)?.asaas_subscription_id ?? null
+  const basePaga = !!asaasBase && !asaasBase.startsWith('__provisioning__') && (subscription?.status === 'active' || subscription?.status === 'past_due')
+  const comBase = !basePaga && !!basePrices
   const { subscribeCart, busy } = useAddonCheckout(communityId)
   const [picked, setPicked] = useState<string[]>([])
   const [cycle, setCycle] = useState<PlanCycle>('annual')
@@ -49,9 +56,12 @@ export function CartCheckout({
   }, [picked, products])
 
   const premium = PREMIUM_PRICES_CENTS[cycle]
-  const total = totals[cycle]
-  const overPremium = picked.length >= 2 && total >= premium
-  const canBuy = picked.length >= 2 && !overPremium
+  const baseCents = comBase && basePrices ? basePrices[cycle] : 0
+  const total = totals[cycle] + baseCents
+  const parcelas = CYCLE_MONTHS[cycle]
+  const parcela = installmentSplit(total, parcelas).each
+  const overPremium = picked.length >= 1 && total >= premium
+  const canBuy = (picked.length >= 1 || comBase) && !overPremium
 
   function toggle(key: string) {
     setPicked((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))
@@ -79,7 +89,22 @@ export function CartCheckout({
 
   return (
     <div className="cart">
-      <p className="plans-text">Marque os conteúdos que você quer e assine todos juntos, com uma cobrança só. Escolha pelo menos 2.</p>
+      <p className="plans-text">
+        Marque os conteúdos que você quer e assine tudo junto, com uma cobrança só.
+        {comBase ? ' O Círcula (a base) já vem no carrinho.' : ''}
+      </p>
+      {comBase && basePrices && (
+        <div className="cart-item cart-item--on cart-item--base">
+          <label>
+            <input type="checkbox" checked disabled />
+            <span className="cart-item-name">
+              <strong>Círcula (a base)</strong>
+              <small>Comunidade, círculos, eventos, perfil e convite</small>
+            </span>
+            <span className="cart-item-price">{formatBrl(basePrices[cycle])}</span>
+          </label>
+        </div>
+      )}
 
       <ul className="cart-list">
         {products.map((p) => {
@@ -113,10 +138,17 @@ export function CartCheckout({
 
       <div className="cart-total">
         <span>
+          {comBase ? 'Círcula + ' : ''}
           {picked.length} {picked.length === 1 ? 'conteúdo' : 'conteúdos'} · {CYCLE_LABEL[cycle].toLowerCase()}
         </span>
         <strong>{formatBrl(total)}</strong>
       </div>
+      {parcelas > 1 && total > 0 && (
+        <p className="cart-parcelas">
+          Em <strong>{parcelas}x de {formatBrl(parcela)} por mês</strong> (Pix, boleto ou cartão). No cartão, só a parcela do mês é cobrada: o
+          valor total não fica preso no limite.
+        </p>
+      )}
       <p className="cart-premium-note">
         Com o <strong>Círcula Premium</strong> você leva o Círcula e todos os conteúdos por {formatBrl(premium)} ({CYCLE_LABEL[cycle].toLowerCase()}).{' '}
         {onOpenPremium && (
@@ -144,7 +176,13 @@ export function CartCheckout({
 
       {hasBillingCustomerData && (
         <button type="button" className="water-primary" disabled={busy || !canBuy} onClick={() => void buy()}>
-          {busy ? 'Abrindo…' : picked.length < 2 ? 'Escolha pelo menos 2 conteúdos' : `Assinar tudo junto · ${formatBrl(total)}`}
+          {busy
+            ? 'Abrindo…'
+            : !canBuy && !overPremium
+              ? 'Escolha pelo menos 1 conteúdo'
+              : parcelas > 1
+                ? `Assinar tudo junto · ${parcelas}x de ${formatBrl(parcela)}`
+                : `Assinar tudo junto · ${formatBrl(total)} por mês`}
         </button>
       )}
 

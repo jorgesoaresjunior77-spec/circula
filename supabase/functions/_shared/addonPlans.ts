@@ -289,6 +289,11 @@ export function packagesForPlan(key: AddonPlanKey | typeof BUNDLE_PLAN_KEY, bund
 // última parcela. Espelha src/lib/plansCatalog.ts.
 
 /** Máximo de parcelas no cartão: até 6 no semestral e até 12 no anual; o mensal não parcela. */
+/** Meses de cada ciclo. Semestral e anual são cobrados SEMPRE em 6 ou 12 parcelas mensais (30/11/2026). */
+export function cycleMonths(cycle: AsaasCycle): number {
+  return cycle === 'YEARLY' ? 12 : cycle === 'SEMIANNUALLY' ? 6 : 1
+}
+
 export function maxInstallments(cycle: AsaasCycle): number {
   return cycle === 'YEARLY' ? 12 : cycle === 'SEMIANNUALLY' ? 6 : 1
 }

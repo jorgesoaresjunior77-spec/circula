@@ -8,6 +8,7 @@ import {
   isAddonPlanKey,
   isAsaasCycle,
   installmentValueCents,
+  cycleMonths,
   isValidInstallments,
   maxInstallments,
 } from '../_shared/addonPlans.ts'
@@ -81,7 +82,9 @@ Deno.serve(async (req) => {
     let priceCents = addonPriceCents(planKey, cycle, (override?.monthly_cents as number | undefined) ?? null)
 
     // Parcelas: só semestral (até 6x) e anual (até 12x), no cartão; o padrão é pagar de uma vez.
-    const installments = rawInstallments === undefined || rawInstallments === null ? 1 : rawInstallments
+    // 30/11/2026: semestral e anual são SEMPRE em 6 ou 12 parcelas mensais (o valor nunca fica preso no limite).
+    void rawInstallments
+    const installments = cycleMonths(cycle)
     if (!isValidInstallments(cycle, priceCents, installments)) {
       return json(400, { error: `Parcelamento inválido para este plano (até ${maxInstallments(cycle)}x).`, code: 'INVALID_INSTALLMENTS' })
     }
@@ -215,12 +218,12 @@ Deno.serve(async (req) => {
           method: 'POST',
           body: JSON.stringify({
             customer: customerId,
-            billingType: 'CREDIT_CARD',
+            billingType: 'UNDEFINED', // Pix, boleto ou cartão, uma parcela por mês
             value: each / 100,
             cycle: 'MONTHLY',
             maxPayments: installments,
             nextDueDate: new Date().toISOString().slice(0, 10),
-            description: `Círcula — ${ADDON_NAMES[planKey]} (${cycle === 'YEARLY' ? '12 meses' : '6 meses'}, ${installments} parcelas mensais no cartão)`,
+            description: `Círcula — ${ADDON_NAMES[planKey]} (${cycle === 'YEARLY' ? '12 meses' : '6 meses'}, ${installments} parcelas mensais)`,
             externalReference: `${ADDON_REF_PREFIX}${row.id}`,
           }),
         })

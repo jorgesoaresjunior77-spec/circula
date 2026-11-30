@@ -56,7 +56,7 @@ describe('HomeWeekCalendar — calendário compacto da Home', () => {
     expect([...container.querySelectorAll('.home-week-day')].map((e) => e.textContent)).toEqual([
       '26', '27', '28', '29', '30', '31', '1',
     ])
-    expect(screen.getByText('Outubro · Novembro 2026')).toBeInTheDocument()
+    expect(screen.getByText('Out - Nov 2026')).toBeInTheDocument()
 
     expect(onOpen).not.toHaveBeenCalled()
   })

@@ -144,6 +144,19 @@ Deno.serve(async (req) => {
       return json({ error: 'Não foi possível cancelar agora. Tente novamente.' }, 500)
     }
 
+    // Carrinho que levava a base do Círcula: a base (paga por ele) também termina agora.
+    if ((addon as { includes_base?: boolean }).includes_base) {
+      const nowIso = new Date().toISOString()
+      await admin
+        .from('subscriptions')
+        .update({ status: 'blocked', canceled_at: nowIso, current_period_end: nowIso })
+        .eq('subject', 'community')
+        .eq('profile_id', addon.profile_id as string)
+        .eq('community_id', addon.community_id as string)
+        .is('asaas_subscription_id', null)
+        .neq('status', 'canceled')
+    }
+
     // DECISÃO DE PRODUTO (2026-11-23): cancelar corta o acesso na hora. Só mantém o pacote
     // se a membro tiver OUTRA assinatura viva do mesmo plano.
     if (isAddonPlanKey(addon.plan_key) || addon.plan_key === BUNDLE_PLAN_KEY) {

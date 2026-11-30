@@ -134,16 +134,15 @@ describe('PlansPage · cesta de assinaturas', () => {
     localStorage.clear()
   })
 
-  it('a cesta soma os conteúdos marcados e só libera o botão com 2 ou mais', () => {
+  it('o carrinho já traz a base do Círcula, soma os conteúdos e mostra as parcelas mensais', () => {
     render(<PlansPage communityId="c1" profileId="p1" />)
     fireEvent.click(screen.getByRole('button', { name: /Montar minha cesta/ }))
-    const assinar = () => screen.getByRole('button', { name: /Escolha pelo menos 2|Assinar tudo junto/ })
-    expect(assinar()).toBeDisabled()
+    expect(screen.getByText('Círcula (a base)')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('checkbox', { name: /Respiração/ }))
-    expect(assinar()).toBeDisabled()
     fireEvent.click(screen.getByRole('checkbox', { name: /Playlist/ }))
-    expect(assinar()).not.toBeDisabled()
-    expect(screen.getByText(/2 conteúdos/)).toBeInTheDocument()
+    expect(screen.getByText(/Círcula . 2 conteúdos/)).toBeInTheDocument()
+    // anual vem escolhido: 12 parcelas mensais
+    expect(screen.getByRole('button', { name: /Assinar tudo junto · 12x de/ })).not.toBeDisabled()
     expect(screen.getAllByText(/Círcula Premium/).length).toBeGreaterThan(0)
   })
 

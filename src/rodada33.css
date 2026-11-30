@@ -307,3 +307,25 @@ select:not([multiple]):disabled {
   padding-left: 18px;
   line-height: 1.45;
 }
+
+/* ---- Pagamento: parcelas mensais em destaque; base do Círcula no carrinho ---- */
+.addon-parcelas,
+.cart-parcelas {
+  margin: 8px 0 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eefaf3;
+  color: #1f6b47;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.addon-parcelas strong {
+  font-size: 17px;
+}
+.cart-item--base {
+  margin-bottom: 8px;
+  list-style: none;
+}
+.cart-item--base label {
+  opacity: 0.95;
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAddonCheckout } from '../hooks/useAddonCheckout'
 import { useSubscription } from '../hooks/useSubscription'
 import { useMyAddonSubscription } from '../hooks/useMyAddonSubscription'
-import { CYCLE_LABEL, CYCLE_MONTHS, formatBrl, installmentOptions, installmentSplit } from '../lib/plansCatalog'
+import { CYCLE_LABEL, CYCLE_MONTHS, formatBrl, installmentSplit } from '../lib/plansCatalog'
 import type { PlanCycle } from '../lib/plansCatalog'
 import { BillingDocumentForm } from './BillingDocumentForm'
 import { RoboInsiste, RoboRetencao } from './RoboPlanos'
@@ -52,9 +52,8 @@ export function AddonCheckout({
   const [cancelingAll, setCancelingAll] = useState(false)
   const [cancelAllError, setCancelAllError] = useState<string | null>(null)
   const [cycle, setCycle] = useState<PlanCycle>('annual')
-  /** 1 = à vista (Pix, boleto ou cartão, renova sozinho); 2+ = parcelas mensais no cartão, sem prender o limite (não renova). */
-  const [installments, setInstallments] = useState(1)
-  const effInstallments = installmentOptions(cycle, prices[cycle]).includes(installments) ? installments : 1
+  /** 30/11/2026: semestral e anual são SEMPRE em 6 ou 12 cobranças mensais (o servidor decide; aqui só mostra). */
+  const effInstallments = CYCLE_MONTHS[cycle]
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   /** O servidor disse que falta o CPF (mesmo com a tela achando que tinha). */
   const [needDoc, setNeedDoc] = useState(false)
@@ -181,28 +180,15 @@ export function AddonCheckout({
               <p className="addon-total">
                 Total de {CYCLE_MONTHS[cycle]} meses: <strong>{formatBrl(prices[cycle])}</strong>
               </p>
-              <label htmlFor="addon-installments">Forma de pagamento</label>
-              <select
-                id="addon-installments"
-                value={effInstallments}
-                onChange={(e) => setInstallments(Number(e.target.value))}
-              >
-                {installmentOptions(cycle, prices[cycle]).map((n) => {
-                  // parcelado mensal: cada mês cobra o total dividido por N (arredondado para baixo, nunca a mais)
-                  const { each } = installmentSplit(prices[cycle], n)
-                  return (
-                    <option key={n} value={n}>
-                      {n === 1
-                        ? `À vista: ${formatBrl(prices[cycle])} (Pix, boleto ou cartão)`
-                        : `${n}x de ${formatBrl(each)} por mês no cartão`}
-                    </option>
-                  )
-                })}
-              </select>
+              <p className="addon-parcelas">
+                <strong>
+                  {CYCLE_MONTHS[cycle]}x de {formatBrl(installmentSplit(prices[cycle], CYCLE_MONTHS[cycle]).each)} por mês
+                </strong>
+              </p>
               <small className="home-muted">
-                {effInstallments > 1
-                  ? `Uma cobrança por mês no cartão, durante ${effInstallments} meses: o cartão não fica com o valor total preso no limite. O acesso de ${CYCLE_MONTHS[cycle]} meses vai sendo liberado a cada parcela paga. Não renova sozinha.`
-                  : `Pago de uma vez; renova a cada ${CYCLE_MONTHS[cycle]} meses até você cancelar.`}
+                Uma cobrança por mês, durante {CYCLE_MONTHS[cycle]} meses (Pix, boleto ou cartão). No cartão, só a parcela do mês é
+                cobrada: o valor total não fica preso no limite. O acesso de {CYCLE_MONTHS[cycle]} meses vai sendo liberado a cada
+                parcela paga.
               </small>
             </div>
           )}

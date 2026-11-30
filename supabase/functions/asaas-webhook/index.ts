@@ -467,7 +467,7 @@ async function handleAddonSubscriptionEvent(
       }
     }
     if (addon.plan_key === 'premium') await markInviteePremiumPaid(admin, addon.profile_id as string)
-    if (addon.plan_key === 'premium' && newEnd) {
+    if ((addon.plan_key === 'premium' || addon.includes_base) && newEnd) {
       await admin
         .from('subscriptions')
         .update({
