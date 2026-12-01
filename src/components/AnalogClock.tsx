@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { GARDEN_DEFAULT_TIMEZONE } from '../lib/timezone'
-import { webglDisponivel } from '../lib/scene3d'
+import { webglDisponivel } from '../lib/deviceTier'
 import { formatClockDate } from '../lib/clockDate'
 import { m as motion, useAnimationFrame, useMotionValue } from '../lib/motionKit'
 import { useClockStyle } from '../lib/clockStyle'

@@ -1,20 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  CylinderGeometry,
-  LatheGeometry,
-  Mesh,
-  MeshPhysicalMaterial,
-  SphereGeometry,
-  TorusGeometry,
-  Vector2,
-  Group,
-} from 'three'
 import { supabase } from '../lib/supabase'
-import { mountScene, webglDisponivel } from '../lib/scene3d'
 
-// Natal no Início: um gorro de Papai Noel em 3D sobre o ícone que a Marluce segura na foto do topo
-// (posição, tamanho e giro ajustados pela profissional no Painel, porque a foto muda) e neve que cai
-// pela tela quando o celular é sacudido, como num globo de neve.
+// Natal no Início: neve calma pela tela (15/11 a 06/01) e as escolhas do fim da página.
+// Sem 3D aqui de propósito: este arquivo entra na abertura do app e não pode puxar a biblioteca 3D.
 
 export interface HomeDecor {
   hat_enabled: boolean
@@ -83,74 +71,6 @@ export function isChristmasSeason(now: Date = new Date()): boolean {
   const m = now.getMonth()
   const d = now.getDate()
   return (m === 10 && d >= 15) || m === 11 || (m === 0 && d <= 6)
-}
-
-// ---------------------------------------------------------------- gorro em 3D
-function SantaHat3D() {
-  const hostRef = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    const host = hostRef.current
-    if (!host || !webglDisponivel()) return
-    return mountScene(
-      host,
-      { fov: 30, position: [0, 0.35, 5.2], look: [0, 0.35, 0], className: 'santa-hat-canvas', exposure: 1.1 },
-      ({ scene, track }) => {
-        const red = track(new MeshPhysicalMaterial({ color: 0x9e0d18, roughness: 0.72, sheen: 0.6, sheenRoughness: 0.7, sheenColor: 0xd0303c }))
-        const fur = track(new MeshPhysicalMaterial({ color: 0xfbf8f3, roughness: 0.95, sheen: 1, sheenRoughness: 0.9, sheenColor: 0xffffff }))
-        const hat = new Group()
-        scene.add(hat)
-        // cone do gorro (perfil girado), um pouco caído para o lado
-        const pts: Vector2[] = []
-        for (let i = 0; i <= 24; i++) {
-          const t = i / 24
-          pts.push(new Vector2(0.95 * Math.pow(1 - t, 1.25) + 0.02, t * 1.9))
-        }
-        const cone = new Mesh(track(new LatheGeometry(pts, 64)), red)
-        cone.rotation.z = -0.32
-        cone.position.set(0.05, 0.05, 0)
-        hat.add(cone)
-        // ponta caída, com o pompom
-        const tip = new Mesh(track(new CylinderGeometry(0.05, 0.14, 0.7, 24)), red)
-        tip.position.set(0.86, 1.62, 0)
-        tip.rotation.z = -1.4
-        hat.add(tip)
-        const pom = new Mesh(track(new SphereGeometry(0.26, 32, 24)), fur)
-        pom.position.set(1.22, 1.5, 0)
-        hat.add(pom)
-        // barra de pelúcia
-        const brim = new Mesh(track(new TorusGeometry(0.92, 0.22, 24, 80)), fur)
-        brim.rotation.x = Math.PI / 2.15
-        brim.position.y = 0.02
-        hat.add(brim)
-        return {
-          update: (t) => {
-            hat.rotation.y = Math.sin(t * 0.8) * 0.25
-            hat.rotation.z = Math.sin(t * 1.1) * 0.04
-            pom.position.y = 1.5 + Math.sin(t * 2.2) * 0.03
-          },
-        }
-      },
-    )
-  }, [])
-  return <span ref={hostRef} className="santa-hat-3d" aria-hidden="true" />
-}
-
-/** Gorro posicionado sobre a foto do topo (percentuais da foto). */
-export function HeroSantaHat({ decor }: { decor: HomeDecor }) {
-  if (!decor.hat_enabled || !isChristmasSeason()) return null
-  return (
-    <span
-      className="hero-santa-hat"
-      style={{
-        left: `${decor.hat_x}%`,
-        top: `${decor.hat_y}%`,
-        width: `${decor.hat_size}%`,
-        transform: `translate(-50%, -70%) rotate(${decor.hat_rotate}deg)`,
-      }}
-    >
-      <SantaHat3D />
-    </span>
-  )
 }
 
 // ---------------------------------------------------------------- neve fixa

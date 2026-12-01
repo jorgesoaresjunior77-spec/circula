@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useId, useState } from 'react'
-import { webglDisponivel } from '../lib/scene3d'
+import { webglDisponivel } from '../lib/deviceTier'
 import type { PetalSpec } from './Flower3D'
 
 const Flower3D = lazy(() => import('./Flower3D'))

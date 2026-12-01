@@ -181,6 +181,9 @@ export function NotificationBell({
     }
     // "Sou paciente": abre o Painel direto na aba Usuárias, onde dá para liberar o acesso.
     if (notification.type === 'nutri_link') requestPanelTab('usuarias')
+    if (notification.type === 'membership_requested') requestPanelTab('participantes')
+    if (notification.type === 'city_claim' || notification.type === 'city_category_request') requestPanelTab('cidade')
+    if (notification.type === 'feedback') requestPanelTab('feedback')
     onNavigate(TYPE_TO_NAV[notification.type] ?? 'inicio')
     const target = scrollTargetFor(notification)
     if (target) scrollToWhenReady(target)

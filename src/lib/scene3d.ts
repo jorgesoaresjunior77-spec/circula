@@ -8,7 +8,7 @@ import {
 } from 'three'
 import type { BufferGeometry, Material, Texture } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { maxPixelRatio } from './deviceTier'
+import { maxPixelRatio, prefersReduced, webglDisponivel } from './deviceTier'
 
 // Base comum das cenas 3D pequenas (sino, relógio, Livi): cria o renderizador transparente, a câmera e a
 // luz, acompanha o tamanho do elemento, só desenha enquanto está na tela e libera tudo ao sair.
@@ -42,18 +42,7 @@ export interface SceneOptions {
   onReady?: () => void
 }
 
-/** Falso onde não há WebGL (testes, aparelhos antigos): quem chama já começa na versão 2D. */
-export function webglDisponivel(): boolean {
-  return typeof window !== 'undefined' && typeof (window as unknown as { WebGLRenderingContext?: unknown }).WebGLRenderingContext !== 'undefined'
-}
-
-export function prefersReduced(): boolean {
-  try {
-    return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return false
-  }
-}
+export { webglDisponivel, prefersReduced }
 
 /** Monta a cena em `host`. Devolve a função de limpeza; se o WebGL não existir, chama `onFail` e devolve uma limpeza vazia. */
 export function mountScene(host: HTMLElement, opts: SceneOptions, build: (ctx: SceneCtx) => SceneLoop, onFail?: () => void): () => void {

@@ -16,6 +16,21 @@ import { PanelImagesTab } from './PanelImagesTab'
 import { FeedbackInbox } from './FeedbackInbox'
 import { ContentSchedulePanel } from './ContentSchedulePanel'
 import { PanelInviteCta } from './PanelInviteCta'
+import {
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ClipboardIcon,
+  CommunitiesIcon,
+  FeedIcon,
+  HelpIcon,
+  PhotoIcon,
+  SparkleIcon,
+  StoreIcon,
+  UserIcon,
+  WalletIcon,
+} from './icons'
+import type { ReactNode } from 'react'
 import type {
   AddMemberResult,
   CommunityUpdateInput,
@@ -23,13 +38,11 @@ import type {
   InviteMemberResult,
 } from '../types/community'
 
-// Painel profissional (item 5/6) — "Participantes" deixou de ser aba
-// própria: a gestão de participantes agora mora dentro de "Visão geral"
-// (ver render abaixo, seção com id="panel-participants-section").
-// "Recebimentos" também deixou de ser aba própria: virou uma sub-aba
-// interna de "Assinaturas" (ver `assinaturasSubTab`). As duas chaves
-// seguem existindo no tipo só para o `onOpenTab` dos KPIs de
-// ProfessionalDashboard continuar funcionando sem mudar lá.
+// Painel profissional (reorganizado em 01/12/2026). Antes eram 10 abas numa faixa que rolava para o lado;
+// agora a tela inicial do Painel mostra o resumo (Visão geral) e atalhos em 4 grupos — Pessoas, Conteúdo,
+// Vendas e parceiros, Resultados. Cada atalho abre a sua seção, com "Voltar ao Painel" no alto.
+// "Recebimentos" continua como sub-aba de Assinaturas. As chaves antigas continuam valendo para o sino
+// e para os atalhos do resumo (onOpenTab).
 type PanelTab =
   | 'visao'
   | 'agenda'
@@ -50,17 +63,47 @@ type PanelTab =
   | 'usuarias'
   | 'parceiros'
 
+interface Section {
+  key: PanelTab
+  label: string
+  desc: string
+  icon: ReactNode
+}
+
+const GROUPS: { title: string; items: Section[] }[] = [
+  {
+    title: 'Pessoas',
+    items: [
+      { key: 'usuarias', label: 'Usuárias', desc: 'Todas, por plano e idade; pacientes para liberar', icon: <UserIcon size={22} /> },
+      { key: 'participantes', label: 'Participantes', desc: 'Pedidos para entrar, convites e bloqueios', icon: <CommunitiesIcon size={22} /> },
+      { key: 'feedback', label: 'Problemas e sugestões', desc: 'O que as participantes enviaram', icon: <HelpIcon size={22} /> },
+    ],
+  },
+  {
+    title: 'Conteúdo',
+    items: [
+      { key: 'agenda', label: 'Agenda de conteúdos', desc: 'O que publicar em cada dia', icon: <CalendarIcon size={22} /> },
+      { key: 'publicacoes', label: 'Publicações', desc: 'Moderar o que saiu no Feed', icon: <FeedIcon size={22} /> },
+      { key: 'imagens', label: 'Imagens da comunidade', desc: 'Topo, cards, capas e fim da página', icon: <PhotoIcon size={22} /> },
+    ],
+  },
+  {
+    title: 'Vendas e parceiros',
+    items: [
+      { key: 'assinaturas', label: 'Assinaturas', desc: 'Acesso grátis, assinaturas e recebimentos', icon: <WalletIcon size={22} /> },
+      { key: 'parceiros', label: 'Parceiros e cupons', desc: 'Logos da faixa e cupons de desconto', icon: <SparkleIcon size={22} /> },
+      { key: 'cidade', label: 'Na minha cidade', desc: 'Estabelecimentos, pedidos e categorias', icon: <StoreIcon size={22} /> },
+    ],
+  },
+  {
+    title: 'Resultados',
+    items: [{ key: 'metricas', label: 'Métricas', desc: 'Acessos, engajamento e humor', icon: <ClipboardIcon size={22} /> }],
+  },
+]
+
 const TABS: { key: PanelTab; label: string }[] = [
   { key: 'visao', label: 'Visão geral' },
-  { key: 'usuarias', label: 'Usuárias' },
-  { key: 'agenda', label: 'Agenda de conteúdos' },
-  { key: 'publicacoes', label: 'Publicações' },
-  { key: 'cidade', label: 'Na minha cidade' },
-  { key: 'feedback', label: 'Problemas e sugestões' },
-  { key: 'imagens', label: 'Imagens da comunidade' },
-  { key: 'parceiros', label: 'Parceiros e cupons' },
-  { key: 'metricas', label: 'Métricas' },
-  { key: 'assinaturas', label: 'Assinaturas' },
+  ...GROUPS.flatMap((g) => g.items.map(({ key, label }) => ({ key, label }))),
 ]
 
 type AssinaturasSubTab = 'assinaturas' | 'recebimentos'
@@ -123,21 +166,16 @@ export function ProfessionalPanel({
   }, [])
   const [assinaturasSubTab, setAssinaturasSubTab] = useState<AssinaturasSubTab>('assinaturas')
 
-  // Item 5 — "Participantes" não é mais uma aba própria: os KPIs/atalhos
-  // de ProfessionalDashboard (onOpenTab('participantes')) continuam
-  // chamando com a mesma chave de sempre, mas aqui ela vira "ficar em
-  // Visão geral e rolar até a seção de participantes" em vez de trocar
-  // de aba. "Recebimentos" idem — vira sub-aba dentro de "Assinaturas".
+  // Abrir uma seção leva ao alto do Painel, para ela começar do começo.
+  function openSection(tab: PanelTab) {
+    setActiveTab(tab)
+    requestAnimationFrame(() => {
+      document.getElementById('panel-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+
+  // "Recebimentos" é sub-aba de Assinaturas; Eventos, Jardim, Círculos e Loja têm o cadastro na própria página.
   function handleOpenTab(tab: string) {
-    if (tab === 'participantes') {
-      setActiveTab('visao')
-      requestAnimationFrame(() => {
-        document
-          .getElementById('panel-participants-section')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      })
-      return
-    }
     if (tab === 'recebimentos') {
       setActiveTab('assinaturas')
       setAssinaturasSubTab('recebimentos')
@@ -154,13 +192,17 @@ export function ProfessionalPanel({
       return
     }
     if (!TABS.some((t) => t.key === tab)) return
-    setActiveTab(tab as PanelTab)
+    openSection(tab as PanelTab)
   }
 
   const cityBadge = useCityBadge(profileId, true, true)
+  const pendingMembers = community.community_members.filter((m) => m.status === 'pending').length
+  const badgeOf = (key: PanelTab): number =>
+    key === 'cidade' ? cityBadge.total : key === 'feedback' ? (cityBadge.admin.feedback ?? 0) : key === 'participantes' ? pendingMembers : 0
+  const current = TABS.find((t) => t.key === activeTab)
 
   return (
-    <section className="community-card community-card--quiet professional-panel">
+    <section id="panel-top" className="community-card community-card--quiet professional-panel">
       <header className="panel-head">
         <p className="panel-head-eyebrow">{community.name}</p>
         <h3>Painel da comunidade</h3>
@@ -171,26 +213,44 @@ export function ProfessionalPanel({
         )}
       </header>
 
-      {/* Convite por WhatsApp em destaque, logo abaixo do título e em qualquer aba. */}
-      <PanelInviteCta communityId={communityId} communityName={community.name} />
+      {activeTab === 'visao' ? (
+        <>
+          {/* Convite por WhatsApp em destaque na tela inicial do Painel. */}
+          <PanelInviteCta communityId={communityId} communityName={community.name} />
 
-      <div className="panel-tabs">
-        {TABS.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            className={`panel-tab${activeTab === tab.key ? ' panel-tab--active' : ''}`}
-            onClick={(e) => {
-              setActiveTab(tab.key)
-              // A barra de abas rola para o lado: deixa a aba escolhida à vista.
-              e.currentTarget.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' })
-            }}
-          >
-            {tab.label}
-            {((tab.key === 'cidade' && cityBadge.total > 0) || (tab.key === 'feedback' && (cityBadge.admin.feedback ?? 0) > 0)) && <span className="notif-dot notif-dot--mini panel-tab-dot" aria-label="Novidades" />}
+          {/* Atalhos do Painel, em grupos (substituem a faixa de abas). */}
+          <nav className="panel-menu" aria-label="Seções do Painel">
+            {GROUPS.map((g) => (
+              <div key={g.title} className="panel-menu-group">
+                <p className="panel-menu-title">{g.title}</p>
+                <div className="panel-menu-grid">
+                  {g.items.map((it) => {
+                    const n = badgeOf(it.key)
+                    return (
+                      <button key={it.key} type="button" className="panel-menu-card" onClick={() => openSection(it.key)}>
+                        <span className="panel-menu-icon" aria-hidden="true">{it.icon}</span>
+                        <span className="panel-menu-text">
+                          <strong>{it.label}</strong>
+                          <small>{it.desc}</small>
+                        </span>
+                        {n > 0 && <span className="panel-menu-badge" aria-label={`${n} pendentes`}>{n > 99 ? '99+' : n}</span>}
+                        <ChevronRightIcon size={18} className="panel-menu-chevron" />
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </>
+      ) : (
+        <div className="panel-section-bar">
+          <button type="button" className="panel-back" onClick={() => openSection('visao')}>
+            <ChevronLeftIcon size={18} /> Painel
           </button>
-        ))}
-      </div>
+          <h4 className="panel-section-title">{current?.label ?? ''}</h4>
+        </div>
+      )}
 
       {activeTab === 'visao' && (
         <div className="panel-tab-content">
@@ -200,17 +260,13 @@ export function ProfessionalPanel({
             onOpenTab={handleOpenTab}
             onUpdateCommunity={onUpdateCommunity}
           />
+        </div>
+      )}
 
-          {/* Item 5 — Participantes deixou de ser aba própria: os dados
-              gerais (acima) vêm primeiro, a gestão de participantes fica
-              numa seção clara, separada, logo abaixo. Mesmo componente,
-              mesmas props/handlers de sempre — só o local de montagem
-              mudou. `id` é o alvo do scroll de `handleOpenTab`. */}
-          <section
-            id="panel-participants-section"
-            className="panel-overview-section-divider"
-            aria-label="Participantes"
-          >
+      {activeTab === 'participantes' && (
+        <div className="panel-tab-content">
+          {/* `id` é o alvo do sino de "pedido para entrar". */}
+          <section id="panel-participants-section" aria-label="Participantes">
             {/* 16.2.3-C/D — roster por status (Todas/Ativas/Pendentes/Bloqueadas).
                 "Ativas" mantém o ParticipantsPanel (RPC community_participants_overview);
                 "Pendentes"/"Bloqueadas" leem community.community_members já carregado.

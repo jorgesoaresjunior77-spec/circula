@@ -1,4 +1,3 @@
-import { HelpNutriChat } from './HelpNutriChat'
 import { useMyPackages } from '../hooks/usePackageAccess'
 import { useTrialStatus } from '../hooks/useTrialStatus'
 import { TrialReminder } from './TrialReminder'
@@ -14,10 +13,7 @@ import type { Profile, ProfileUpdateInput } from '../types/profile'
 import type { CommunityWithMembers } from '../types/community'
 import { useCommunity } from '../hooks/useCommunity'
 import { useCircles } from '../hooks/useCircles'
-import { CreateCommunityForm } from './CreateCommunityForm'
 import { CommunityView } from './CommunityView'
-import { MyProfile } from './MyProfile'
-import { PatientNutriPage } from './PatientNutriPage'
 import { NUTRI_REQUEST_KEY } from './MemberSignup'
 import { supabase } from '../lib/supabase'
 import { recordView } from '../lib/itemViews'
@@ -37,12 +33,8 @@ import { PaletteGrade } from './PaletteGrade'
 import { applyHeroPalette, clearHeroTop, readHeroPalette } from '../lib/heroPalette'
 import { useConversations } from '../hooks/useConversations'
 import { ProductManager } from './ProductManager'
-import { HelpNutri } from './HelpNutri'
-import { NutriComingSoon } from './NutriComingSoon'
 import { canSeePatientNutri } from '../lib/nutriPreview'
 import { FeedNotices } from './FeedNotices'
-import { EventManager } from './EventManager'
-import { CircleManager } from './CircleManager'
 import { DailyInspiration } from './DailyInspiration'
 import { GardenReminder } from './GardenReminder'
 import { TodayAgendaPopup } from './TodayAgendaPopup'
@@ -72,11 +64,12 @@ import { HomeToday } from './HomeToday'
 import { sendToCarro } from '../lib/carro'
 import { HomeCommunityHeader } from './HomeCommunityHeader'
 import { cachedHeroPath, useCommunityCardImages } from '../hooks/useCommunityCardImages'
-import { MaternidadeContentPage, MaternidadePage } from './Maternidade'
 import { NAVIGATE_EVENT } from '../lib/appNavigate'
 import { ScrollTopButton } from './ScrollTopButton'
-import { CasamentoPage } from './CasamentoPage'
+import { CircleManager } from './CircleManager'
+import { CreateCommunityForm } from './CreateCommunityForm'
 import { FluirPage } from './Fluir'
+import { MaternidadeContentPage, MaternidadePage } from './Maternidade'
 import { SnowGlobe, useHomeDecor } from './HomeDecor'
 import { heroImage } from '../lib/heroRotation'
 import { HomeGreeting } from './HomeGreeting'
@@ -125,9 +118,17 @@ const GardenPage = lazy(() => import('./GardenPage').then((m) => ({ default: m.G
 const AgendaPage = lazy(() => import('./AgendaPage').then((m) => ({ default: m.AgendaPage })))
 const WaterPage = lazy(() => import('./WaterPage').then((m) => ({ default: m.WaterPage })))
 const ImcPage = lazy(() => import('./ImcPage').then((m) => ({ default: m.ImcPage })))
-import { InvitePage } from './InvitePage'
-import { CotacoesPage } from './CotacoesPage'
 const PlansPage = lazy(() => import('./PlansPage').then((m) => ({ default: m.PlansPage })))
+// 01/12/2026: mais telas abertas só quando a pessoa chega nelas (o Início abre mais rápido).
+const HelpNutriChat = lazy(() => import('./HelpNutriChat').then((m) => ({ default: m.HelpNutriChat })))
+const MyProfile = lazy(() => import('./MyProfile').then((m) => ({ default: m.MyProfile })))
+const PatientNutriPage = lazy(() => import('./PatientNutriPage').then((m) => ({ default: m.PatientNutriPage })))
+const HelpNutri = lazy(() => import('./HelpNutri').then((m) => ({ default: m.HelpNutri })))
+const NutriComingSoon = lazy(() => import('./NutriComingSoon').then((m) => ({ default: m.NutriComingSoon })))
+const EventManager = lazy(() => import('./EventManager').then((m) => ({ default: m.EventManager })))
+const CasamentoPage = lazy(() => import('./CasamentoPage').then((m) => ({ default: m.CasamentoPage })))
+const InvitePage = lazy(() => import('./InvitePage').then((m) => ({ default: m.InvitePage })))
+const CotacoesPage = lazy(() => import('./CotacoesPage').then((m) => ({ default: m.CotacoesPage })))
 const PlaylistPage = lazy(() => import('./PlaylistPage').then((m) => ({ default: m.PlaylistPage })))
 const WorldClockPage = lazy(() => import('./WorldClockPage').then((m) => ({ default: m.WorldClockPage })))
 const AntesDeTudoPage = lazy(() => import('./AntesDeTudoPage').then((m) => ({ default: m.AntesDeTudoPage })))

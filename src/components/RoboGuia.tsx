@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useRobo } from '../hooks/useRobo'
-import { webglDisponivel } from '../lib/scene3d'
+import { webglDisponivel } from '../lib/deviceTier'
 
 const Robo3D = lazy(() => import('./Robo3D'))
 

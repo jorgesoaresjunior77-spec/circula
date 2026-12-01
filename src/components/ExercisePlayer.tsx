@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { ExerciseIllustration } from './ExerciseIllustration'
-import { webglDisponivel } from '../lib/scene3d'
+import { webglDisponivel } from '../lib/deviceTier'
 
 const ExerciseWoman3D = lazy(() => import('./ExerciseWoman3D'))
 

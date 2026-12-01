@@ -110,6 +110,7 @@ function CityPicker({ onPick, onCancel }: { onPick: (city: WeatherCity) => void;
 export function WeatherPage() {
   const { city, data, loading, error, setCity, locateMe, locating, gps } = useWeather()
   const [gpsMsg, setGpsMsg] = useState<string | null>(null)
+  const [changing, setChanging] = useState(false)
   async function usarGps() {
     setGpsMsg(null)
     const ok = await locateMe()
@@ -121,7 +122,6 @@ export function WeatherPage() {
       {locating ? 'Localizando…' : 'Usar minha localização'}
     </button>
   )
-  const [changing, setChanging] = useState(false)
 
   function pick(next: WeatherCity) {
     setCity(next)
