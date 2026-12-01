@@ -638,7 +638,6 @@ select:not([multiple]):disabled {
   transform-origin: 50% 70%;
 }
 .bottom-nav .bottom-nav-item--feed .bottom-nav-label {
-  font-size: 1.1em;
   font-weight: 800;
 }
 .bottom-nav .bottom-nav-item--feed:not(.bottom-nav-item--active) .nav-icon-wrap {
@@ -840,4 +839,36 @@ select:not([multiple]):disabled {
     0 4px 8px -2px rgba(40, 26, 18, 0.18),
     0 12px 22px -8px rgba(40, 26, 18, 0.34),
     0 22px 36px -18px rgba(40, 26, 18, 0.3) !important;
+}
+
+/* ---- Feed: o ícone de app cabe dentro do menu de baixo (menor, sem subir), nome do mesmo tamanho dos outros ---- */
+.bottom-nav .feed-app-tile {
+  width: 28px;
+  height: 28px;
+  margin-top: 0;
+  border-radius: 8px;
+  border-width: 1px;
+  box-shadow:
+    0 0 0 1px rgba(94, 63, 47, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 3px rgba(40, 24, 16, 0.35),
+    0 1.5px 0 #4a3124,
+    0 3px 6px -1px rgba(40, 26, 18, 0.45);
+}
+.bottom-nav .feed-app-tile::before {
+  border-radius: 7px 7px 4px 4px;
+}
+.bottom-nav .feed-app-tile svg {
+  width: 17px;
+  height: 17px;
+}
+.bottom-nav .bottom-nav-item--feed:active .feed-app-tile {
+  transform: translateY(1.5px);
+  box-shadow:
+    0 0 0 1px rgba(94, 63, 47, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 3px -1px rgba(40, 26, 18, 0.45);
+}
+.bottom-nav .bottom-nav-item--feed .bottom-nav-label {
+  margin-top: 1px;
 }
