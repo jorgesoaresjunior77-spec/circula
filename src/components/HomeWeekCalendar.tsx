@@ -3,7 +3,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 import { useTodayAppointments } from '../hooks/useTodayAppointments'
 import { WEEKDAY_LABELS, todayParts, weekDays, weekTitle } from '../lib/weekCalendar'
 import { HOLIDAY_KIND_LABEL, holidaysBetween } from '../lib/feriados'
-import { publicationsOn } from '../lib/contentRules'
 
 // Calendário compacto da Home — sem card, sem fundo próprio: só a
 // informação sobre a tela. Mostra mês e ano, os dias da semana de segunda
@@ -16,15 +15,9 @@ interface HomeWeekCalendarProps {
   onOpen: () => void
   /** Com a pessoa conhecida, um ponto vermelho avisa que há compromisso hoje. */
   profileId?: string | null
-  /** Só para a profissional: ponto vermelho quando há conteúdo para lançar hoje ou amanhã (regras da agenda de conteúdos); tocar nele abre a Agenda de conteúdos do Painel. */
-  onOpenContent?: () => void
 }
 
-function isoOf(x: Date): string {
-  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
-}
-
-export function HomeWeekCalendar({ onOpen, profileId = null, onOpenContent }: HomeWeekCalendarProps) {
+export function HomeWeekCalendar({ onOpen, profileId = null }: HomeWeekCalendarProps) {
   const { hasToday } = useTodayAppointments(profileId)
   const [weekOffset, setWeekOffset] = useState(0)
   const today = useMemo(() => todayParts(), [])
@@ -32,15 +25,6 @@ export function HomeWeekCalendar({ onOpen, profileId = null, onOpenContent }: Ho
   const title = weekTitle(days)
   // Feriados e pontos facultativos da semana: marcados no número (separados dos compromissos).
   const holidays = useMemo(() => holidaysBetween(days[0].iso, days[days.length - 1].iso), [days])
-  // Dias com conteúdo para lançar (regras da agenda de conteúdos), só para a profissional.
-  const isPro = Boolean(onOpenContent)
-  const todayIso = useMemo(() => isoOf(new Date()), [])
-  const contentOn = (iso: string) => (isPro && iso >= todayIso ? publicationsOn(iso) : [])
-  const dueNow = useMemo(() => {
-    if (!isPro) return []
-    const d = new Date()
-    return [...publicationsOn(isoOf(d)), ...publicationsOn(isoOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)))]
-  }, [isPro])
 
   return (
     <section className="home-week" aria-label="Calendário da semana">
@@ -48,17 +32,6 @@ export function HomeWeekCalendar({ onOpen, profileId = null, onOpenContent }: Ho
         Agenda
         {hasToday && <span className="home-week-alert" role="img" aria-label="Você tem compromisso hoje" />}
       </span>
-      {dueNow.length > 0 && onOpenContent && (
-        <button
-          type="button"
-          className="home-week-content"
-          onClick={onOpenContent}
-          aria-label={`Conteúdo para lançar: ${dueNow.map((r) => r.title).join(', ')}. Abrir Agenda de conteúdos`}
-        >
-          <span className="home-week-alert" aria-hidden="true" />
-          Conteúdo para lançar
-        </button>
-      )}
       <button
         type="button"
         className="home-week-open"
@@ -77,7 +50,7 @@ export function HomeWeekCalendar({ onOpen, profileId = null, onOpenContent }: Ho
           {days.map((d, i) => (
             <span
               key={`n-${d.iso}`}
-              className={`home-week-day${d.isToday ? ' home-week-day--today' : ''}${contentOn(d.iso).length > 0 ? ' home-week-day--conteudo' : ''}${holidays.get(d.iso) ? ` home-week-day--feriado home-week-day--${holidays.get(d.iso)![0].kind}` : ''}`}
+              className={`home-week-day${d.isToday ? ' home-week-day--today' : ''}${holidays.get(d.iso) ? ` home-week-day--feriado home-week-day--${holidays.get(d.iso)![0].kind}` : ''}`}
               style={{ gridColumn: i + 1, gridRow: 2 }}
               title={holidays.get(d.iso)?.map((h) => `${h.name} (${HOLIDAY_KIND_LABEL[h.kind]})`).join(', ')}
             >

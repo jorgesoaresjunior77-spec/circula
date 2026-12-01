@@ -40,7 +40,6 @@ import { useCarroHome } from '../lib/carro'
 import { HomeMaternidadeBanner } from './Maternidade'
 import { HomeCasamentoBanner } from './HomeCasamentoBanner'
 import { HomeFluirCards, requestFluirPackage } from './Fluir'
-import { requestPanelTab } from '../lib/panelTab'
 
 // FASE 2 · ITEM 2 — "Seu Círcula de hoje"
 //
@@ -345,18 +344,7 @@ export function HomeToday({
       {/* Agenda e relógio: logo abaixo do Menu. */}
       <hr className="home-section-divider" />
       <m.div className="home-time" {...inViewOnce} variants={riseVariants}>
-        <HomeWeekCalendar
-          onOpen={() => onNavigate('agenda')}
-          profileId={profile.id}
-          onOpenContent={
-            profile.role === 'professional'
-              ? () => {
-                  requestPanelTab('agenda')
-                  onNavigate('painel')
-                }
-              : undefined
-          }
-        />
+        <HomeWeekCalendar onOpen={() => onNavigate('agenda')} profileId={profile.id} />
         <button
           type="button"
           className="home-clock-open"

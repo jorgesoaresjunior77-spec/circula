@@ -53,6 +53,24 @@ export function UsersPanel({ communityId }: { communityId: string }) {
     void carregar()
   }
 
+  // Negar: fecha o pedido "Sou paciente" como recusado (ela sai da lista de pacientes e segue com o plano que tem).
+  async function negar(u: CommunityUser) {
+    const nome = u.full_name ?? 'A participante'
+    if (!window.confirm(`Negar o pedido de ${nome}? Ela continua no Círcula com o plano que tem hoje.`)) return
+    setErro(null)
+    setAviso(null)
+    setBusy(u.profile_id)
+    const { data, error: e1 } = await supabase.rpc('list_nutri_link_requests', { p_community: communityId })
+    const pedido = ((data ?? []) as { id: string; profile_id: string }[]).find((r) => r.profile_id === u.profile_id)
+    const { error: e2 } = pedido
+      ? await supabase.rpc('decide_nutri_link', { p_request: pedido.id, p_approve: false })
+      : { error: e1 ?? new Error('sem pedido') }
+    setBusy(null)
+    if (e2) return setErro('Não foi possível negar agora. Tente de novo.')
+    setAviso(`Pedido de ${nome} negado.`)
+    void carregar()
+  }
+
   function linha(u: CommunityUser, destaque = false) {
     const idade = ageOn(u.birth_date)
     return (
@@ -76,9 +94,14 @@ export function UsersPanel({ communityId }: { communityId: string }) {
           {u.pediu_paciente && <span className="users-tag users-tag--pediu">Sou paciente</span>}
         </span>
         {destaque && (
-          <button type="button" className="users-liberar" disabled={busy === u.profile_id} onClick={() => void liberar(u)}>
-            {busy === u.profile_id ? 'Liberando…' : 'Dar acesso grátis'}
-          </button>
+          <span className="users-acoes">
+            <button type="button" className="users-liberar" disabled={busy === u.profile_id} onClick={() => void liberar(u)}>
+              {busy === u.profile_id ? 'Aguarde…' : 'Dar acesso grátis'}
+            </button>
+            <button type="button" className="users-negar" disabled={busy === u.profile_id} onClick={() => void negar(u)}>
+              Negar
+            </button>
+          </span>
         )}
       </li>
     )

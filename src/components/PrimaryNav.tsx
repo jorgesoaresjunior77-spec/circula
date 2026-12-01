@@ -152,7 +152,8 @@ export function PrimaryNav({ items, active, onNavigate, badges }: PrimaryNavProp
                     )}
                     {badgeFor(item.key)}
                   </span>
-                  <span className="bottom-nav-label">{item.label}</span>
+                  {/* Feed só com o ícone (o nome fica para leitores de tela). */}
+                  <span className={`bottom-nav-label${isFeed ? ' sr-only' : ''}`}>{item.label}</span>
                 </button>
               </li>
             )

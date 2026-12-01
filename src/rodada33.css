@@ -797,39 +797,6 @@ select:not([multiple]):disabled {
   outline: none;
 }
 
-/* ---- Calendário do Início: conteúdo para a profissional lançar ---- */
-.home-week .home-week-content {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0 0 4px;
-  padding: 3px 10px 3px 4px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(224, 48, 43, 0.1);
-  color: #b3261e;
-  font: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  position: relative;
-  z-index: 2;
-}
-.home-week .home-week-day--conteudo {
-  position: relative;
-}
-.home-week .home-week-day--conteudo::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #e0302b;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
-}
-
 /* ---- Meu Chef, Lista de compras, Exercite e Diário: sombra mais bonita (relevo suave em camadas) ---- */
 .home-pair .menu-banner-wrap .menu-banner-photo {
   box-shadow:
@@ -871,4 +838,81 @@ select:not([multiple]):disabled {
 }
 .bottom-nav .bottom-nav-item--feed .bottom-nav-label {
   margin-top: 1px;
+}
+
+/* ==========================================================================
+   Rodada 01/12/2026 (noite)
+   ========================================================================== */
+
+/* Texto só para leitores de tela */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---- Feed: só o ícone, centralizado na altura do menu ---- */
+.bottom-nav .bottom-nav-item--feed {
+  justify-content: center;
+}
+.bottom-nav .bottom-nav-item--feed .nav-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+.bottom-nav .feed-app-tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.bottom-nav .feed-app-tile::before {
+  border-radius: 9px 9px 5px 5px;
+}
+.bottom-nav .feed-app-tile svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- Usuárias: Dar acesso grátis / Negar ---- */
+.users-acoes {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.users-acoes .users-liberar {
+  margin-left: 0;
+}
+.users-negar {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(179, 38, 30, 0.45);
+  background: #fff;
+  color: #b3261e;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.users-negar:disabled {
+  opacity: 0.6;
+}
+
+/* ---- Para você (Meu Chef, Lista, Exercite, Diário): a sombra aparece de verdade.
+   A máscara de recorte usada para o Safari cortava a própria sombra; agora o recorte
+   arredondado fica na foto (img) e a moldura pode mostrar a sombra. ---- */
+.home-pair .menu-banner-wrap .menu-banner-photo {
+  -webkit-mask-image: none;
+  mask-image: none;
+  overflow: visible;
+}
+.home-pair .menu-banner-wrap .menu-banner-photo img {
+  border-radius: inherit !important;
 }
