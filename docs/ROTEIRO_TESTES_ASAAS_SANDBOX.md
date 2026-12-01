@@ -75,3 +75,8 @@ npx vitest run supabase/functions/_shared
 ```
 Cobrem: preço mensal, desconto semestral e anual, desconto de Pix e boleto, a virada do Premium (R$ 49,90 → R$ 59,90 em 01/01/2027),
 soma dos avulsos, avulsos só no Básico, parcelas até 6x/12x, prazo de arrependimento e o aviso salvo sem o token do cartão.
+
+E o que o Círcula faz com cada aviso do Asaas (checkoutWebhook.test.ts, com um banco falso em memória, sem rede):
+pagamento confirmado do semestral parcelado (plano por 6 meses, Premium liberado, token guardado à parte), parcelas seguintes que não
+aplicam o plano de novo, o mesmo aviso entregue duas vezes, Básico com avulsos, mensalidade do cartão estendendo o acesso, atraso,
+estorno integral (acesso encerrado e histórico mantido) e chargeback.
