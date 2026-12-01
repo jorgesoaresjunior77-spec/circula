@@ -916,3 +916,25 @@ select:not([multiple]):disabled {
 .home-pair .menu-banner-wrap .menu-banner-photo img {
   border-radius: inherit !important;
 }
+
+/* ---- Cards de Hoje: a espessura de baixo pela metade e menos brilho ---- */
+.exp-strip--hoje .exp-card-frame {
+  box-shadow:
+    0 1px 0 #cdbcab,
+    0 2px 0 #b29d89,
+    0 2.5px 0 #8f7a67,
+    0 10px 12px -8px rgba(40, 32, 26, 0.42),
+    0 22px 22px -18px rgba(40, 32, 26, 0.35);
+}
+.exp-strip--hoje .exp-card:active .exp-card-frame {
+  transform: translateY(2px);
+  box-shadow:
+    0 0.5px 0 #8f7a67,
+    0 6px 10px -6px rgba(40, 32, 26, 0.45);
+}
+.exp-strip--hoje .exp-card-photo {
+  filter: brightness(0.92) saturate(0.95);
+}
+.exp-strip--hoje .exp-card-frame::before {
+  opacity: 0.45;
+}

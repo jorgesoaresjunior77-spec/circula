@@ -12,6 +12,7 @@ import circulaIcon from '../assets/circula-icon.png'
 import type { Profile, ProfileUpdateInput } from '../types/profile'
 import type { CommunityWithMembers } from '../types/community'
 import { useCommunity } from '../hooks/useCommunity'
+import { useCommunityPresence } from '../hooks/useCommunityPresence'
 import { useCircles } from '../hooks/useCircles'
 import { CommunityView } from './CommunityView'
 import { NUTRI_REQUEST_KEY } from './MemberSignup'
@@ -621,6 +622,10 @@ export function Dashboard({
       : profile?.role === 'member'
         ? (myCommunities[0] ?? null)
         : null
+
+  // Presença: a pessoa conta como "online agora" enquanto o app estiver aberto, em qualquer tela
+  // (o banner do Início só lê a contagem, pelo mesmo canal).
+  useCommunityPresence(railCommunity?.id ?? null, profile?.id ?? null)
 
   // Fase 10 — resumo leve do trilho direito (próximo evento). Só busca
   // quando faz sentido: member ou professional, com comunidade, na Home.
