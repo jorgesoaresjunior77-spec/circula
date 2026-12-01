@@ -1,6 +1,7 @@
 import { FreeAccessPanel } from './FreeAccessPanel'
 import { useEffect, useState } from 'react'
 import { UsersPanel } from './UsersPanel'
+import { PartnersManager } from './PartnersManager'
 import { PANEL_TAB_EVENT, takePanelTab } from '../lib/panelTab'
 import { useCityBadge } from '../hooks/useCity'
 import { CommunityMetricsPanel } from './CommunityMetricsPanel'
@@ -47,6 +48,7 @@ type PanelTab =
   | 'assinaturas'
   | 'recebimentos'
   | 'usuarias'
+  | 'parceiros'
 
 const TABS: { key: PanelTab; label: string }[] = [
   { key: 'visao', label: 'Visão geral' },
@@ -56,6 +58,7 @@ const TABS: { key: PanelTab; label: string }[] = [
   { key: 'cidade', label: 'Na minha cidade' },
   { key: 'feedback', label: 'Problemas e sugestões' },
   { key: 'imagens', label: 'Imagens da comunidade' },
+  { key: 'parceiros', label: 'Parceiros e cupons' },
   { key: 'metricas', label: 'Métricas' },
   { key: 'assinaturas', label: 'Assinaturas' },
 ]
@@ -228,6 +231,17 @@ export function ProfessionalPanel({
       {activeTab === 'usuarias' && (
         <div className="panel-tab-content">
           <UsersPanel communityId={communityId} />
+        </div>
+      )}
+
+      {activeTab === 'parceiros' && (
+        <div className="panel-tab-content">
+          {/* 01/12/2026: parceiros e cupons saíram de Imagens da comunidade e ganharam aba própria. */}
+          <p className="home-muted panel-parceiros-note">
+            Cadastre o parceiro (logo, foto, Instagram, site) e depois toque nele para criar os cupons de desconto:
+            código, tipo de desconto, limite por pessoa e validade. Os logos aparecem na faixa de parceiros do Início.
+          </p>
+          <PartnersManager communityId={communityId} profileId={profileId} />
         </div>
       )}
 

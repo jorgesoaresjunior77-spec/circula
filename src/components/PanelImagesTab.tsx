@@ -5,7 +5,6 @@ import { cardImageSpec } from '../types/communityCards'
 import type { CommunityCardKey } from '../types/communityCards'
 import { CoverImageInput } from './CoverImageInput'
 import { CircleImagesManager } from './CircleImagesManager'
-import { PartnersManager } from './PartnersManager'
 import { CityImagesAdmin } from './CityImagesAdmin'
 import { FluirPackagesEditor } from './Fluir'
 import { EndImageChoice, HomeDecorManager } from './HomeDecor'
@@ -143,12 +142,6 @@ const SECTIONS: Section[] = [
       { key: 'banner_fim_2', label: 'Imagem 2 do fim da página (cores originais)', where: 'Depois dos parceiros, no fim do Início, quando escolhida.' },
     ],
     extra: ({ communityId }) => <EndImageChoice communityId={communityId} />,
-  },
-  {
-    id: 'parceiros',
-    title: 'Início · Parceiros',
-    summary: 'Os logos da faixa de parceiros.',
-    extra: ({ communityId, profileId }) => <PartnersManager communityId={communityId} profileId={profileId} />,
   },
   {
     id: 'cidade',
