@@ -66,6 +66,8 @@ import { sendToCarro } from '../lib/carro'
 import { HomeCommunityHeader } from './HomeCommunityHeader'
 import { cachedHeroPath, useCommunityCardImages } from '../hooks/useCommunityCardImages'
 import { NAVIGATE_EVENT } from '../lib/appNavigate'
+import { slugDoLink } from '../lib/passoAPasso'
+import { PullToRefresh } from './PullToRefresh'
 import { ScrollTopButton } from './ScrollTopButton'
 import { CircleManager } from './CircleManager'
 import { CreateCommunityForm } from './CreateCommunityForm'
@@ -142,6 +144,7 @@ const FinancasPage = lazy(() => import('./FinancasPage').then((m) => ({ default:
 const CarroPage = lazy(() => import('./CarroPage').then((m) => ({ default: m.CarroPage })))
 const FeedbackPage = lazy(() => import('./FeedbackPage').then((m) => ({ default: m.FeedbackPage })))
 const HelpPage = lazy(() => import('./HelpPage').then((m) => ({ default: m.HelpPage })))
+const PassoAPassoPage = lazy(() => import('./PassoAPassoPage').then((m) => ({ default: m.PassoAPassoPage })))
 const InspirationManagerPage = lazy(() => import('./InspirationManagerPage').then((m) => ({ default: m.InspirationManagerPage })))
 const MinhaListaPage = lazy(() => import('./minhalista/MinhaListaPage').then((m) => ({ default: m.MinhaListaPage })))
 const NutriModule = lazy(() => import('./nutri/NutriModule').then((m) => ({ default: m.NutriModule })))
@@ -204,7 +207,7 @@ interface DashboardProps {
 }
 
 // Telas internas abertas a partir de cards da Home: ganham botão "Voltar".
-const INNER_SCREENS: NavKey[] = ['agenda', 'agua', 'imc', 'planos', 'convite', 'playlist', 'tempo', 'relogio', 'antes-de-tudo', 'leitura', 'respiracao', 'wellness', 'lista', 'inspiracoes', 'jardim', 'eventos', 'loja', 'receitas', 'cardapio', 'exercicios', 'series', 'viagens', 'diario', 'circulos', 'cidade', 'feedback', 'carro', 'financas', 'rachei', 'cotacoes', 'maternidade', 'mom', 'baby', 'casamento', 'fluir']
+const INNER_SCREENS: NavKey[] = ['agenda', 'agua', 'imc', 'planos', 'convite', 'playlist', 'tempo', 'relogio', 'antes-de-tudo', 'leitura', 'respiracao', 'wellness', 'lista', 'inspiracoes', 'jardim', 'eventos', 'loja', 'receitas', 'cardapio', 'exercicios', 'series', 'viagens', 'diario', 'circulos', 'cidade', 'feedback', 'carro', 'financas', 'rachei', 'cotacoes', 'maternidade', 'mom', 'baby', 'casamento', 'fluir', 'passo-a-passo']
 
 /** Destinos que são ferramentas pagas à parte (R$ 4,90 cada, ou no Premium): chave do plano e nome. */
 const TOOL_BY_NAV: Partial<Record<NavKey, [ToolKey, string]>> = {
@@ -265,6 +268,8 @@ export function Dashboard({
   // Faltando 3 dias (ou menos), o sino avisa e o banner aparece a cada entrada.
   const trialWarning = trialBannerState(trial.status, trial.trialEndsAt)
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null)
+  // Passo a passo do Círcula: qual guia está aberto (null = lista de guias).
+  const [guiaSlug, setGuiaSlug] = useState<string | null>(null)
   const [feedRefreshToken, setFeedRefreshToken] = useState(0)
   const [selectedCircleId, setSelectedCircleId] = useState<string | null>(null)
   // Etapa 5 (evolução/experiência/gamificação) — formulário de
@@ -598,6 +603,7 @@ export function Dashboard({
   if (profile) navItems.push({ key: 'financas', label: 'Finanças', Icon: WalletIcon, inBottomNav: true })
   // Ajuda — no menu de baixo, entre o Feed e o Painel/Perfil.
   navItems.push({ key: 'ajuda', label: 'Ajuda', Icon: HelpIcon, inBottomNav: true })
+  navItems.push({ key: 'passo-a-passo', label: 'Passo a passo', Icon: HelpIcon, inBottomNav: false })
   if (isNutriPatient) {
     navItems.push({ key: 'nutri', label: 'Nutri', Icon: ClipboardIcon, inBottomNav: true })
   }
@@ -877,6 +883,14 @@ export function Dashboard({
   useEffect(() => {
     const onNav = (e: Event) => {
       const key = (e as CustomEvent<string>).detail
+      // Botão do "Passo a passo do Círcula" (Feed): "passo:<guia>" abre o guia.
+      const guia = typeof key === 'string' ? slugDoLink(key) : null
+      if (guia !== null) {
+        setGuiaSlug(guia || null)
+        navigateRef.current('passo-a-passo')
+        window.scrollTo({ top: 0 })
+        return
+      }
       if (typeof key === 'string' && navItems.some((item) => item.key === key)) {
         navigateRef.current(key as NavKey)
         window.scrollTo({ top: 0 })
@@ -1466,6 +1480,28 @@ export function Dashboard({
         <HelpPage
           onTalkToNutri={profile.role === 'member' ? () => handleNavigate('mensagens') : undefined}
           onStartTour={() => setShowTour(true)}
+          onOpenGuides={() => {
+            setGuiaSlug(null)
+            handleNavigate('passo-a-passo')
+          }}
+        />
+      )
+    }
+
+    if (effectiveNav === 'passo-a-passo') {
+      return (
+        <PassoAPassoPage
+          slug={guiaSlug}
+          onSelect={(slug) => {
+            setGuiaSlug(slug)
+            window.scrollTo({ top: 0 })
+          }}
+          onOpen={(nav) => {
+            if (navItems.some((item) => item.key === nav)) {
+              handleNavigate(nav as NavKey)
+              window.scrollTo({ top: 0 })
+            }
+          }}
         />
       )
     }
@@ -1789,6 +1825,7 @@ export function Dashboard({
   return (
     <section className={`dashboard${coverHero && heroUrl ? ' dashboard--hero' : ''}`}>
       <PaletteGrade />
+      <PullToRefresh navKey={effectiveNav} />
       <SnowGlobe enabled={homeDecor.snow_enabled && !!profile && profile.role !== 'master'} />
       {coverHero && heroUrl && (
         <div className="hero-bg" ref={heroBgRef} aria-hidden="true">

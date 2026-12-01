@@ -16,6 +16,8 @@ interface HelpPageProps {
   onTalkToNutri?: () => void
   /** Abre o tour guiado (que acontece na página inicial). */
   onStartTour?: () => void
+  /** Abre o Passo a passo do Círcula (guias com figuras). */
+  onOpenGuides?: () => void
 }
 
 function SearchIcon() {
@@ -59,7 +61,7 @@ function Accordion({ items, openIds, onToggle }: { items: HelpItem[]; openIds: S
   )
 }
 
-export function HelpPage({ onTalkToNutri, onStartTour }: HelpPageProps) {
+export function HelpPage({ onTalkToNutri, onStartTour, onOpenGuides }: HelpPageProps) {
   const [cena, setCena] = useState<'boas-vindas' | 'piscadinha'>('boas-vindas')
   const [query, setQuery] = useState('')
   const [categoryId, setCategoryId] = useState<string | null>(null)
@@ -99,6 +101,11 @@ export function HelpPage({ onTalkToNutri, onStartTour }: HelpPageProps) {
             {onStartTour && (
               <button type="button" className="onboarding-next" onClick={onStartTour}>
                 Explicar tour
+              </button>
+            )}
+            {onOpenGuides && (
+              <button type="button" className="onboarding-next pap-ajuda-btn" onClick={onOpenGuides}>
+                Passo a passo com figuras
               </button>
             )}
             <RoboMudo />

@@ -75,6 +75,29 @@ export interface VisitTotals {
   month: number
 }
 
+export interface RecentVisitor {
+  visitor_id: string
+  full_name: string | null
+  avatar_url: string | null
+  visited_at: string
+}
+
+/** Quem visitou o meu perfil nas últimas 24 horas (mais recente primeiro). */
+export function useRecentVisitors(): RecentVisitor[] | null {
+  const [list, setList] = useState<RecentVisitor[] | null>(null)
+  useEffect(() => {
+    let active = true
+    void (async () => {
+      const { data, error } = await supabase.rpc('my_recent_profile_visitors')
+      if (active && !error && Array.isArray(data)) setList(data as RecentVisitor[])
+    })()
+    return () => {
+      active = false
+    }
+  }, [])
+  return list
+}
+
 export function useMyVisitTotals(): VisitTotals | null {
   const [totals, setTotals] = useState<VisitTotals | null>(null)
   useEffect(() => {

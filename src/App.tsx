@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './hooks/useAuth'
 import { usePlatformAccessBlocked } from './hooks/usePlatformAccessBlocked'
 import { Login } from './components/Login'
@@ -11,6 +11,7 @@ import { useLoginPhone } from './hooks/useLoginPhone'
 import { captureInviteTokenFromUrl } from './lib/inviteToken'
 import { useJoinInvite } from './hooks/useJoinInvite'
 import type { NavKey } from './components/PrimaryNav'
+import { readPullNav } from './components/PullToRefresh'
 import './App.css'
 import './invite-install.css'
 import './home-calendar.css'
@@ -80,7 +81,14 @@ function AppMain() {
   // Todo login começa na Dashboard (Início), seja qual for a última página
   // aberta antes de sair: ao entrar, sair ou trocar de conta, volta ao início.
   const userId = session?.user.id ?? null
+  // Exceção: o "puxar para atualizar" recarrega o app e volta para a mesma tela.
+  const pullNav = useRef<string | null>(readPullNav())
   useEffect(() => {
+    if (userId && pullNav.current) {
+      setActiveNav(pullNav.current as NavKey)
+      pullNav.current = null
+      return
+    }
     setActiveNav('inicio')
   }, [userId])
 

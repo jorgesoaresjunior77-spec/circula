@@ -127,7 +127,9 @@ export interface DragCarousel {
   dragging: boolean
 }
 
-export function useDragCarousel(itemCount: number): DragCarousel {
+/** `autoplay: false` — a faixa fica parada e só anda com o dedo (cards de Hoje, 01/12/2026). */
+export function useDragCarousel(itemCount: number, options: { autoplay?: boolean } = {}): DragCarousel {
+  const autoplayOn = options.autoplay !== false
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const seqRef = useRef<HTMLUListElement | null>(null)
   /** Largura de uma sequência + a folga até a próxima (0 = sem ciclo). */
@@ -472,6 +474,7 @@ export function useDragCarousel(itemCount: number): DragCarousel {
     // Pedido de 2026-11-07: a esteira anda sozinha TAMBÉM no celular
     // (devagar, sem pausas); o toque ainda pausa e a pessoa pode arrastar.
     const allowMotion =
+      autoplayOn &&
       typeof window.matchMedia === 'function' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let rafId: number | null = null
@@ -536,7 +539,7 @@ export function useDragCarousel(itemCount: number): DragCarousel {
       viewport.removeEventListener('dragstart', onDragStart)
       viewport.removeEventListener('scroll', onScroll)
     }
-  }, [])
+  }, [autoplayOn])
 
   return { viewportRef, seqRef, loop, dragging }
 }

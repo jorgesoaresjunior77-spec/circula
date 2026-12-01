@@ -245,6 +245,7 @@ export function PostCard({
 
       {isBomDia && <span className="post-badge post-badge--bomdia">Bom dia da Marluce</span>}
       {post.title === 'Dica do Círcula' && <span className="post-badge post-badge--dica">Dica do Círcula</span>}
+      {post.title === 'Passo a passo do Círcula' && <span className="post-badge post-badge--dica">Passo a passo do Círcula</span>}
       {isDailyQuestion && <span className="post-badge">Pergunta do dia</span>}
       {isCheckinShare && <span className="post-badge post-badge--checkin">Check-in</span>}
       {isEngagementCommand && (

@@ -938,3 +938,343 @@ select:not([multiple]):disabled {
 .exp-strip--hoje .exp-card-frame::before {
   opacity: 0.45;
 }
+
+/* ==========================================================================
+   Rodada 01/12/2026 (madrugada)
+   ========================================================================== */
+
+/* ---- Cards de Hoje: borda de baixo pela metade de novo; parados (sem pulsar, só andam com o dedo) ---- */
+.exp-strip--hoje .exp-card-frame {
+  box-shadow: 0 0.5px 0 #cdbcab, 0 1px 0 #b29d89, 0 1.25px 0 #8f7a67, 0 8px 10px -8px rgba(40, 32, 26, 0.38),
+    0 18px 18px -16px rgba(40, 32, 26, 0.3);
+}
+.exp-strip--hoje .exp-card:active .exp-card-frame {
+  transform: translateY(1px);
+  box-shadow: 0 0.25px 0 #8f7a67, 0 5px 8px -6px rgba(40, 32, 26, 0.4);
+}
+.exp-strip--hoje .exp-card-item .exp-card {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* ---- Círculos: cards 10% menores e linha fina preta no meio da tela ---- */
+.circ-card-item {
+  width: clamp(94px, 27.7vw, 122px);
+}
+@media (min-width: 768px) {
+  .circ-card-item {
+    width: clamp(122px, 14.6vw, 153px);
+  }
+}
+@media (min-width: 1024px) {
+  .circ-card-item {
+    width: clamp(131px, 10.2vw, 160px);
+  }
+}
+.circ-viewport-wrap {
+  position: relative;
+}
+.circ-center-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  translate: -0.5px 0;
+  background: #1a1411;
+  z-index: 3;
+  pointer-events: none;
+}
+.circ-card-item .circ-card {
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.circ-card-item:not(.circ-card-item--center) .circ-card {
+  filter: saturate(0.85) brightness(0.96);
+}
+.circ-card-item--center .circ-card {
+  transform: scale(1.06) !important;
+  animation: none !important;
+  filter: none;
+}
+.circ-card-item--center .circ-card-frame {
+  box-shadow: 0 0 0 1.5px #1a1411, 0 10px 18px -8px rgba(40, 26, 18, 0.45) !important;
+}
+
+/* ---- Fundo do app mais claro ---- */
+:root {
+  --app-bege: #fdfaf4;
+  --app-bege-fim: #f6eee2;
+}
+.hero-bg::after {
+  background: linear-gradient(
+    180deg,
+    rgb(253, 250, 244) 0,
+    rgba(253, 250, 244, 0.88) 28px,
+    rgba(253, 250, 244, 0.4) 86px,
+    rgba(253, 250, 244, 0.12) 150px,
+    rgba(253, 250, 244, 0) 210px
+  ) !important;
+}
+
+/* ---- Sino 10% maior e preto ---- */
+.dashboard-header .notification-bell-icon {
+  scale: 1.331;
+  color: #141110 !important;
+  filter: drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.6)) !important;
+}
+.dashboard-header .notification-bell-icon svg {
+  stroke: #141110 !important;
+}
+
+/* ---- Puxar para atualizar ---- */
+.ptr {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  left: 50%;
+  z-index: 9999;
+  pointer-events: none;
+}
+.ptr-bola {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #3d2c24;
+  box-shadow: 0 4px 14px rgba(40, 26, 18, 0.22);
+}
+.ptr-bola--gira {
+  animation: ptr-gira 0.8s linear infinite;
+}
+@keyframes ptr-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Finanças: nome da tela ---- */
+.fin-nome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}
+.fin-nome h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  text-align: center;
+}
+.fin-nome-lapis {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(61, 44, 36, 0.25);
+  background: #fff;
+  color: #3d2c24;
+}
+.fin-nome--editando input {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #3d2c24;
+  font-size: 16px;
+}
+.fin-nome-ok,
+.fin-nome-cancelar {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.fin-nome-ok {
+  background: #3d2c24;
+  color: #fff;
+  border: 0;
+}
+.fin-nome-cancelar {
+  background: #fff;
+  color: #3d2c24;
+  border: 1px solid rgba(61, 44, 36, 0.3);
+}
+
+/* ---- Perfil: quem visitou nas últimas 24 horas ---- */
+.profile-visitors {
+  margin: 10px 0 4px;
+  text-align: center;
+}
+.profile-visitors-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b5547;
+}
+.profile-visitors ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-visitors img,
+.profile-visitors-inicial {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(40, 26, 18, 0.2);
+  background: #efe4d8;
+  color: #3d2c24;
+  font-weight: 700;
+}
+
+/* ---- Passo a passo do Círcula ---- */
+.pap-lista,
+.pap-guia {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4px 4px 40px;
+}
+.pap-guia-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.pap-emoji {
+  display: block;
+  font-size: 44px;
+  line-height: 1.1;
+}
+.pap-guia-head h2 {
+  margin: 6px 0 6px;
+  font-size: 1.5rem;
+}
+.pap-guia-head p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #5a463b;
+}
+.pap-lista ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pap-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(61, 44, 36, 0.18);
+  background: #fff;
+  color: #3d2c24;
+  text-align: left;
+  font-size: 1.3rem;
+  box-shadow: 0 2px 8px rgba(40, 26, 18, 0.08);
+}
+.pap-item-emoji {
+  font-size: 28px;
+}
+.pap-item-texto {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.pap-item-texto strong {
+  font-size: 1.05rem;
+}
+.pap-item-texto small {
+  font-size: 0.92rem;
+  color: #6b5547;
+}
+.pap-voltar {
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 44, 36, 0.25);
+  background: #fff;
+  color: #3d2c24;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.pap-passos {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pap-passo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(61, 44, 36, 0.14);
+  box-shadow: 0 3px 10px rgba(40, 26, 18, 0.08);
+}
+.pap-figura {
+  flex: 0 0 auto;
+  width: 112px;
+  height: auto;
+}
+.pap-num {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #c9897a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.pap-passo-texto p {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: #3d2c24;
+}
+.pap-dica {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff6e6;
+  border: 1px solid #ecd6a8;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.pap-abrir {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  min-height: 54px;
+  border-radius: 16px;
+  border: 0;
+  background: #3d2c24;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.pap-ajuda-btn {
+  margin-top: 8px;
+}
+@media (max-width: 380px) {
+  .pap-passo {
+    flex-direction: column;
+    text-align: center;
+  }
+}

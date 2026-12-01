@@ -43,6 +43,7 @@ export type NavKey =
   | 'loja'
   | 'perfil'
   | 'feedback'
+  | 'passo-a-passo'
   | 'carro'
   | 'financas'
   | 'rachei'

@@ -148,10 +148,10 @@ export function HomeExperienceStrip({
     ],
   )
 
-  const { viewportRef, seqRef, loop, dragging } = useDragCarousel(experiences.length)
+  const { viewportRef, seqRef, loop, dragging } = useDragCarousel(experiences.length, { autoplay: false })
 
   const renderCard = (exp: Experience, clone: boolean) => (
-    <li key={clone ? `${exp.key}-clone` : exp.key} className={`exp-card-item${exp.pulse ? " exp-card-item--pulse" : ""}`}>
+    <li key={clone ? `${exp.key}-clone` : exp.key} className="exp-card-item">
       <m.button
         type="button"
         className={`exp-card${exp.image ? ' exp-card--photo' : ''}`}

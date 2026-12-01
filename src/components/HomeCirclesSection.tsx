@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useEffect } from 'react'
 import { m, inViewOnce, riseVariants, tapPress } from '../lib/motionKit'
 import type { CircleWithMembers } from '../types/circle'
 import { useSignedImageUrl } from '../hooks/useSignedImageUrl'
@@ -147,6 +147,47 @@ export function HomeCirclesSection({
   const itemCount = circles.length + (onRequestNewCircle ? 1 : 0)
   const { viewportRef, seqRef, loop, dragging } = useDragCarousel(itemCount)
 
+  // Linha fina no meio da tela (01/12/2026): o card que passa por ela fica em
+  // evidência (.circ-card-item--center). Medido a cada rolagem, um quadro por vez.
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    let raf: number | null = null
+    let current: Element | null = null
+    const update = () => {
+      raf = null
+      const box = viewport.getBoundingClientRect()
+      const mid = box.left + box.width / 2
+      let best: Element | null = null
+      let bestDist = Infinity
+      viewport.querySelectorAll('.circ-card-item').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        const d = Math.abs(r.left + r.width / 2 - mid)
+        if (d < bestDist) {
+          bestDist = d
+          best = el
+        }
+      })
+      if (best !== current) {
+        current?.classList.remove('circ-card-item--center')
+        ;(best as Element | null)?.classList.add('circ-card-item--center')
+        current = best
+      }
+    }
+    const schedule = () => {
+      if (raf === null) raf = requestAnimationFrame(update)
+    }
+    schedule()
+    viewport.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf)
+      viewport.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      current?.classList.remove('circ-card-item--center')
+    }
+  }, [viewportRef, itemCount, loop])
+
   if (itemCount === 0) return null
 
   // Poucos cards não passam da largura da tela e a esteira não teria como
@@ -192,6 +233,8 @@ export function HomeCirclesSection({
       <h2 id="circ-strip-title" className="circ-strip-title">
         Círculos
       </h2>
+      <div className="circ-viewport-wrap">
+      <span className="circ-center-line" aria-hidden="true" />
       <div
         className={`circ-viewport exp-viewport--draggable${loop ? ' exp-viewport--looping' : ''}${dragging ? ' exp-viewport--dragging' : ''}`}
         ref={viewportRef}
@@ -203,6 +246,7 @@ export function HomeCirclesSection({
               renderSeq(true, `copy-${copy}`),
             )}
         </div>
+      </div>
       </div>
     </m.section>
   )

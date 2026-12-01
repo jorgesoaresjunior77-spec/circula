@@ -32,6 +32,93 @@ import type { RoboCena } from './RoboGuia'
 import { FIN_ICON_PICKER, FinIcon } from './FinIcon'
 import { Barras, COR_GASTO, COR_INVEST, COR_RECEITA, Donut, Ondas } from './FinCharts'
 import { maskReais } from '../lib/moneyMask'
+import { supabase } from '../lib/supabase'
+
+const NOME_PADRAO = 'Minhas Finanças'
+
+// 01/12/2026: cada membro dá um nome para a própria tela de Finanças (profiles.financas_nome).
+function NomeDaTela() {
+  const [userId, setUserId] = useState<string | null>(null)
+  const [nome, setNome] = useState<string | null>(null)
+  const [editando, setEditando] = useState<string | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let ativo = true
+    void (async () => {
+      try {
+      const { data: auth } = await supabase.auth.getUser()
+      const id = auth.user?.id ?? null
+      if (!ativo || !id) return
+      setUserId(id)
+      const { data } = await supabase.from('profiles').select('financas_nome').eq('id', id).maybeSingle()
+      if (ativo) setNome((data as { financas_nome?: string | null } | null)?.financas_nome ?? null)
+      } catch {
+        /* sem conexão: fica o nome padrão */
+      }
+    })()
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  async function salvar(ev: FormEvent) {
+    ev.preventDefault()
+    if (!userId || editando === null) return
+    const novo = editando.trim().slice(0, 40)
+    setBusy(true)
+    setErro(null)
+    const { error } = await supabase.from('profiles').update({ financas_nome: novo || null }).eq('id', userId)
+    setBusy(false)
+    if (error) {
+      setErro('Não foi possível salvar o nome. Tente de novo.')
+      return
+    }
+    setNome(novo || null)
+    setEditando(null)
+  }
+
+  if (editando !== null) {
+    return (
+      <form className="fin-nome fin-nome--editando" onSubmit={salvar}>
+        <label className="sr-only" htmlFor="fin-nome-input">
+          Nome da sua tela de Finanças
+        </label>
+        <input
+          id="fin-nome-input"
+          value={editando}
+          maxLength={40}
+          autoFocus
+          placeholder={NOME_PADRAO}
+          onChange={(e) => setEditando(e.target.value)}
+        />
+        <button type="submit" className="fin-nome-ok" disabled={busy}>
+          {busy ? 'Salvando…' : 'Salvar'}
+        </button>
+        <button type="button" className="fin-nome-cancelar" onClick={() => setEditando(null)}>
+          Cancelar
+        </button>
+        {erro && (
+          <p className="auth-error" role="alert">
+            {erro}
+          </p>
+        )}
+      </form>
+    )
+  }
+  return (
+    <div className="fin-nome">
+      <h2>{nome || NOME_PADRAO}</h2>
+      <button type="button" className="fin-nome-lapis" aria-label="Mudar o nome da tela" onClick={() => setEditando(nome ?? '')} disabled={!userId}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 20h4L19 9l-4-4L4 16z" />
+          <path d="m13.5 6.5 4 4" />
+        </svg>
+      </button>
+    </div>
+  )
+}
 
 // Finanças: registro pessoal de receitas, gastos e investimentos. Só registra e mostra números:
 // nada de recomendar onde investir nem de prometer rendimento. Tudo é privado (cada pessoa só vê o que é seu).
@@ -604,6 +691,7 @@ export function FinancasPage() {
 
   return (
     <section className="fin-page">
+      <NomeDaTela />
       <FinRobo estado={estado} fala={fala} vazio={vazio} onToque={toqueNoRobo} />
 
       <div className="fin-mes" role="group" aria-label="Mês">
