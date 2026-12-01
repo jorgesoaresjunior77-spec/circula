@@ -105,6 +105,7 @@ function FolhaLancamento({
   const [valor, setValor] = useState(e ? (e.valor_centavos / 100).toFixed(2).replace('.', ',') : '')
   const [dia, setDia] = useState(String(e ? Number(e.data.slice(8, 10)) : diaPadrao(mes)))
   const [obs, setObs] = useState(e?.observacao ?? '')
+  const [titulo, setTitulo] = useState(e?.titulo ?? '')
   const [movimento, setMovimento] = useState<'aplicar' | 'resgatar'>(e?.movimento ?? 'aplicar')
   const [parcelada, setParcelada] = useState(false)
   const [nParcelas, setNParcelas] = useState('3')
@@ -126,11 +127,12 @@ function FolhaLancamento({
     if (!Number.isInteger(d) || d < 1 || d > 31) return setErro('O dia precisa ser de 1 a 31.')
     const [ano, mm] = (e ? chaveMes(e.data) : mes).split('-').map(Number)
     const observacao = obs.trim() || null
+    const tituloFinal = titulo.trim() || null
     const mov = sheet.tipo === 'investimento' ? movimento : null
     setBusy(true)
     let r: string | null
     if (e) {
-      r = await onSave([], { id: e.id, patch: { categoria, valor_centavos: centavos, data: dataComDia(ano, mm, d), observacao, movimento: mov } })
+      r = await onSave([], { id: e.id, patch: { categoria, valor_centavos: centavos, data: dataComDia(ano, mm, d), observacao, titulo: tituloFinal, movimento: mov } })
     } else if (parcelada && sheet.tipo === 'gasto') {
       if (!nOk) {
         setBusy(false)
@@ -140,11 +142,11 @@ function FolhaLancamento({
       const valores = dividirParcelas(centavos, n)
       const datas = datasDasParcelas(inicio === 'este' ? mes : somarMeses(mes, 1), d, n)
       r = await onSave(
-        valores.map((v, i) => ({ tipo: 'gasto', categoria, valor_centavos: v, data: datas[i], observacao, movimento: null, parcela_grupo: grupo, parcela_n: i + 1, parcela_total: n })),
+        valores.map((v, i) => ({ tipo: 'gasto', categoria, valor_centavos: v, data: datas[i], observacao, titulo: tituloFinal, movimento: null, parcela_grupo: grupo, parcela_n: i + 1, parcela_total: n })),
         null,
       )
     } else {
-      r = await onSave([{ tipo: sheet.tipo, categoria, valor_centavos: centavos, data: dataComDia(ano, mm, d), observacao, movimento: mov, parcela_grupo: null, parcela_n: null, parcela_total: null }], null)
+      r = await onSave([{ tipo: sheet.tipo, categoria, valor_centavos: centavos, data: dataComDia(ano, mm, d), observacao, titulo: tituloFinal, movimento: mov, parcela_grupo: null, parcela_n: null, parcela_total: null }], null)
     }
     setBusy(false)
     if (r) setErro(r)
@@ -176,6 +178,10 @@ function FolhaLancamento({
             ))}
           </div>
         )}
+        <label className="fin-campo">
+          <span>Título (opcional)</span>
+          <input type="text" maxLength={80} autoComplete="off" placeholder="Ex.: Conta de luz, Salário" value={titulo} onChange={(x) => setTitulo(x.target.value)} />
+        </label>
         <label className="fin-campo">
           <span>{parcelada && !e ? 'Valor total' : 'Valor'}</span>
           <input type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={valor} onChange={(x) => setValor(maskReais(x.target.value))} autoFocus />
@@ -488,9 +494,9 @@ function AbaLancamentos({
                 <FinIcon name={c?.icone ?? 'estrela'} size={24} />
               </span>
               <span className="fin-item-texto">
-                <strong>{c?.nome ?? 'Categoria'}</strong>
+                <strong>{l.titulo || c?.nome || 'Categoria'}</strong>
                 <small>
-                  dia {Number(l.data.slice(8, 10))}
+                  {l.titulo ? `${c?.nome ?? 'Categoria'} · ` : ''}dia {Number(l.data.slice(8, 10))}
                   {detalhe ? ` · ${detalhe}` : ''}
                   {l.movimento ? ` · ${l.movimento === 'aplicar' ? 'Aplicou' : 'Resgatou'}` : ''}
                 </small>

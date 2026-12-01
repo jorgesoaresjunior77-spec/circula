@@ -6,7 +6,7 @@ import type { FinCategoria, FinLancamento, FinTipo } from '../lib/financas'
 // Dados do módulo Finanças. Tudo é privado: o banco só devolve as linhas da própria pessoa (RLS),
 // e nada daqui vai para analytics, logs ou terceiros.
 
-const COLS = 'id, tipo, categoria, valor_centavos, data, observacao, movimento, parcela_grupo, parcela_n, parcela_total'
+const COLS = 'id, tipo, categoria, valor_centavos, data, observacao, titulo, movimento, parcela_grupo, parcela_n, parcela_total'
 
 export type NovoLancamento = Omit<FinLancamento, 'id'>
 

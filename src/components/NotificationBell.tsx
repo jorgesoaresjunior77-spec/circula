@@ -1,3 +1,4 @@
+import { requestPanelTab } from '../lib/panelTab'
 import { m } from '../lib/motionKit'
 import { useEffect, useRef, useState } from 'react'
 import { useSocialNotifications } from '../hooks/useSocialNotifications'
@@ -55,7 +56,7 @@ const TYPE_TO_NAV: Record<SocialNotificationType, NavKey> = {
   nutri_message: 'nutri',
   nutri_request: 'nutri',
   nutri_update: 'nutri',
-  nutri_link: 'nutri',
+  nutri_link: 'painel',
   // Na minha cidade: a profissional vai ao Painel (aba Na minha cidade); quem pediu volta à cidade.
   city_claim: 'painel',
   city_category_request: 'painel',
@@ -73,6 +74,8 @@ function scrollTargetFor(notification: SocialNotification): string | null {
       return 'circle-requests-review'
     case 'membership_requested':
       return 'panel-participants-section'
+    case 'nutri_link':
+      return 'users-pacientes'
     case 'post_comment':
     case 'post_reaction':
       return notification.related_post_id ? `post-${notification.related_post_id}` : null
@@ -176,6 +179,8 @@ export function NotificationBell({
       onOpenConversation(notification.related_conversation_id)
       return
     }
+    // "Sou paciente": abre o Painel direto na aba Usuárias, onde dá para liberar o acesso.
+    if (notification.type === 'nutri_link') requestPanelTab('usuarias')
     onNavigate(TYPE_TO_NAV[notification.type] ?? 'inicio')
     const target = scrollTargetFor(notification)
     if (target) scrollToWhenReady(target)

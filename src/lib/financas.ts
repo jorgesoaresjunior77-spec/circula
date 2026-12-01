@@ -12,6 +12,8 @@ export interface FinLancamento {
   /** AAAA-MM-DD (data completa, nunca só o dia). */
   data: string
   observacao: string | null
+  /** Título do lançamento (opcional), ex.: "Conta de luz". */
+  titulo?: string | null
   movimento: FinMovimento | null
   parcela_grupo: string | null
   parcela_n: number | null

@@ -228,10 +228,29 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
   return { name, quantity, unit, notes }
 }
 
+/**
+ * Linhas do texto da receita que NÃO são ingredientes (títulos e orientações), para não irem à lista de
+ * compras (pedido de 01/12/2026): "Ingredientes", "Orientações", "Para 2 pessoas", "Para mais pessoas",
+ * "Modo de preparo", "Rendimento", "Dica" e qualquer linha que termine em dois-pontos.
+ */
+export function isNotIngredientLine(line: string): boolean {
+  const t = line
+    .trim()
+    .replace(/^[-•*·\s]+/, '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+  if (!t) return true
+  if (t.endsWith(':')) return true
+  return /^(ingredientes?|orientacoes|orientacao|modo de preparo|preparo|rendimento|rende|dicas?|observacoes|observacao|obs\b|para (mais|\d+|uma|duas|tres|quatro|cinco|seis)( pessoas?| porcoes?|\b))/.test(t)
+}
+
 /** Ingredientes de uma receita (texto, uma linha por item) em itens da lista. */
 export function ingredientsToDrafts(text: string | null | undefined, factor: number, recipe: { id: string; title: string }): DraftItem[] {
   const out: DraftItem[] = []
   for (const line of (text ?? '').split(/\r?\n/)) {
+    if (isNotIngredientLine(line)) continue
     const p = parseIngredientLine(line)
     if (!p) continue
     out.push({

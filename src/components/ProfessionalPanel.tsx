@@ -1,5 +1,7 @@
 import { FreeAccessPanel } from './FreeAccessPanel'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { UsersPanel } from './UsersPanel'
+import { PANEL_TAB_EVENT, takePanelTab } from '../lib/panelTab'
 import { useCityBadge } from '../hooks/useCity'
 import { CommunityMetricsPanel } from './CommunityMetricsPanel'
 import { SubscriptionPanel } from './SubscriptionPanel'
@@ -44,9 +46,11 @@ type PanelTab =
   | 'produtos'
   | 'assinaturas'
   | 'recebimentos'
+  | 'usuarias'
 
 const TABS: { key: PanelTab; label: string }[] = [
   { key: 'visao', label: 'Visão geral' },
+  { key: 'usuarias', label: 'Usuárias' },
   { key: 'agenda', label: 'Agenda de conteúdos' },
   { key: 'publicacoes', label: 'Publicações' },
   { key: 'cidade', label: 'Na minha cidade' },
@@ -98,7 +102,22 @@ export function ProfessionalPanel({
   onAddMember,
   onNavigate,
 }: ProfessionalPanelProps) {
-  const [activeTab, setActiveTab] = useState<PanelTab>('visao')
+  const [activeTab, setActiveTab] = useState<PanelTab>(() => {
+    const pedida = takePanelTab()
+    return pedida && TABS.some((t) => t.key === pedida) ? (pedida as PanelTab) : 'visao'
+  })
+  // O sino (ex.: "Sou paciente") pode pedir uma aba com o Painel já aberto.
+  useEffect(() => {
+    function onTab(e: Event) {
+      const tab = (e as CustomEvent<string>).detail
+      if (TABS.some((t) => t.key === tab)) {
+        takePanelTab()
+        setActiveTab(tab as PanelTab)
+      }
+    }
+    window.addEventListener(PANEL_TAB_EVENT, onTab)
+    return () => window.removeEventListener(PANEL_TAB_EVENT, onTab)
+  }, [])
   const [assinaturasSubTab, setAssinaturasSubTab] = useState<AssinaturasSubTab>('assinaturas')
 
   // Item 5 — "Participantes" não é mais uma aba própria: os KPIs/atalhos
@@ -203,6 +222,12 @@ export function ProfessionalPanel({
             />
           </section>
 
+        </div>
+      )}
+
+      {activeTab === 'usuarias' && (
+        <div className="panel-tab-content">
+          <UsersPanel communityId={communityId} />
         </div>
       )}
 

@@ -105,3 +105,15 @@ describe('categorias e preços', () => {
     expect(t.progress).toBeCloseTo(2 / 3)
   })
 })
+
+describe('linhas da receita que não são ingredientes (01/12/2026)', () => {
+  it('não leva títulos e orientações para a lista de compras', async () => {
+    const { isNotIngredientLine, ingredientsToDrafts } = await import('./shopping')
+    for (const l of ['Ingredientes', 'Ingredientes:', 'Orientações', 'Para 2 pessoas', 'Para mais pessoas', '- Modo de preparo', 'Rendimento: 4 porções', 'Dica']) {
+      expect(isNotIngredientLine(l)).toBe(true)
+    }
+    for (const l of ['2 ovos', '200 g de frango', 'Pão para torrar', '1 xícara de aveia']) expect(isNotIngredientLine(l)).toBe(false)
+    const d = ingredientsToDrafts('Ingredientes\nPara 2 pessoas\n2 ovos\nOrientações\nPara mais pessoas', 1, { id: 'r', title: 'R' })
+    expect(d.map((x) => x.name)).toEqual(['ovos'])
+  })
+})

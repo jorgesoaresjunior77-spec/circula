@@ -611,3 +611,94 @@ select:not([multiple]):disabled {
   backdrop-filter: blur(6px);
   cursor: pointer;
 }
+
+/* ==========================================================================
+   Rodada 01/12/2026
+   ========================================================================== */
+
+/* ---- Fundo do app um pouquinho mais claro (o topo acompanha) ---- */
+:root {
+  --app-bege: #faf5ec;
+  --app-bege-fim: #f2e7d6;
+}
+.hero-bg::after {
+  background: linear-gradient(
+    180deg,
+    rgb(250, 245, 236) 0,
+    rgba(250, 245, 236, 0.88) 28px,
+    rgba(250, 245, 236, 0.4) 86px,
+    rgba(250, 245, 236, 0.12) 150px,
+    rgba(250, 245, 236, 0) 210px
+  ) !important;
+}
+
+/* ---- Menu de baixo: Feed 10% maior e em destaque ---- */
+.bottom-nav .bottom-nav-item--feed .nav-icon-wrap {
+  transform: scale(1.1);
+  transform-origin: 50% 70%;
+}
+.bottom-nav .bottom-nav-item--feed .bottom-nav-label {
+  font-size: 1.1em;
+  font-weight: 800;
+}
+.bottom-nav .bottom-nav-item--feed:not(.bottom-nav-item--active) .nav-icon-wrap {
+  filter: drop-shadow(0 2px 4px rgba(106, 74, 56, 0.35));
+}
+
+/* ---- Botões "Voltar" e "Começo": 20% menores e em vidro (liquid glass), na mesma cor ---- */
+.scroll-float {
+  gap: 6px;
+}
+.scroll-float-btn {
+  min-height: 32px;
+  padding: 0 11px 0 8px;
+  font-size: 10.5px;
+  gap: 3px;
+  background: linear-gradient(180deg, rgba(138, 100, 80, 0.62), rgba(106, 74, 56, 0.72));
+  border: 1px solid rgba(255, 250, 244, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(60, 40, 28, 0.25),
+    0 6px 14px -6px rgba(40, 26, 18, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+}
+.scroll-float-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- Meu Chef, Lista, Exercício e Diário: sombra nas bordas ---- */
+.home-pair .menu-banner-wrap .menu-banner-photo {
+  box-shadow:
+    0 0 0 1px rgba(20, 16, 14, 0.55),
+    0 0 6px rgba(40, 26, 18, 0.28),
+    0 3px 6px rgba(40, 26, 18, 0.22),
+    0 10px 16px -6px rgba(40, 26, 18, 0.38) !important;
+}
+
+/* 01/12/2026 — Painel → Usuárias */
+.users-panel { display: grid; gap: 12px; }
+.users-busca { width: 100%; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(120, 90, 70, .25); background: #fff; font: inherit; }
+.users-group { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(90, 60, 40, .08); }
+.users-group h4 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.users-group--pacientes { border: 1.5px solid #e8a85c; background: #fff8ee; }
+.users-band + .users-band { margin-top: 10px; }
+.users-band-title { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #8a6450; text-transform: uppercase; letter-spacing: .04em; }
+.users-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.users-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid rgba(120, 90, 70, .1); }
+.users-row:last-child { border-bottom: 0; }
+.users-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.users-avatar--vazio { display: grid; place-items: center; background: #f1e4d6; color: #8a6450; font-weight: 800; }
+.users-info { display: grid; flex: 1; min-width: 120px; }
+.users-info small { color: #8a7a70; font-size: 12px; }
+.users-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.users-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eee; color: #555; white-space: nowrap; }
+.users-tag--gratis { background: #dff3e8; color: #23704a; }
+.users-tag--premium { background: #f6e3c4; color: #8a5a12; }
+.users-tag--basico { background: #e3ecf8; color: #2d5585; }
+.users-tag--teste { background: #f3e6f6; color: #7a3d87; }
+.users-tag--sem { background: #efe9e4; color: #7a6a60; }
+.users-tag--pediu { background: #ffe2c9; color: #a0531a; }
+.users-liberar { margin-left: auto; padding: 7px 14px; border-radius: 999px; border: 0; background: #23704a; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+.users-liberar:disabled { opacity: .6; }
