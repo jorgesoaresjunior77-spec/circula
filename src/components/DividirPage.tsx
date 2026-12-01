@@ -5,6 +5,7 @@ import { calcularSaldos, sugerirTransferencias, totalDoGrupo } from '../lib/divi
 import type { DivDespesa } from '../lib/dividir'
 import { formatBrl, parseBrl } from '../lib/financas'
 import { enviarCartao } from '../lib/racheiCard'
+import { maskReais } from '../lib/moneyMask'
 
 // Dividir: quem pagou o quê, quem participou, e quem deve pagar quem (o mínimo de transferências).
 // Só registro e conta: o app não move dinheiro. "Pago" é uma marcação feita pela dona do grupo.
@@ -51,7 +52,7 @@ function FolhaDespesa({
         </label>
         <label className="fin-campo">
           <span>Valor</span>
-          <input type="text" inputMode="decimal" placeholder="0,00" value={valor} onChange={(x) => setValor(x.target.value)} />
+          <input type="text" inputMode="decimal" placeholder="0,00" value={valor} onChange={(x) => setValor(maskReais(x.target.value))} />
         </label>
         <p className="home-muted">Quem pagou:</p>
         <div className="fin-chips" role="radiogroup" aria-label="Quem pagou">

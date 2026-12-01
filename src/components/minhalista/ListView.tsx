@@ -9,6 +9,7 @@ import { ItemRow } from './ItemRow'
 import { RecipeToList } from './RecipeToList'
 import { ShareDialog } from './ShareDialog'
 import { SupermarketMode } from './SupermarketMode'
+import { maskReais } from '../../lib/moneyMask'
 
 // Uma lista de compras: dados da lista, produtos por categoria, totais,
 // duplicar, compartilhar, concluir, arquivar e excluir.
@@ -273,7 +274,7 @@ export function ListView({
               </option>
             ))}
           </select>
-          <input inputMode="decimal" aria-label="Preço estimado do novo produto" placeholder="R$ estimado" value={price} onChange={(e) => setPrice(e.target.value)} />
+          <input inputMode="decimal" aria-label="Preço estimado do novo produto" placeholder="R$ estimado" value={price} onChange={(e) => setPrice(maskReais(e.target.value))} />
           <button type="submit" className="water-primary" disabled={!name.trim()}>
             Adicionar
           </button>
@@ -292,16 +293,12 @@ export function ListView({
       )}
 
       {items.length === 0 && <p className="home-muted">A lista está vazia. Adicione produtos acima ou traga ingredientes das receitas.</p>}
-      {groupByCategory(items).map((g, _i, groups) => (
+      {groupByCategory(items).map((g) => (
         <section key={g.key} className="ml-cat">
           {/* sem o título "Outros": os itens sem categoria ficam no fim, sem rótulo (29/11/2026) */}
           {g.key !== 'outros' ? (
             <h4>
               {g.label} <small>({g.items.length})</small>
-            </h4>
-          ) : groups.length > 1 ? (
-            <h4>
-              Mais itens <small>({g.items.length})</small>
             </h4>
           ) : null}
           <ul className="ml-items">

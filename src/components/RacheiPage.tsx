@@ -4,6 +4,7 @@ import { desenharCartao, enviarCartao } from '../lib/racheiCard'
 import type { CartaoRachei } from '../lib/racheiCard'
 import { formatBrl, parseBrl } from '../lib/financas'
 import { DividirPage } from './DividirPage'
+import { maskReais } from '../lib/moneyMask'
 
 // Rachei $: a conta do restaurante, do churrasco ou da viagem dividida sem briga.
 // Calculadora rápida (sem cadastro) + grupos com várias despesas. O app só calcula e monta o cartão
@@ -68,7 +69,7 @@ function Calculadora() {
       </label>
       <label className="fin-campo">
         <span>Valor da conta</span>
-        <input type="text" inputMode="decimal" placeholder="0,00" value={conta} onChange={(x) => setConta(x.target.value)} />
+        <input type="text" inputMode="decimal" placeholder="0,00" value={conta} onChange={(x) => setConta(maskReais(x.target.value))} />
       </label>
       <p className="home-muted">Serviço / gorjeta:</p>
       <div className="fin-chips" role="radiogroup" aria-label="Serviço">

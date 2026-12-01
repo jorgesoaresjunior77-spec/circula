@@ -74,6 +74,7 @@ import { HomeCommunityHeader } from './HomeCommunityHeader'
 import { cachedHeroPath, useCommunityCardImages } from '../hooks/useCommunityCardImages'
 import { MaternidadeContentPage, MaternidadePage } from './Maternidade'
 import { NAVIGATE_EVENT } from '../lib/appNavigate'
+import { ScrollTopButton } from './ScrollTopButton'
 import { CasamentoPage } from './CasamentoPage'
 import { FluirPage } from './Fluir'
 import { SnowGlobe, useHomeDecor } from './HomeDecor'
@@ -778,17 +779,35 @@ export function Dashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveNav])
 
-  // Trocar de tela (e principalmente voltar ao Início) sempre abre no topo.
-  // Só reage à troca de tela: rolar e mexer dentro de uma tela não mexe aqui.
+  // Trocar de tela abre no topo. Voltar ao Início (30/11/2026) volta para perto de onde a pessoa estava
+  // quando saiu dele (a posição é guardada ao sair). Só reage à troca de tela.
   const lastNavRef = useRef(effectiveNav)
+  const savedScroll = useRef<Partial<Record<NavKey, number>>>({})
+  const rememberScroll = () => {
+    savedScroll.current[effectiveNav] = window.scrollY
+  }
   useLayoutEffect(() => {
     if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
   }, [])
   useLayoutEffect(() => {
     if (lastNavRef.current === effectiveNav) return
     lastNavRef.current = effectiveNav
+    const target = effectiveNav === 'inicio' ? (savedScroll.current.inicio ?? 0) : 0
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     document.scrollingElement?.scrollTo?.({ top: 0, left: 0, behavior: 'auto' })
+    if (target > 0) {
+      // o Início monta aos poucos (imagens e seções): tenta por até ~1,5 s até a página ter altura
+      let tries = 0
+      const step = () => {
+        tries += 1
+        if (document.documentElement.scrollHeight >= target + window.innerHeight || tries > 90) {
+          window.scrollTo({ top: target, left: 0, behavior: 'auto' })
+          return
+        }
+        requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    }
   }, [effectiveNav])
 
   const selectedCircle =
@@ -817,6 +836,7 @@ export function Dashboard({
   // "Voltar" leva à página anterior (ex.: Mom → Maternidade → Início), não sempre ao Início.
   const navTrail = useRef<NavKey[]>([])
   function goBack() {
+    rememberScroll()
     const prev = navTrail.current.pop()
     if (prev && prev !== effectiveNav) {
       if (prev === 'circulos') {
@@ -831,6 +851,7 @@ export function Dashboard({
   }
 
   function handleNavigate(key: NavKey) {
+    if (key !== effectiveNav) rememberScroll()
     if (INNER_SCREENS.includes(key) && key !== effectiveNav) {
       if (INNER_SCREENS.includes(effectiveNav)) navTrail.current.push(effectiveNav)
       else navTrail.current = []
@@ -870,6 +891,7 @@ export function Dashboard({
   // desfaria a seleção que estamos fazendo aqui.
   function openCircleFromHome(circleId: string) {
     if (!railCommunity) return
+    rememberScroll()
     setCirclesCommunityId(railCommunity.id)
     setSelectedCircleId(circleId)
     setShowNewCircleForm(false)
@@ -1873,6 +1895,7 @@ export function Dashboard({
 
             {!loading && !error && (
               <>
+                <ScrollTopButton onBack={INNER_SCREENS.includes(effectiveNav) ? goBack : undefined} />
                 {INNER_SCREENS.includes(effectiveNav) && (
                   <button type="button" className="back-button" onClick={goBack}>
                     <ChevronLeftIcon size={18} /> Voltar

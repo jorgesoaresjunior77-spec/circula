@@ -5,7 +5,6 @@ import {
   MEETUP_ACTIVITIES,
   MEETUP_SAFETY_NOTE,
   PRICE_RANGES,
-  WEEK_DAYS,
   findSimilarListing,
   formatPhoneBR,
   healthTextProblem,
@@ -76,8 +75,9 @@ export function CityListingForm({
   const [descricao, setDescricao] = useState(editing?.descricao ?? '')
   const [bairro, setBairro] = useState(editing?.bairro ?? '')
   const [endereco, setEndereco] = useState(editing?.endereco ?? '')
-  const [horario, setHorario] = useState(editing?.horario ?? '')
-  const [dias, setDias] = useState<Record<string, string>>(editing?.horarios ?? {})
+  // horários já salvos seguem como estão (o formulário não pede mais horário de atendimento)
+  const horario = editing?.horario ?? ''
+  const dias: Record<string, string> = editing?.horarios ?? {}
   const [contato, setContato] = useState(editing?.contato && /\d/.test(editing.contato) ? formatPhoneBR(editing.contato) : (editing?.contato ?? '( ) '))
   const [instagram, setInstagram] = useState(editing?.instagram ?? '')
   const [faixa, setFaixa] = useState<CityListing['faixa_preco']>(editing?.faixa_preco ?? null)
@@ -120,12 +120,6 @@ export function CityListingForm({
     [editing, isPlaceOrPro, titulo, tipo, listings],
   )
 
-  function setDay(key: string, value: string) {
-    setDias((d) => ({ ...d, [key]: value }))
-  }
-  function setDayTimes(key: string, from: string, to: string) {
-    setDias((d) => ({ ...d, [key]: `${from}-${to}` }))
-  }
 
   function toggleTag(id: string) {
     setTagIds((list) => (list.includes(id) ? list.filter((t) => t !== id) : [...list, id]))
@@ -173,8 +167,6 @@ export function CityListingForm({
       if (tipo === 'lugar' && !endereco.trim()) return setError('Informe o endereço do estabelecimento.')
       if (tipo === 'profissional' && !todaCidade && !bairro.trim()) return setError('Informe o bairro ou marque "Atende em toda a cidade".')
       if (phoneDigits(contato) < 10) return setError('Informe o contato com DDD, por exemplo (51) 99999-9999.')
-      const comDias = Object.values(dias).some((v) => v && v !== '')
-      if (tipo === 'lugar' && !comDias && !horario.trim()) return setError('Informe o horário de funcionamento (por dia) ou escreva como combinar.')
       if (descricao.trim().length < 10) return setError(proprio ? 'Conte o que você faz.' : 'Conte por que você indica.')
       if (!foto) return setError('Escolha a foto da fachada (ou outra foto do lugar).')
     }
@@ -343,44 +335,7 @@ export function CityListingForm({
               </label>
             </>
           )}
-          <fieldset className="cty-hours">
-            <legend className="cty-label">Horário de funcionamento{tipo === 'lugar' ? '' : ' (opcional)'}</legend>
-            {WEEK_DAYS.map((d) => {
-              const v = dias[d.key] ?? ''
-              const kind = v === '' ? '' : v === 'fechado' || v === '24h' ? v : 'aberto'
-              const [from, to] = kind === 'aberto' ? v.split('-') : ['08:00', '18:00']
-              return (
-                <div key={d.key} className="cty-hours-row">
-                  <span className="cty-hours-day">{d.label}</span>
-                  <select
-                    aria-label={`Horário de ${d.label}`}
-                    value={kind}
-                    onChange={(e) => {
-                      const k = e.target.value
-                      if (k === 'aberto') setDayTimes(d.key, '08:00', '18:00')
-                      else setDay(d.key, k)
-                    }}
-                  >
-                    <option value="">Escolha</option>
-                    <option value="aberto">Aberto</option>
-                    <option value="24h">24 horas</option>
-                    <option value="fechado">Fechado</option>
-                  </select>
-                  {kind === 'aberto' && (
-                    <span className="cty-hours-times">
-                      <input type="time" aria-label={`Abre ${d.label}`} value={from} onChange={(e) => setDayTimes(d.key, e.target.value, to)} />
-                      <span>às</span>
-                      <input type="time" aria-label={`Fecha ${d.label}`} value={to} onChange={(e) => setDayTimes(d.key, from, e.target.value)} />
-                    </span>
-                  )}
-                </div>
-              )
-            })}
-            <label className="cty-field">
-              <span className="cty-label">Outros horários, ou como combinar (serviço autônomo)</span>
-              <input type="text" maxLength={300} value={horario} onChange={(e) => setHorario(e.target.value)} placeholder="Ex.: atendo com hora marcada, por mensagem" />
-            </label>
-          </fieldset>
+          {/* 30/11/2026: sem o cadastro de horário de atendimento (os horários já salvos continuam guardados) */}
           <label className="cty-field">
             <span className="cty-label">Contato com DDD (aparece no cadastro)</span>
             <input type="tel" inputMode="tel" maxLength={16} value={contato} onChange={(e) => setContato(formatPhoneBR(e.target.value))} onFocus={(e) => { if (!e.target.value) setContato('( ) ') }} />

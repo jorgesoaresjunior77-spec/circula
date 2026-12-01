@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { ALLERGENS, COURSES, CUISINES, DIETS, DIFFICULTIES } from '../lib/menuBuilder'
 import type { Course, Difficulty } from '../lib/menuBuilder'
+import { maskReais } from '../lib/moneyMask'
 
 // Ficha do cardápio de UMA receita (só a nutricionista edita). É o que permite ao
 // "Crie seu Cardápio" filtrar com segurança: tipo de prato, estilo, restrições
@@ -209,7 +210,7 @@ export function RecipeMenuSheet({ contentId, communityId }: Props) {
         </label>
         <label>
           Custo aproximado da receita (R$)
-          <input type="text" inputMode="decimal" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} placeholder="Ex.: 45,00" />
+          <input type="text" inputMode="decimal" value={form.cost} onChange={(e) => setForm({ ...form, cost: maskReais(e.target.value) })} placeholder="Ex.: 45,00" />
         </label>
       </div>
 

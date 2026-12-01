@@ -19,6 +19,7 @@ import {
   taskDeadline,
 } from '../lib/wedding'
 import type { BudgetItem, BudgetStatus, Gift, GiftStatus, Guest, GuestSide, GuestStatus, Task, Vendor, VendorStatus, Wedding } from '../lib/wedding'
+import { maskReais } from '../lib/moneyMask'
 
 // Casamento: a gestão do casamento para os noivos, dentro do Círcula. Os dois acessam o mesmo casamento
 // (a outra pessoa entra com o código de compartilhamento, com a conta dela). Convidados confirmam presença
@@ -180,7 +181,7 @@ function WeddingStart({ onReady }: { onReady: () => void }) {
         </label>
         <label>
           Orçamento total (R$)
-          <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Ex.: 40.000,00" />
+          <input inputMode="decimal" value={budget} onChange={(e) => setBudget(maskReais(e.target.value))} placeholder="Ex.: 40.000,00" />
         </label>
         <button type="submit" className="water-primary" disabled={busy || !one.trim()}>
           Criar o casamento
@@ -289,7 +290,7 @@ function EditWedding({ wedding, onDone }: { wedding: Wedding; onDone: () => void
       <label>Parceiro(a)<input value={two} onChange={(e) => setTwo(e.target.value)} maxLength={80} /></label>
       <label>Data<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label>Local<input value={venue} onChange={(e) => setVenue(e.target.value)} maxLength={200} /></label>
-      <label>Orçamento total (R$)<input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
+      <label>Orçamento total (R$)<input inputMode="decimal" value={budget} onChange={(e) => setBudget(maskReais(e.target.value))} /></label>
       <button type="submit" className="water-primary">Salvar</button>
     </form>
   )
@@ -470,7 +471,7 @@ function Presentes({ wedding, gifts, reload }: { wedding: Wedding; gifts: Gift[]
           <label>Presente<input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} maxLength={160} required /></label>
           <div className="cas-row">
             <label>Categoria<input value={edit.category} onChange={(e) => setEdit({ ...edit, category: e.target.value })} maxLength={60} placeholder="Cozinha, cama…" /></label>
-            <label>Valor (R$)<input inputMode="decimal" value={edit.value} onChange={(e) => setEdit({ ...edit, value: e.target.value })} /></label>
+            <label>Valor (R$)<input inputMode="decimal" value={edit.value} onChange={(e) => setEdit({ ...edit, value: maskReais(e.target.value) })} /></label>
           </div>
           <label>Link da loja (opcional)<input value={edit.link} onChange={(e) => setEdit({ ...edit, link: e.target.value })} maxLength={500} /></label>
           <div className="cas-row">
@@ -542,8 +543,8 @@ function Orcamento({ wedding, items, vendors, reload }: { wedding: Wedding; item
           <label>Item<input value={edit.item} onChange={(e) => setEdit({ ...edit, item: e.target.value })} maxLength={120} required /></label>
           <div className="cas-row">
             <label>Categoria<input value={edit.category} onChange={(e) => setEdit({ ...edit, category: e.target.value })} maxLength={60} /></label>
-            <label>Previsto (R$)<input inputMode="decimal" value={edit.planned} onChange={(e) => setEdit({ ...edit, planned: e.target.value })} /></label>
-            <label>Pago (R$)<input inputMode="decimal" value={edit.paid} onChange={(e) => setEdit({ ...edit, paid: e.target.value })} /></label>
+            <label>Previsto (R$)<input inputMode="decimal" value={edit.planned} onChange={(e) => setEdit({ ...edit, planned: maskReais(e.target.value) })} /></label>
+            <label>Pago (R$)<input inputMode="decimal" value={edit.paid} onChange={(e) => setEdit({ ...edit, paid: maskReais(e.target.value) })} /></label>
           </div>
           <div className="cas-row">
             <label>Status
@@ -625,7 +626,7 @@ function Fornecedores({ weddingId, vendors, reload }: { weddingId: string; vendo
                 {Object.entries(VENDOR_STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </label>
-            <label>Valor combinado (R$)<input inputMode="decimal" value={edit.agreed} onChange={(e) => setEdit({ ...edit, agreed: e.target.value })} /></label>
+            <label>Valor combinado (R$)<input inputMode="decimal" value={edit.agreed} onChange={(e) => setEdit({ ...edit, agreed: maskReais(e.target.value) })} /></label>
           </div>
           <label>Observações<textarea value={edit.notes} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} rows={2} maxLength={1000} /></label>
           <div className="cas-row">

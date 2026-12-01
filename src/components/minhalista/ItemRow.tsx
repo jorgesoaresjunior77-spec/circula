@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIES, UNITS, centsToInput, parsePriceToCents } from '../../lib/shopping'
 import type { ListItem } from '../../lib/shopping'
+import { maskReais } from '../../lib/moneyMask'
 
 // Uma linha da lista. Cada campo salva sozinho ao sair dele (ou ao marcar).
 // Na criação da lista vai só o valor ESTIMADO; o valor pago se registra no
@@ -67,7 +68,7 @@ export function ItemRow({ item, canEdit, onChange, onRemove }: { item: ListItem;
               inputMode="decimal"
               value={est}
               disabled={!canEdit}
-              onChange={(e) => setEst(e.target.value)}
+              onChange={(e) => setEst(maskReais(e.target.value))}
               onBlur={() => {
                 const c = parsePriceToCents(est)
                 if (c !== item.est_price_cents) onChange({ est_price_cents: c })

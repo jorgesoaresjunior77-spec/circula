@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { reaisParaCentavos, simularPrice, taxaAnual } from '../lib/financiamento'
+import { maskReais } from '../lib/moneyMask'
 
 // Carro em Dia → Financiamento: valor do carro, entrada, valor financiado (calculado), parcelas e juros.
 // Conta da Tabela Price, feita no aparelho. É uma simulação: a proposta real vem do banco ou da loja.
@@ -26,11 +27,11 @@ export function CarroFinanciamento({ onOpenCity }: { onOpenCity: () => void }) {
 
       <label className="fin-campo">
         <span>Valor total do carro (R$)</span>
-        <input inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value)} placeholder="Ex.: 85.000,00" />
+        <input inputMode="decimal" value={total} onChange={(e) => setTotal(maskReais(e.target.value))} placeholder="Ex.: 85.000,00" />
       </label>
       <label className="fin-campo">
         <span>Entrada (R$)</span>
-        <input inputMode="decimal" value={entrada} onChange={(e) => setEntrada(e.target.value)} placeholder="Ex.: 25.000,00" />
+        <input inputMode="decimal" value={entrada} onChange={(e) => setEntrada(maskReais(e.target.value))} placeholder="Ex.: 25.000,00" />
       </label>
       <div className="fin-sim-financiado">
         <span>Valor financiado</span>

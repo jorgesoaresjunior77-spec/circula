@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useCommunityBillingSettings } from '../hooks/useCommunityBillingSettings'
 import { MEMBER_PRICE_MIN_CENTS } from '../types/billing'
+import { maskReais } from '../lib/moneyMask'
 
 // FASE 16.1-P — a Professional dona vê e altera o preço da assinatura da
 // PRÓPRIA comunidade. Piso R$ 14,90. A validação visual aqui é
@@ -81,7 +82,7 @@ export function CommunityPriceSettings({ communityId }: CommunityPriceSettingsPr
           type="text"
           inputMode="decimal"
           value={priceInput}
-          onChange={(event) => setPriceInput(event.target.value)}
+          onChange={(event) => setPriceInput(maskReais(event.target.value))}
           placeholder="14,90"
           required
         />

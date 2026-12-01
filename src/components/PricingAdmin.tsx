@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { maskReais } from '../lib/moneyMask'
 
 // Painel Master → Preços e cobrança (30/11/2026). Edita as tabelas que o Círcula usa para cobrar:
 // plan_prices (preço mensal com vigência), plan_discounts (desconto por plano, período e forma de pagamento)
@@ -135,7 +136,7 @@ export function PricingAdmin() {
         </label>
         <label className="fin-campo">
           <span>Novo valor (R$ por mês)</span>
-          <input type="text" inputMode="decimal" value={novo.valor} onChange={(e) => setNovo({ ...novo, valor: e.target.value })} placeholder="59,90" />
+          <input type="text" inputMode="decimal" value={novo.valor} onChange={(e) => setNovo({ ...novo, valor: maskReais(e.target.value) })} placeholder="59,90" />
         </label>
       </div>
       <label className="fin-campo">
@@ -205,6 +206,9 @@ export function PricingAdmin() {
                   type="text"
                   inputMode="decimal"
                   defaultValue={reais(a.monthly_price_cents)}
+                  onChange={(e) => {
+                    e.target.value = maskReais(e.target.value)
+                  }}
                   onBlur={(e) => {
                     const c = centavos(e.target.value)
                     if (c > 0 && c !== a.monthly_price_cents) void salvarAvulso(a, { monthly_price_cents: c })

@@ -27,11 +27,11 @@ import {
   totaisPorCategoria,
 } from '../lib/financas'
 import type { FinCategoria, FinLancamento, FinTipo, RoboFinEstado } from '../lib/financas'
-import { LancamentoPorVoz } from './LancamentoPorVoz'
 import { RoboGuia } from './RoboGuia'
 import type { RoboCena } from './RoboGuia'
 import { FIN_ICON_PICKER, FinIcon } from './FinIcon'
 import { Barras, COR_GASTO, COR_INVEST, COR_RECEITA, Donut, Ondas } from './FinCharts'
+import { maskReais } from '../lib/moneyMask'
 
 // Finanças: registro pessoal de receitas, gastos e investimentos. Só registra e mostra números:
 // nada de recomendar onde investir nem de prometer rendimento. Tudo é privado (cada pessoa só vê o que é seu).
@@ -178,7 +178,7 @@ function FolhaLancamento({
         )}
         <label className="fin-campo">
           <span>{parcelada && !e ? 'Valor total' : 'Valor'}</span>
-          <input type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={valor} onChange={(x) => setValor(x.target.value)} autoFocus />
+          <input type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={valor} onChange={(x) => setValor(maskReais(x.target.value))} autoFocus />
         </label>
         <label className="fin-campo">
           <span>{ROTULO_DIA[sheet.tipo]}</span>
@@ -610,7 +610,7 @@ export function FinancasPage() {
         </button>
       </div>
 
-      <LancamentoPorVoz categorias={fin.categorias} todas={fin.todasCategorias} onSalvar={(rows) => salvar(rows, null)} />
+      {/* 30/11/2026: sem o microfone para falar a conta */}
 
       <div className="fin-abas" role="tablist" aria-label="Finanças">
         {ABAS.map((a) => (

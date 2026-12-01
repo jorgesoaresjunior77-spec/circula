@@ -529,3 +529,85 @@ select:not([multiple]):disabled {
   font-size: 11px;
   font-weight: 700;
 }
+
+/* ==========================================================================
+   Rodada 30/11 (noite)
+   ========================================================================== */
+
+/* ---- Minha cidade: o nome da cidade bem maior e em destaque ---- */
+.cty-page .cty-head .cty-title-uf {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(26px, 7.2vw, 34px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: #4b3428 !important;
+  text-transform: none !important;
+}
+
+/* ---- Cards de estabelecimento: o logo com espaço da foto, inteiro, sem ficar por cima nem cortado ---- */
+.cty-card--lugar .cty-card-photo + .cty-card-body .cty-card-head--logo,
+.cty-card--profissional .cty-card-photo + .cty-card-body .cty-card-head--logo {
+  margin-top: 4px !important;
+}
+.cty-card .cty-card-head--logo {
+  align-items: center;
+  gap: 14px;
+}
+.cty-card .cty-card-logo {
+  flex: none;
+  object-fit: contain !important;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.cty-card .cty-card-body {
+  padding-top: 16px !important;
+}
+
+/* ---- Lista da receita: a janela rola e mostra TODOS os ingredientes (nada encolhe nem fica escondido) ---- */
+.ml-sheet {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.ml-sheet > * {
+  flex-shrink: 0 !important;
+}
+.ml-sheet .ml-ingredients,
+.ml-sheet .ml-recipes {
+  overflow: visible !important;
+  max-height: none !important;
+}
+.ml-sheet-backdrop {
+  overscroll-behavior: contain;
+}
+
+/* ---- Botões flutuantes "Voltar" e "Começo" (depois de rolar) ---- */
+.scroll-float {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--bottom-nav-h, 84px) + env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 900;
+  display: flex;
+  gap: 8px;
+}
+.scroll-float-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(106, 74, 56, 0.92);
+  color: #fffaf4;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 8px 18px -8px rgba(40, 26, 18, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}

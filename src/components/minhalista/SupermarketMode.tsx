@@ -3,6 +3,7 @@ import type { useShopping } from '../../hooks/useShopping'
 import { centsToInput, groupByCategory, guessCategory, parsePriceToCents, totalsOf, formatQty } from '../../lib/shopping'
 import type { ListItem, ShoppingList } from '../../lib/shopping'
 import { formatBrl } from '../../lib/plansCatalog'
+import { maskReais } from '../../lib/moneyMask'
 
 // Modo supermercado: tela cheia pensada para o celular. Toque grande para
 // marcar, ajuste de quantidade, marca, valor estimado x valor PAGO (o pago só
@@ -72,7 +73,7 @@ function Row({ item, canEdit, api }: { item: ListItem; canEdit: boolean; api: Ap
             placeholder={item.est_price_cents != null ? centsToInput(item.est_price_cents) : '0,00'}
             value={paid}
             disabled={!canEdit}
-            onChange={(e) => setPaid(e.target.value)}
+            onChange={(e) => setPaid(maskReais(e.target.value))}
             onBlur={() => {
               const c = parsePriceToCents(paid)
               if (c !== item.paid_price_cents) void api.updateItem(item, { paid_price_cents: c })
@@ -197,7 +198,8 @@ export function SupermarketMode({ list, items, canEdit, api, onClose }: { list: 
       <div className="sm-scroll">
         {groupByCategory(shown).map((g) => (
           <section key={g.key} className="sm-cat">
-            <h4>{g.label}</h4>
+            {/* sem o título "Outros" no fim: os itens ficam, só sem rótulo (30/11/2026) */}
+            {g.key !== 'outros' && <h4>{g.label}</h4>}
             <ul>
               {g.items.map((i) => (
                 <Row key={i.id} item={i} canEdit={canEdit} api={api} />

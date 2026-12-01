@@ -20,6 +20,7 @@ import { CoverImageInput } from './CoverImageInput'
 import { ViewCount } from './ViewCount'
 import { BillingDocumentDialog } from './BillingDocumentForm'
 import { AnimatePresence, m, inViewOnce, riseVariants, staggerVariants, SPRING_SOFT, SPRING_TAP } from '../lib/motionKit'
+import { maskReais } from '../lib/moneyMask'
 
 // Loja por CATEGORIAS (rodada 2026-11-14):
 //  - a profissional cria as categorias (ex.: "E-books"), cada uma um cartão
@@ -60,7 +61,7 @@ const EMPTY_FORM: ProductFormValues = {
 }
 
 function parsePriceToCents(input: string): number | null {
-  const normalized = input.trim().replace(/\s/g, '').replace(',', '.')
+  const normalized = input.trim().replace(/\s/g, '').replace(/\./g, '').replace(',', '.')
   if (normalized === '') return 0
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
   const value = Number(normalized)
@@ -163,7 +164,7 @@ function ProductFields({ idPrefix, values, onChange, communityId, profileId, cat
         type="text"
         inputMode="decimal"
         value={values.price}
-        onChange={(e) => onChange({ price: e.target.value })}
+        onChange={(e) => onChange({ price: maskReais(e.target.value) })}
         placeholder="Ex.: 14,90"
       />
       <p className="challenge-field-hint">
