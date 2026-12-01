@@ -288,6 +288,7 @@ export function NotificationBell({
               onClick={() => {
                 content.markRead(r.key)
                 setOpen(false)
+                requestPanelTab('agenda')
                 onNavigate('painel')
               }}
             >

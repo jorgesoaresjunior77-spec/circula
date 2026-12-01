@@ -87,7 +87,13 @@ interface PrimaryNavProps {
  * continua mostrando todos os destinos como chips, inalterada.
  */
 export function PrimaryNav({ items, active, onNavigate, badges }: PrimaryNavProps) {
-  const bottomItems = items.filter((item) => item.inBottomNav)
+  // 01/12/2026: o Feed fica sempre no meio da cápsula, com o mesmo tanto de botões de cada lado.
+  const inBottom = items.filter((item) => item.inBottomNav)
+  const feedItem = inBottom.find((item) => item.key === 'feed')
+  const others = inBottom.filter((item) => item.key !== 'feed')
+  const bottomItems = feedItem
+    ? [...others.slice(0, Math.floor(others.length / 2)), feedItem, ...others.slice(Math.floor(others.length / 2))]
+    : others
 
   function badgeFor(key: NavKey) {
     const count = badges?.[key] ?? 0
@@ -136,7 +142,14 @@ export function PrimaryNav({ items, active, onNavigate, badges }: PrimaryNavProp
                   onClick={() => onNavigate(item.key)}
                 >
                   <span className="nav-icon-wrap">
-                    <item.Icon size={isFeed ? 26 : 22} />
+                    {isFeed ? (
+                      // Feed como ícone de app (quadrado arredondado com contorno, em relevo).
+                      <span className="feed-app-tile">
+                        <item.Icon size={22} />
+                      </span>
+                    ) : (
+                      <item.Icon size={22} />
+                    )}
                     {badgeFor(item.key)}
                   </span>
                   <span className="bottom-nav-label">{item.label}</span>

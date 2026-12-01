@@ -123,12 +123,18 @@ export function publicationsOn(day: string): ContentRule[] {
   return CONTENT_RULES.filter((r) => occursOn(r, day))
 }
 
-/** Avisos do sino de hoje: tudo o que será publicado amanhã. */
+/** Avisos do sino de hoje: o que é para publicar hoje e o que será publicado amanhã. */
 export function remindersForToday(today: string): { key: string; title: string; text: string }[] {
   const tomorrow = addDays(today, 1)
-  return publicationsOn(tomorrow).map((r) => ({
+  const hoje = publicationsOn(today).map((r) => ({
+    key: `hoje:${r.type}:${today}`,
+    title: `Hoje: ${r.title}`,
+    text: `Está na hora de lançar. Regra: ${r.summary.toLowerCase()}.`,
+  }))
+  const amanha = publicationsOn(tomorrow).map((r) => ({
     key: `${r.type}:${tomorrow}`,
     title: `Amanhã: ${r.title}`,
     text: `Regra: ${r.summary.toLowerCase()}.`,
   }))
+  return [...hoje, ...amanha]
 }

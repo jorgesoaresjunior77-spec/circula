@@ -62,6 +62,12 @@ describe('regras fixas da agenda de conteúdos', () => {
     expect(remindersForToday('2026-12-02')).toEqual([])
   })
 
+  it('no dia da publicação o sino também avisa ("Hoje")', () => {
+    const r = remindersForToday('2026-12-10') // hoje é dia 10 -> loja
+    expect(r.map((x) => x.key)).toEqual(['hoje:loja:2026-12-10', 'series:2026-12-11']) // e amanhã (sexta) é dia de séries
+    expect(r[0].title).toBe('Hoje: Publicar na Loja')
+  })
+
   it('addDays atravessa mês e ano', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
     expect(addDays('2027-03-01', -1)).toBe('2027-02-28')

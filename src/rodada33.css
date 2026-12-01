@@ -728,3 +728,116 @@ select:not([multiple]):disabled {
   border: 1px solid rgba(120, 90, 70, .2); background: #fff; color: #6a4a38; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
 }
 .professional-panel .panel-section-title { margin: 0; font-size: 17px; }
+
+/* ==========================================================================
+   Rodada 01/12/2026 (tarde)
+   ========================================================================== */
+
+/* ---- Feed no meio do menu, como ícone de app: quadrado arredondado com contorno, em relevo 3D ---- */
+.bottom-nav .bottom-nav-item--feed .nav-icon-wrap {
+  transform: none;
+  filter: none !important;
+}
+.bottom-nav .feed-app-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -14px; /* sobe um pouco acima da cápsula */
+  border-radius: 12px; /* curva de ícone de app */
+  color: #fffaf4;
+  background: linear-gradient(160deg, #a7785c 0%, #7c5540 52%, #5e3f2f 100%);
+  border: 1.5px solid rgba(255, 250, 244, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(94, 63, 47, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 5px rgba(40, 24, 16, 0.35),
+    0 2px 0 #4a3124,
+    0 4px 0 #3e281d,
+    0 8px 14px -2px rgba(40, 26, 18, 0.55);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+/* brilho de vidro na metade de cima */
+.bottom-nav .feed-app-tile::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px 50% 1px;
+  border-radius: 10px 10px 6px 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.04));
+  pointer-events: none;
+}
+.bottom-nav .feed-app-tile svg {
+  position: relative;
+  filter: drop-shadow(0 1px 1px rgba(30, 18, 12, 0.45));
+}
+.bottom-nav .bottom-nav-item--feed:active .feed-app-tile {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 1px rgba(94, 63, 47, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 4px rgba(40, 24, 16, 0.35),
+    0 1px 0 #3e281d,
+    0 3px 6px -2px rgba(40, 26, 18, 0.5);
+}
+.bottom-nav .bottom-nav-item--feed.bottom-nav-item--active .feed-app-tile {
+  background: linear-gradient(160deg, #c08a68 0%, #8f6249 52%, #6a4a38 100%);
+}
+
+/* ---- Cotações: tocar no gráfico só mostra o valor (sem marcar em azul como seleção) ---- */
+.cot-chart,
+.cot-chart * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cot-chart svg {
+  touch-action: pan-y;
+  outline: none;
+}
+
+/* ---- Calendário do Início: conteúdo para a profissional lançar ---- */
+.home-week .home-week-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 4px;
+  padding: 3px 10px 3px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(224, 48, 43, 0.1);
+  color: #b3261e;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+.home-week .home-week-day--conteudo {
+  position: relative;
+}
+.home-week .home-week-day--conteudo::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e0302b;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+}
+
+/* ---- Meu Chef, Lista de compras, Exercite e Diário: sombra mais bonita (relevo suave em camadas) ---- */
+.home-pair .menu-banner-wrap .menu-banner-photo {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(106, 74, 56, 0.22),
+    0 1px 2px rgba(40, 26, 18, 0.14),
+    0 4px 8px -2px rgba(40, 26, 18, 0.18),
+    0 12px 22px -8px rgba(40, 26, 18, 0.34),
+    0 22px 36px -18px rgba(40, 26, 18, 0.3) !important;
+}
