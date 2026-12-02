@@ -30,8 +30,8 @@ describe('plansCatalog', () => {
     expect(by.rachei).toBe(490)
   })
   it('o Premium sai mais barato que a soma de tudo separado', () => {
-    // 13580 até 26/11; + 11 ferramentas de R$ 4,90 (27/11) = 18970; + Mom e Baby (R$ 9,80) e Casamento (R$ 11,90) = 22120
-    expect(PREMIUM_SEPARATE_MONTHLY_CENTS).toBe(22120)
+    // 13580 até 26/11; + 11 ferramentas de R$ 4,90 (27/11) = 18970; + Mom e Baby (R$ 9,80) e Casamento (R$ 11,90) = 22120; + Tabelinha (R$ 11,90) e Calculadora de Alimentos (R$ 6,90) (02/12) = 24000; + Minha Casa (R$ 4,50) = 24450
+    expect(PREMIUM_SEPARATE_MONTHLY_CENTS).toBe(24450)
     expect(PREMIUM_MONTHLY_CENTS).toBeLessThan(PREMIUM_SEPARATE_MONTHLY_CENTS)
   })
   it('Premium: R$ 49,90 até 30/11/2026 e R$ 59,90 depois, com 20% e 35% no semestral e no anual', () => {
