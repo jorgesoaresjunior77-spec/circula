@@ -7,6 +7,7 @@ vi.mock('../lib/supabase', () => ({
   supabase: {
     auth: { signInWithPassword: vi.fn(), signUp: vi.fn(), resetPasswordForEmail: vi.fn(), setSession: vi.fn() },
     functions: { invoke: vi.fn() },
+    rpc: vi.fn(),
   },
 }))
 
@@ -34,6 +35,16 @@ describe('Login', () => {
   afterEach(() => {
     cleanup()
     vi.clearAllMocks()
+  })
+
+  it('não tem mais cadastro de profissional: quem não tem conta vai para a comunidade Fluir & Florescer', async () => {
+    vi.mocked(supabase.rpc).mockResolvedValue({ data: 'b'.repeat(64), error: null } as never)
+    const onJoin = vi.fn()
+    render(<Login onJoinCommunity={onJoin} />)
+    expect(screen.queryByText(/conta de profissional/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Entre na comunidade Fluir & Florescer/ }))
+    await waitFor(() => expect(onJoin).toHaveBeenCalledWith('b'.repeat(64)))
+    expect(supabase.rpc).toHaveBeenCalledWith('public_community_invite_token')
   })
 
   it('o login é o celular: manda só os dígitos (padrão DDD + 9 + número) ao servidor', async () => {

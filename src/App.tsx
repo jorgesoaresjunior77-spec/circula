@@ -8,7 +8,7 @@ import { AccessBlockedScreen } from './components/AccessBlockedScreen'
 import { MemberSignup } from './components/MemberSignup'
 import { PhoneRequired } from './components/PhoneRequired'
 import { useLoginPhone } from './hooks/useLoginPhone'
-import { captureInviteTokenFromUrl } from './lib/inviteToken'
+import { captureInviteTokenFromUrl, saveInviteToken } from './lib/inviteToken'
 import { useJoinInvite } from './hooks/useJoinInvite'
 import type { NavKey } from './components/PrimaryNav'
 import { readPullNav } from './components/PullToRefresh'
@@ -162,7 +162,13 @@ function AppMain() {
       ) : inviteToken && !wantsLogin ? (
         <MemberSignup token={inviteToken} onHaveAccount={() => setWantsLogin(true)} />
       ) : (
-        <Login />
+        <Login
+          onJoinCommunity={(token) => {
+            saveInviteToken(token)
+            setInviteToken(token)
+            setWantsLogin(false)
+          }}
+        />
       )}
     </section>
   )

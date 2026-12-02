@@ -68,7 +68,7 @@ export function CommunityInviteWhatsApp({ communityId, communityName, autoCreate
             </label>
             {accessCode && (
               <p className="challenge-field-hint">
-                Código <strong>{accessCode}</strong>: ela digita no primeiro acesso e fica com o Círcula inteiro, sem cobrança. Vale para uma pessoa só.
+                Código <strong>{accessCode}</strong>: depois de entrar, ela digita em Planos e Assinaturas e fica com o Círcula inteiro, sem cobrança. Vale para uma pessoa só.
               </p>
             )}
             {codeError && <p className="auth-error">{codeError}</p>}

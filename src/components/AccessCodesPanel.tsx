@@ -83,8 +83,8 @@ export function AccessCodesPanel({ communityId }: { communityId: string }) {
     <section className="community-card access-codes" aria-labelledby="access-codes-title">
       <h3 id="access-codes-title">Códigos de acesso ilimitado</h3>
       <p className="challenge-field-hint">
-        Para quem você quer dar o Círcula inteiro, sem cobrança e para sempre. Cada código vale para uma pessoa: ela digita no primeiro acesso
-        (ou depois, em Planos). Você também pode mandar o código junto com o convite pelo WhatsApp.
+        Para quem você quer dar o Círcula inteiro, sem cobrança e para sempre. Cada código vale para uma pessoa: depois de entrar, ela digita em Planos e
+        Assinaturas. Você também pode mandar o código junto com o convite pelo WhatsApp.
       </p>
       <div className="access-codes-new">
         <label htmlFor="access-code-note">Para quem é (opcional)</label>

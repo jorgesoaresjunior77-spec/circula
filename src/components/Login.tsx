@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import { SO_MULHERES_MESSAGE, genderHint } from '../lib/genderCheck'
 import { createPortal } from 'react-dom'
 import type { FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { EMAIL_NOT_CONFIRMED_MESSAGE, signInErrorMessage } from '../lib/authErrors'
-import { LOGIN_PHONE_EXAMPLE, LOGIN_PHONE_HINT, normalizeLoginPhone } from '../lib/phone'
+import { LOGIN_PHONE_HINT } from '../lib/phone'
 import { requestPasswordResetByPhone, rememberCredentials, signInWithPhone } from '../lib/phoneLogin'
 import { PasswordInput } from './PasswordInput'
-import { ConsentCheckbox, consentMetadata } from './ConsentCheckbox'
 import circulaIcon from '../assets/circula-icon.png'
 import loginFundo from '../assets/login-fundo.webp'
 import loginLogo from '../assets/login-logo.png'
@@ -65,12 +63,10 @@ function AuthStage({ children, form = false }: { children: React.ReactNode; form
 const APP_URL = `${window.location.origin}${import.meta.env.BASE_URL}`
 const FORGOT_PASSWORD_GENERIC_MESSAGE =
   'Se este cadastro existir, você receberá um link de recuperação no e-mail da conta em instantes.'
-const SIGNUP_PHONE_MESSAGE = `Informe o celular com DDD e 9, só números. Ex.: ${LOGIN_PHONE_EXAMPLE}.`
 const FORGOT_PASSWORD_ERROR_MESSAGE =
   'Não foi possível enviar o e-mail de recuperação agora. Tente novamente em alguns minutos.'
-const SIGNUP_MIN_PASSWORD = 6
 
-export function Login() {
+export function Login({ onJoinCommunity }: { onJoinCommunity?: (token: string) => void } = {}) {
   // O login é o celular. "Entrar com e-mail" existe só para contas antigas
   // que ainda não cadastraram celular.
   const [useEmail, setUseEmail] = useState(false)
@@ -80,22 +76,28 @@ export function Login() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [mode, setMode] = useState<'login' | 'forgot-password' | 'signup'>('login')
+  const [mode, setMode] = useState<'login' | 'forgot-password'>('login')
 
   const [forgotEmail, setForgotEmail] = useState('')
   const [forgotLoading, setForgotLoading] = useState(false)
   const [forgotError, setForgotError] = useState<string | null>(null)
   const [forgotSuccess, setForgotSuccess] = useState(false)
+  const [joinLoading, setJoinLoading] = useState(false)
 
-  // Fase 15.1 — cadastro público de profissional.
-  const [signupName, setSignupName] = useState('')
-  const [signupEmail, setSignupEmail] = useState('')
-  const [signupPhone, setSignupPhone] = useState('')
-  const [signupPassword, setSignupPassword] = useState('')
-  const [signupAccepted, setSignupAccepted] = useState(false)
-  const [signupLoading, setSignupLoading] = useState(false)
-  const [signupError, setSignupError] = useState<string | null>(null)
-  const [signupNeedsConfirmation, setSignupNeedsConfirmation] = useState(false)
+  // 02/12/2026: o cadastro de profissional saiu daqui (pessoas entravam pelo link do Círcula e viravam
+  // profissional). Quem não tem conta entra na comunidade Fluir & Florescer, pelo convite dela.
+  async function handleJoinCommunity() {
+    setError(null)
+    setJoinLoading(true)
+    const { data, error: rpcError } = await supabase.rpc('public_community_invite_token')
+    setJoinLoading(false)
+    if (rpcError || typeof data !== 'string' || !data) {
+      setError('Não foi possível abrir o cadastro agora. Tente de novo em instantes.')
+      return
+    }
+    onJoinCommunity?.(data)
+  }
+
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -130,20 +132,10 @@ export function Login() {
     setForgotSuccess(false)
   }
 
-  function handleShowSignUp() {
-    setMode('signup')
-    setSignupEmail(useEmail ? email : '')
-    setSignupPhone(useEmail ? '' : phone)
-    setSignupError(null)
-    setSignupNeedsConfirmation(false)
-  }
-
   function handleBackToLogin() {
     setMode('login')
     setForgotError(null)
     setForgotSuccess(false)
-    setSignupError(null)
-    setSignupNeedsConfirmation(false)
   }
 
   async function handleForgotPasswordSubmit(event: FormEvent) {
@@ -165,71 +157,6 @@ export function Login() {
     }
 
     setForgotSuccess(true)
-  }
-
-  async function handleSignUpSubmit(event: FormEvent) {
-    event.preventDefault()
-    setSignupError(null)
-
-    if (!signupName.trim()) {
-      setSignupError('Informe seu nome.')
-      return
-    }
-    // Círcula é só para mulheres (o servidor também barra).
-    if (genderHint(signupName, signupEmail) === 'male') {
-      setSignupError(SO_MULHERES_MESSAGE)
-      return
-    }
-    const signupPhoneDigits = normalizeLoginPhone(signupPhone)
-    if (!signupPhoneDigits) {
-      setSignupError(SIGNUP_PHONE_MESSAGE)
-      return
-    }
-    if (!signupAccepted) {
-      setSignupError('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.')
-      return
-    }
-    if (signupPassword.length < SIGNUP_MIN_PASSWORD) {
-      setSignupError(`A senha precisa ter pelo menos ${SIGNUP_MIN_PASSWORD} caracteres.`)
-      return
-    }
-
-    setSignupLoading(true)
-
-    // `account_type: 'professional'` é lido pelo trigger `handle_new_user`
-    // (Fase 15.1): o perfil nasce professional e ganha um trial de
-    // plataforma de 21 dias. O trigger NUNCA cria 'master'.
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: signupEmail,
-      password: signupPassword,
-      options: {
-        data: { full_name: signupName.trim(), account_type: 'professional', phone: signupPhoneDigits, ...consentMetadata() },
-        emailRedirectTo: APP_URL,
-      },
-    })
-
-    setSignupLoading(false)
-
-    if (signUpError) {
-      setSignupError(/so_mulheres/.test(signUpError.message ?? '') ? SO_MULHERES_MESSAGE : 'Não foi possível criar a conta agora. Tente novamente.')
-      return
-    }
-
-    // E-mail já cadastrado: o Supabase devolve um user "fantasma" com
-    // `identities` vazio (proteção contra enumeração). Mensagem neutra.
-    if (data.user && (data.user.identities?.length ?? 0) === 0) {
-      setSignupError(
-        'Este e-mail já pode ter uma conta. Tente entrar ou usar "Esqueci minha senha".',
-      )
-      return
-    }
-
-    // Sem sessão => o projeto exige confirmação de e-mail.
-    // Com sessão => o App já troca para o Dashboard (que roteia a
-    // profissional sem comunidade para "Crie sua comunidade").
-    if (!data.session) {
-      setSignupNeedsConfirmation(true)
-    }
   }
 
   if (mode === 'forgot-password') {
@@ -275,93 +202,6 @@ export function Login() {
                 onClick={handleBackToLogin}
               >
                 Voltar para o login
-              </button>
-            </form>
-          )}
-        </section>
-      </AuthStage>
-    )
-  }
-
-  if (mode === 'signup') {
-    return (
-      <AuthStage form>
-        <section className="auth-card">
-          <div className="brand">
-            <img src={circulaIcon} alt="" className="brand-icon" />
-            <h1>Círcula</h1>
-          </div>
-          <p className="auth-subtitle">Criar conta de profissional</p>
-  
-          {signupNeedsConfirmation ? (
-            <>
-              <p>
-                Conta criada. Enviamos um e-mail para você confirmar o endereço —
-                depois disso é só entrar.
-              </p>
-              <button type="button" onClick={handleBackToLogin}>
-                Voltar para o login
-              </button>
-            </>
-          ) : (
-            <form onSubmit={handleSignUpSubmit}>
-              <p>
-                Crie sua conta para montar a comunidade que você acompanha. Você
-                começa com 21 dias de teste.
-              </p>
-  
-              <label htmlFor="signup-name">Nome</label>
-              <input
-                id="signup-name"
-                type="text"
-                value={signupName}
-                onChange={(event) => setSignupName(event.target.value)}
-                autoComplete="name"
-                required
-              />
-  
-              <label htmlFor="signup-phone">Celular (será o seu login)</label>
-              <input
-                id="signup-phone"
-                type="tel"
-                inputMode="numeric"
-                value={signupPhone}
-                onChange={(event) => setSignupPhone(event.target.value)}
-                autoComplete="username"
-                placeholder=""
-                required
-              />
-              <p className="auth-hint">{LOGIN_PHONE_HINT}</p>
-  
-              <label htmlFor="signup-email">E-mail (só para recuperar a senha; o seu acesso é o celular)</label>
-              <input
-                id="signup-email"
-                type="email"
-                value={signupEmail}
-                onChange={(event) => setSignupEmail(event.target.value)}
-                autoComplete="email"
-                required
-              />
-  
-              <label htmlFor="signup-password">Senha</label>
-              <PasswordInput
-                id="signup-password"
-                value={signupPassword}
-                onChange={(event) => setSignupPassword(event.target.value)}
-                autoComplete="new-password"
-                required
-              />
-  
-              <ConsentCheckbox id="signup-consent" checked={signupAccepted} onChange={setSignupAccepted} />
-  
-              {signupError && <p className="auth-error">{signupError}</p>}
-  
-              <button type="submit" disabled={signupLoading}>
-                {signupLoading ? 'Criando...' : 'Criar conta'}
-              </button>
-  
-              <button type="button" className="auth-link" onClick={handleBackToLogin}>
-                Já tenho conta
               </button>
             </form>
           )}
@@ -429,9 +269,11 @@ export function Login() {
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
   
-          <button type="button" className="auth-link" onClick={handleShowSignUp}>
-            Criar conta de profissional
-          </button>
+          {onJoinCommunity && (
+            <button type="button" className="auth-link" onClick={() => void handleJoinCommunity()} disabled={joinLoading}>
+              {joinLoading ? 'Abrindo…' : 'Ainda não tem conta? Entre na comunidade Fluir & Florescer'}
+            </button>
+          )}
   
           <button
             type="button"

@@ -33,6 +33,8 @@ describe('MemberSignup', () => {
   it('mostra o nome da comunidade do convite', () => {
     render(<MemberSignup token={TOKEN} onHaveAccount={vi.fn()} />)
     expect(screen.getByText('Fluir & Florescer')).toBeInTheDocument()
+    // 02/12/2026: o código de acesso não é mais pedido no cadastro
+    expect(screen.queryByLabelText(/Código de acesso/)).toBeNull()
   })
 
   it('marca os requisitos da senha conforme ela é digitada', () => {

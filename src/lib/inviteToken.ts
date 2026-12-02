@@ -42,6 +42,15 @@ export function clearInviteToken(): void {
   }
 }
 
+/** Guarda um convite obtido fora da URL (ex.: botão do login que leva à comunidade). */
+export function saveInviteToken(token: string): void {
+  try {
+    if (isValidInviteToken(token)) window.localStorage.setItem(STORAGE_KEY, token)
+  } catch {
+    // sem storage: vale só nesta página
+  }
+}
+
 /** Lê `?convite=` da URL, guarda e limpa a barra de endereço. */
 export function captureInviteTokenFromUrl(): string | null {
   try {

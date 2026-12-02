@@ -49,7 +49,28 @@ export function UsersPanel({ communityId }: { communityId: string }) {
     const { error } = await supabase.rpc('grant_free_access', { p_community: communityId, p_profile: u.profile_id })
     setBusy(null)
     if (error) return setErro('Não foi possível liberar agora. Tente de novo.')
-    setAviso(`${nome} agora tem o Círcula 100% grátis.`)
+    setAviso(`${nome} agora tem o Premium: acesso total ao Círcula, grátis.`)
+    void carregar()
+  }
+
+  // 02/12/2026: ao lado de cada mulher, a profissional dá o Premium (acesso total, grátis e para sempre) ou tira.
+  // Usa a mesma liberação das pacientes (grant_free_access / revoke_free_access); quem paga o Premium não muda.
+  async function darPremium(u: CommunityUser) {
+    const nome = u.full_name ?? 'esta participante'
+    if (!window.confirm(`Dar o Premium (acesso total, grátis) para ${nome}?`)) return
+    await liberar(u)
+  }
+
+  async function tirarPremium(u: CommunityUser) {
+    const nome = u.full_name ?? 'A participante'
+    if (!window.confirm(`Tirar o acesso total de ${nome}? Ela continua na comunidade e passa a precisar de um plano.`)) return
+    setErro(null)
+    setAviso(null)
+    setBusy(u.profile_id)
+    const { error } = await supabase.rpc('revoke_free_access', { p_community: communityId, p_profile: u.profile_id })
+    setBusy(null)
+    if (error) return setErro('Não foi possível tirar agora. Tente de novo.')
+    setAviso(`${nome} não tem mais o acesso total.`)
     void carregar()
   }
 
@@ -93,6 +114,21 @@ export function UsersPanel({ communityId }: { communityId: string }) {
           </span>
           {u.pediu_paciente && <span className="users-tag users-tag--pediu">Sou paciente</span>}
         </span>
+        {!destaque && (
+          <span className="users-acoes">
+            {u.plano === 'Acesso grátis' ? (
+              <button type="button" className="users-negar" disabled={busy === u.profile_id} onClick={() => void tirarPremium(u)}>
+                {busy === u.profile_id ? 'Aguarde…' : 'Tirar acesso total'}
+              </button>
+            ) : u.plano === 'Premium' ? (
+              <small className="users-paga">Paga o Premium</small>
+            ) : (
+              <button type="button" className="users-liberar" disabled={busy === u.profile_id} onClick={() => void darPremium(u)}>
+                {busy === u.profile_id ? 'Aguarde…' : 'Dar Premium (acesso total)'}
+              </button>
+            )}
+          </span>
+        )}
         {destaque && (
           <span className="users-acoes">
             <button type="button" className="users-liberar" disabled={busy === u.profile_id} onClick={() => void liberar(u)}>
@@ -111,7 +147,7 @@ export function UsersPanel({ communityId }: { communityId: string }) {
     <section className="users-panel" aria-labelledby="users-panel-title">
       <h3 id="users-panel-title">Usuárias da comunidade</h3>
       <p className="home-muted">
-        Todas as participantes, separadas pelo plano que têm agora e pela idade, em ordem alfabética.
+        Todas as participantes, separadas pelo plano que têm agora e pela idade, em ordem alfabética. Ao lado de cada uma, você dá o Premium (acesso total, grátis) ou tira.
       </p>
 
       <input

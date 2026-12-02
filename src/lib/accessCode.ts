@@ -55,4 +55,4 @@ export async function redeemAccessCode(code: string): Promise<{ error: string | 
 }
 
 export const ACCESS_CODE_INVITE_LINE = (code: string) =>
-  `Seu código de acesso ilimitado: ${code}\nDigite esse código no seu primeiro acesso ao Círcula.`
+  `Seu código de acesso ilimitado: ${code}\nDepois de entrar, abra Planos e Assinaturas e digite esse código em "Código de acesso ilimitado".`

@@ -14,3 +14,10 @@
   list-style: none;
   padding-left: 0;
 }
+
+/* Painel → Usuárias (02/12/2026): "Paga o Premium" ao lado de quem já assina */
+.users-paga {
+  color: #8a5a12;
+  font-size: 12px;
+  font-weight: 700;
+}
