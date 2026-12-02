@@ -1,4 +1,4 @@
-// Obs.: 'carro' (Carro em Dia, R$ 4,50), 'financas' (Finanças, R$ 9,90) e 'rachei' (Rachei $, R$ 4,90) são avulsos e também fazem parte do Premium.
+// Obs.: 'carro' (Carro em Dia, R$ 4,50), 'casa' (Minha Casa, R$ 4,50), 'financas' (Finanças, R$ 9,90) e 'rachei' (Rachei $, R$ 4,90) são avulsos e também fazem parte do Premium.
 // Desde 2026-11-27 também são avulsos de R$ 4,90 (e incluídos no Premium): Antes de Tudo, Água, IMC, Calculadora, Agenda,
 // Relógio do mundo, Previsão do tempo, Diário da Gratidão, Meu Jardim, Na minha cidade e Cotações.
 // Catálogo das assinaturas avulsas (revista, receitas, e-books, Help Nutri,
@@ -39,6 +39,7 @@ export type AddonPlanKey =
   | 'baby'
   | 'casamento'
   | 'tabelinha'
+  | 'casa'
   | 'calc_alimentos'
   | 'premium'
 
@@ -77,6 +78,7 @@ export const ADDON_PLAN_KEYS: AddonPlanKey[] = [
   'baby',
   'casamento',
   'tabelinha',
+  'casa',
   'calc_alimentos',
   'premium',
 ]
@@ -114,6 +116,7 @@ export const ADDON_NAMES: Record<AddonPlanKey, string> = {
   baby: 'Baby',
   casamento: 'Casamento',
   tabelinha: 'Tabelinha de Menstruação',
+  casa: 'Minha Casa',
   calc_alimentos: 'Calculadora de Alimentos',
   premium: 'Círcula Premium',
 }
@@ -154,6 +157,7 @@ const MONTHLY: Record<AddonPlanKey, number> = {
   casamento: 1190,
   // 02/12/2026: Tabelinha de Menstruação e Calculadora de Alimentos (também no Premium, que não muda de preço)
   tabelinha: 1190,
+  casa: 450,
   calc_alimentos: 690,
   premium: 5990,
 }
@@ -287,6 +291,8 @@ export function packagesForPlan(key: AddonPlanKey | typeof BUNDLE_PLAN_KEY, bund
       return ['casamento']
     case 'tabelinha':
       return ['tabelinha']
+    case 'casa':
+      return ['casa']
     case 'calc_alimentos':
       return ['calc_alimentos']
     case 'premium':

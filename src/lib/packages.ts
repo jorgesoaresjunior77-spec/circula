@@ -37,6 +37,7 @@ export type PackageKey =
   | 'baby'
   | 'casamento'
   | 'tabelinha'
+  | 'casa'
   | 'calc_alimentos'
 
 export const PACKAGE_KEYS: PackageKey[] = [
@@ -72,6 +73,7 @@ export const PACKAGE_KEYS: PackageKey[] = [
   'baby',
   'casamento',
   'tabelinha',
+  'casa',
   'calc_alimentos',
   'premium',
   'total',
@@ -112,6 +114,7 @@ export const PACKAGE_LABEL: Record<PackageKey, string> = {
   baby: 'Baby',
   casamento: 'Casamento',
   tabelinha: 'Tabelinha de Menstruação',
+  casa: 'Minha Casa',
   calc_alimentos: 'Calculadora de Alimentos',
 }
 
@@ -150,6 +153,7 @@ export const PACKAGE_HINT: Record<PackageKey, string> = {
   baby: 'Pode usar o Baby (gestação semana a semana).',
   casamento: 'Pode organizar o casamento (convidados, presentes, orçamento, fornecedores e checklist).',
   tabelinha: 'Pode usar a Tabelinha de Menstruação.',
+  casa: 'Pode ler as dúvidas e respostas da Minha Casa.',
   calc_alimentos: 'Pode usar a Calculadora de Alimentos.',
 }
 
@@ -235,7 +239,7 @@ export function canUseRachei(owned: Owned): boolean {
 }
 
 /** Ferramentas que eram do plano básico e viraram avulso de R$ 4,90 (2026-11-27). */
-export type ToolKey = 'antes_de_tudo' | 'agua' | 'imc' | 'calculadora' | 'agenda' | 'relogio' | 'previsao' | 'diario' | 'jardim' | 'cidade' | 'cotacoes' | 'mom' | 'baby' | 'casamento' | 'tabelinha' | 'calc_alimentos'
+export type ToolKey = 'antes_de_tudo' | 'agua' | 'imc' | 'calculadora' | 'agenda' | 'relogio' | 'previsao' | 'diario' | 'jardim' | 'cidade' | 'cotacoes' | 'mom' | 'baby' | 'casamento' | 'tabelinha' | 'calc_alimentos' | 'casa'
 
 /** Pode usar a ferramenta: o avulso dela ou o Círcula Premium (que inclui todas). */
 export function canUseTool(owned: Owned, key: ToolKey): boolean {

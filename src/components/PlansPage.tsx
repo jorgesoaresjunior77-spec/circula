@@ -40,7 +40,7 @@ const CYCLES: PlanCycle[] = ['monthly', 'semiannual', 'annual']
 
 /** Produtos avulsos organizados por assunto. A ordem aqui é a ordem na página e na lista do Premium. */
 const GROUPS = [
-  { title: 'Serviços', keys: ['carro', 'financas', 'rachei', 'help_nutri'] },
+  { title: 'Serviços', keys: ['casa', 'carro', 'financas', 'rachei', 'help_nutri'] },
   { title: 'Conteúdos', keys: ['magazine', 'ebooks', 'receitas', 'leitura', 'series_filmes', 'viagens'] },
   { title: 'Bem-estar', keys: ['respiracao', 'playlist', 'wellness', 'exercicios'] },
   { title: 'Saúde da mulher e alimentação', keys: ['tabelinha', 'calc_alimentos'] },

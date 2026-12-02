@@ -45,6 +45,7 @@ export type NavKey =
   | 'feedback'
   | 'passo-a-passo'
   | 'tabelinha'
+  | 'casa'
   | 'calculadora'
   | 'carro'
   | 'financas'

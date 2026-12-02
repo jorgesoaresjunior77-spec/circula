@@ -34,6 +34,7 @@ export const TRACKED_SCREENS: { key: string; label: string }[] = [
   { key: 'inspiracoes', label: 'Inspirações' },
   { key: 'antes-de-tudo', label: 'Antes de tudo' },
   { key: 'cidade', label: 'Na minha cidade' },
+  { key: 'casa', label: 'Minha Casa' },
   { key: 'carro', label: 'Carro em Dia' },
   { key: 'financas', label: 'Finanças' },
   { key: 'rachei', label: 'Rachei $' },

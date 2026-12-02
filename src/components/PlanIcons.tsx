@@ -340,6 +340,18 @@ export function CyclePlanIcon(p: Props) {
   )
 }
 
+/** Minha Casa: casinha com porta e janela. */
+export function HousePlanIcon(p: Props) {
+  return (
+    <Svg {...p}>
+      <path d="M5 15 16 6l11 9" />
+      <path d="M8 13v13h16V13" />
+      <path d="M14 26v-6h4v6" />
+      <path d="M20.5 15.5h2v2h-2z" />
+    </Svg>
+  )
+}
+
 /** Calculadora de Alimentos: prato com garfo e faca. */
 export function PlatePlanIcon(p: Props) {
   return (
@@ -387,5 +399,6 @@ export const PLAN_ICONS: Record<ProductKey | 'circula' | 'premium', (p: Props) =
   baby: BabyPlanIcon,
   casamento: RingsPlanIcon,
   tabelinha: CyclePlanIcon,
+  casa: HousePlanIcon,
   calc_alimentos: PlatePlanIcon,
 }

@@ -53,6 +53,7 @@ export type ProductKey =
   | 'baby'
   | 'casamento'
   | 'tabelinha'
+  | 'casa'
   | 'calc_alimentos'
 
 export interface CatalogProduct {
@@ -111,6 +112,13 @@ export const PRODUCTS: CatalogProduct[] = [
     key: 'carro',
     name: 'Carro em Dia',
     description: 'Perguntas e respostas para cuidar do seu carro, com a Livi e profissionais de confiança da sua cidade.',
+    monthlyCents: 450,
+  },
+  // 02/12/2026: Minha Casa, no formato e no preço do Carro em Dia; também no Premium (o Premium não muda de preço).
+  {
+    key: 'casa',
+    name: 'Minha Casa',
+    description: 'Dúvidas e respostas sobre a casa: consertos, vazamentos, elétrica, instalações novas e reformas, com profissionais da sua cidade.',
     monthlyCents: 450,
   },
   {

@@ -141,6 +141,7 @@ const WellnessPage = lazy(() => import('./WellnessPage').then((m) => ({ default:
 const WeatherPage = lazy(() => import('./WeatherPage').then((m) => ({ default: m.WeatherPage })))
 const RacheiPage = lazy(() => import('./RacheiPage').then((m) => ({ default: m.RacheiPage })))
 const FinancasPage = lazy(() => import('./FinancasPage').then((m) => ({ default: m.FinancasPage })))
+const CasaPage = lazy(() => import('./CasaPage').then((m) => ({ default: m.CasaPage })))
 const CarroPage = lazy(() => import('./CarroPage').then((m) => ({ default: m.CarroPage })))
 const FeedbackPage = lazy(() => import('./FeedbackPage').then((m) => ({ default: m.FeedbackPage })))
 const HelpPage = lazy(() => import('./HelpPage').then((m) => ({ default: m.HelpPage })))
@@ -209,7 +210,7 @@ interface DashboardProps {
 }
 
 // Telas internas abertas a partir de cards da Home: ganham botão "Voltar".
-const INNER_SCREENS: NavKey[] = ['agenda', 'agua', 'imc', 'planos', 'convite', 'playlist', 'tempo', 'relogio', 'antes-de-tudo', 'leitura', 'respiracao', 'wellness', 'lista', 'inspiracoes', 'jardim', 'eventos', 'loja', 'receitas', 'cardapio', 'exercicios', 'series', 'viagens', 'diario', 'circulos', 'cidade', 'feedback', 'carro', 'financas', 'rachei', 'cotacoes', 'maternidade', 'mom', 'baby', 'casamento', 'fluir', 'passo-a-passo', 'tabelinha', 'calculadora']
+const INNER_SCREENS: NavKey[] = ['agenda', 'agua', 'imc', 'planos', 'convite', 'playlist', 'tempo', 'relogio', 'antes-de-tudo', 'leitura', 'respiracao', 'wellness', 'lista', 'inspiracoes', 'jardim', 'eventos', 'loja', 'receitas', 'cardapio', 'exercicios', 'series', 'viagens', 'diario', 'circulos', 'cidade', 'feedback', 'carro', 'financas', 'rachei', 'cotacoes', 'maternidade', 'mom', 'baby', 'casamento', 'fluir', 'passo-a-passo', 'tabelinha', 'calculadora', 'casa']
 
 /** Destinos que são ferramentas pagas à parte (R$ 4,90 cada, ou no Premium): chave do plano e nome. */
 const TOOL_BY_NAV: Partial<Record<NavKey, [ToolKey, string]>> = {
@@ -227,6 +228,7 @@ const TOOL_BY_NAV: Partial<Record<NavKey, [ToolKey, string]>> = {
   baby: ['baby', 'Baby'],
   casamento: ['casamento', 'Casamento'],
   tabelinha: ['tabelinha', 'Tabelinha de Menstruação'],
+  casa: ['casa', 'Minha Casa'],
   calculadora: ['calc_alimentos', 'Calculadora de Alimentos'],
 }
 
@@ -612,6 +614,8 @@ export function Dashboard({
   if (profile) {
     navItems.push({ key: 'tabelinha', label: 'Tabelinha de Menstruação', Icon: HeartIcon, inBottomNav: false })
     navItems.push({ key: 'calculadora', label: 'Calculadora de Alimentos', Icon: HeartIcon, inBottomNav: false })
+    // Minha Casa (02/12/2026): card do menu do Início, acima do Carro em Dia.
+    navItems.push({ key: 'casa', label: 'Minha Casa', Icon: HeartIcon, inBottomNav: false })
   }
   if (isNutriPatient) {
     navItems.push({ key: 'nutri', label: 'Nutri', Icon: ClipboardIcon, inBottomNav: true })
@@ -1489,6 +1493,8 @@ export function Dashboard({
     }
 
     // CARRO EM DIA — perguntas e respostas para cuidar do carro (avulso de R$ 4,50, também no Premium; o teaser é aberto a todas).
+    // MINHA CASA — dúvidas sobre a casa (avulso de R$ 4,50, também no Premium; bloqueio pelo TOOL_BY_NAV).
+    if (effectiveNav === 'casa') return <CasaPage onOpenCity={() => handleNavigate('cidade')} />
     if (effectiveNav === 'carro') {
       return <CarroPage communityId={resolvedCirclesCommunityId ?? myCommunities[0]?.id ?? null} profileId={profile.id} onOpenCity={() => handleNavigate('cidade')} />
     }

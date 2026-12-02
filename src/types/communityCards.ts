@@ -68,6 +68,7 @@ export type CommunityCardKey =
   | 'menu_series'
   | 'menu_viagens'
   | 'menu_rachei'
+  | 'menu_casa'
   | 'plano_frente'
   | 'plano_premium'
   | 'plano_mensal'
@@ -124,6 +125,7 @@ export const MENU_CARD_META: CommunityCardMeta[] = [
   { key: 'menu_series', label: 'Dicas de Séries / Filmes', hint: 'Card da roda de menu da Home.' },
   { key: 'menu_viagens', label: 'Dicas de Viagem', hint: 'Card da roda de menu da Home.' },
   { key: 'menu_rachei', label: 'Rachei $', hint: 'Card da roda de menu da Home.' },
+  { key: 'menu_casa', label: 'Minha Casa', hint: 'Card do menu da Home, logo acima do Carro em Dia.' },
   { key: 'plano_frente', label: 'Planos e Assinaturas (cartão da frente)', hint: 'Foto do cartão da frente do carrossel de Planos, na Home.' },
   { key: 'plano_premium', label: 'Plano Premium (cartão da direita)', hint: 'Foto do cartão Plano Premium no carrossel de Planos, na Home.' },
   { key: 'plano_mensal', label: 'Plano Mensal (cartão da esquerda)', hint: 'Foto do cartão Plano Mensal no carrossel de Planos, na Home.' },
@@ -275,6 +277,7 @@ export function cardImageSpec(key: CommunityCardKey): CardImageSpec {
     case 'menu_series':
     case 'menu_viagens':
     case 'menu_rachei':
+    case 'menu_casa':
       return SPEC_WHEEL_CARD
     case 'plano_frente':
     case 'plano_premium':
