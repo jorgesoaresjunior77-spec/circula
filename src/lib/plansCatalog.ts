@@ -52,6 +52,8 @@ export type ProductKey =
   | 'mom'
   | 'baby'
   | 'casamento'
+  | 'tabelinha'
+  | 'calc_alimentos'
 
 export interface CatalogProduct {
   key: ProductKey
@@ -139,6 +141,9 @@ export const PRODUCTS: CatalogProduct[] = [
   { key: 'mom', name: 'Mom', description: 'Tira-dúvidas do bebê de 0 a 2 anos: crescimento, alimentação, sono, vacinas e cuidados com a mamãe.', monthlyCents: 980 },
   { key: 'baby', name: 'Baby', description: 'A gestação semana a semana: o tamanho do bebê, o que muda em você, exames e um diário.', monthlyCents: 980 },
   { key: 'casamento', name: 'Casamento', description: 'Organize o casamento: convidados, confirmação de presença, presentes, orçamento, fornecedores e checklist.', monthlyCents: 1190 },
+  // 02/12/2026: Tabelinha de Menstruação (R$ 11,90) e Calculadora de Alimentos (R$ 6,90), também no Premium (o Premium não muda de preço).
+  { key: 'tabelinha', name: 'Tabelinha de Menstruação', description: 'Seu ciclo num anel colorido: a próxima menstruação, os dias férteis, as fases e como você está a cada dia.', monthlyCents: 1190 },
+  { key: 'calc_alimentos', name: 'Calculadora de Alimentos', description: 'Tudo o que cada alimento tem e em que ele é campeão, o seu dia anotado por refeição e o cálculo do dia.', monthlyCents: 690 },
 ]
 
 /** Preços editados pelo Master (tabela product_price_overrides): troca o valor mensal em memória. */

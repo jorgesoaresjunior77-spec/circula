@@ -43,6 +43,7 @@ const GROUPS = [
   { title: 'Serviços', keys: ['carro', 'financas', 'rachei', 'help_nutri'] },
   { title: 'Conteúdos', keys: ['magazine', 'ebooks', 'receitas', 'leitura', 'series_filmes', 'viagens'] },
   { title: 'Bem-estar', keys: ['respiracao', 'playlist', 'wellness', 'exercicios'] },
+  { title: 'Saúde da mulher e alimentação', keys: ['tabelinha', 'calc_alimentos'] },
   { title: 'Maternidade e Casamento', keys: ['mom', 'baby', 'casamento'] },
   { title: 'Cozinha e compras', keys: ['meu_chef', 'minha_lista', 'lista_inteligente'] },
   {

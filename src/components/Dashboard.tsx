@@ -144,6 +144,8 @@ const FinancasPage = lazy(() => import('./FinancasPage').then((m) => ({ default:
 const CarroPage = lazy(() => import('./CarroPage').then((m) => ({ default: m.CarroPage })))
 const FeedbackPage = lazy(() => import('./FeedbackPage').then((m) => ({ default: m.FeedbackPage })))
 const HelpPage = lazy(() => import('./HelpPage').then((m) => ({ default: m.HelpPage })))
+const TabelinhaPage = lazy(() => import('./TabelinhaPage').then((m) => ({ default: m.TabelinhaPage })))
+const CalculadoraAlimentosPage = lazy(() => import('./CalculadoraAlimentosPage').then((m) => ({ default: m.CalculadoraAlimentosPage })))
 const PassoAPassoPage = lazy(() => import('./PassoAPassoPage').then((m) => ({ default: m.PassoAPassoPage })))
 const InspirationManagerPage = lazy(() => import('./InspirationManagerPage').then((m) => ({ default: m.InspirationManagerPage })))
 const MinhaListaPage = lazy(() => import('./minhalista/MinhaListaPage').then((m) => ({ default: m.MinhaListaPage })))
@@ -207,7 +209,7 @@ interface DashboardProps {
 }
 
 // Telas internas abertas a partir de cards da Home: ganham botão "Voltar".
-const INNER_SCREENS: NavKey[] = ['agenda', 'agua', 'imc', 'planos', 'convite', 'playlist', 'tempo', 'relogio', 'antes-de-tudo', 'leitura', 'respiracao', 'wellness', 'lista', 'inspiracoes', 'jardim', 'eventos', 'loja', 'receitas', 'cardapio', 'exercicios', 'series', 'viagens', 'diario', 'circulos', 'cidade', 'feedback', 'carro', 'financas', 'rachei', 'cotacoes', 'maternidade', 'mom', 'baby', 'casamento', 'fluir', 'passo-a-passo']
+const INNER_SCREENS: NavKey[] = ['agenda', 'agua', 'imc', 'planos', 'convite', 'playlist', 'tempo', 'relogio', 'antes-de-tudo', 'leitura', 'respiracao', 'wellness', 'lista', 'inspiracoes', 'jardim', 'eventos', 'loja', 'receitas', 'cardapio', 'exercicios', 'series', 'viagens', 'diario', 'circulos', 'cidade', 'feedback', 'carro', 'financas', 'rachei', 'cotacoes', 'maternidade', 'mom', 'baby', 'casamento', 'fluir', 'passo-a-passo', 'tabelinha', 'calculadora']
 
 /** Destinos que são ferramentas pagas à parte (R$ 4,90 cada, ou no Premium): chave do plano e nome. */
 const TOOL_BY_NAV: Partial<Record<NavKey, [ToolKey, string]>> = {
@@ -224,6 +226,8 @@ const TOOL_BY_NAV: Partial<Record<NavKey, [ToolKey, string]>> = {
   mom: ['mom', 'Mom'],
   baby: ['baby', 'Baby'],
   casamento: ['casamento', 'Casamento'],
+  tabelinha: ['tabelinha', 'Tabelinha de Menstruação'],
+  calculadora: ['calc_alimentos', 'Calculadora de Alimentos'],
 }
 
 export function Dashboard({
@@ -604,6 +608,11 @@ export function Dashboard({
   // Ajuda — no menu de baixo, entre o Feed e o Painel/Perfil.
   navItems.push({ key: 'ajuda', label: 'Ajuda', Icon: HelpIcon, inBottomNav: true })
   navItems.push({ key: 'passo-a-passo', label: 'Passo a passo', Icon: HelpIcon, inBottomNav: false })
+  // Tabelinha de Menstruação e Calculadora de Alimentos (02/12/2026): cards redondos na página inicial.
+  if (profile) {
+    navItems.push({ key: 'tabelinha', label: 'Tabelinha de Menstruação', Icon: HeartIcon, inBottomNav: false })
+    navItems.push({ key: 'calculadora', label: 'Calculadora de Alimentos', Icon: HeartIcon, inBottomNav: false })
+  }
   if (isNutriPatient) {
     navItems.push({ key: 'nutri', label: 'Nutri', Icon: ClipboardIcon, inBottomNav: true })
   }
@@ -1500,6 +1509,10 @@ export function Dashboard({
         />
       )
     }
+
+    // Avulsos de 02/12/2026: Tabelinha (R$ 11,90) e Calculadora de Alimentos (R$ 6,90), também no Premium; a trava fica em TOOL_BY_NAV.
+    if (effectiveNav === 'tabelinha') return <TabelinhaPage />
+    if (effectiveNav === 'calculadora') return <CalculadoraAlimentosPage />
 
     if (effectiveNav === 'passo-a-passo') {
       return (

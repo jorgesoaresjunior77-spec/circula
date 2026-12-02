@@ -1,0 +1,662 @@
+/* ==========================================================================
+   02/12/2026 — Tabelinha de Menstruação e Calculadora de Alimentos
+   ========================================================================== */
+
+/* ---- Página inicial: dois cards redondos lado a lado, título em cima, antes de Maternidade ---- */
+.home-redondos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 10px 0 30px;
+}
+.home-redondo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text, #3d2c24);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-redondo-titulo {
+  min-height: 2.5em;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-family: var(--font-display, inherit);
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.home-redondo-img {
+  display: block;
+  width: min(100%, 158px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fbf3ea;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 0 4px rgba(125, 100, 79, 0.35), 0 10px 18px -8px rgba(40, 26, 18, 0.4);
+  transition: transform 0.2s ease;
+}
+.home-redondo:active .home-redondo-img {
+  transform: scale(0.97);
+}
+.home-redondo-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+}
+
+/* ---- Tabelinha ---- */
+.tab-page,
+.calc-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+  color: #3d2c24;
+}
+.tab-titulo,
+.calc-titulo {
+  margin: 4px 0 14px;
+  text-align: center;
+  font-size: 1.4rem;
+}
+.tab-painel {
+  padding: 18px 0 16px;
+  border-radius: 28px;
+  background: radial-gradient(120% 80% at 50% 0%, #fff8f1 0%, #f6e6da 60%, #efd9cb 100%);
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.18), 0 10px 24px -16px rgba(40, 26, 18, 0.35);
+  overflow: hidden;
+}
+.tab-anel {
+  position: relative;
+  width: min(86vw, 330px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+.tab-anel svg {
+  width: 100%;
+  height: 100%;
+}
+.tab-anel-centro {
+  position: absolute;
+  inset: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+}
+.tab-centro-1 {
+  font-size: 1rem;
+  color: #6b5547;
+}
+.tab-centro-2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.tab-btn-principal {
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: #3d2c24;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.tab-faixa {
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.tab-faixa::-webkit-scrollbar {
+  display: none;
+}
+.tab-faixa-trilho {
+  position: relative;
+}
+.tab-faixa-dias {
+  display: flex;
+}
+.tab-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: ui-monospace, Menlo, monospace;
+  color: #8a7466;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.tab-dia-mes {
+  min-height: 1.35em;
+  font-weight: 700;
+  color: #3d2c24;
+}
+.tab-dia--hoje {
+  color: #3d2c24;
+  font-weight: 800;
+}
+.tab-ondas {
+  display: block;
+}
+.tab-pilulas {
+  position: relative;
+  height: 34px;
+  margin-top: 6px;
+}
+.tab-pilula {
+  position: absolute;
+  top: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tab-dia-ciclo {
+  margin: 14px 0 0;
+  text-align: center;
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+.tab-hoje {
+  margin: 2px 0 0;
+  text-align: center;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 2rem;
+}
+.tab-aviso-ok {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eaf3ea;
+  color: #2f5a35;
+  text-align: center;
+}
+.tab-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tab-card {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.16);
+}
+.tab-card span {
+  font-size: 0.85rem;
+  color: #6b5547;
+}
+.tab-card strong {
+  font-size: 1.05rem;
+}
+.tab-bloco {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.16);
+}
+.tab-bloco h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+.tab-rotulo {
+  margin: 10px 0 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #6b5547;
+}
+.tab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tab-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 44, 36, 0.25);
+  background: #fff;
+  color: #3d2c24;
+  font-size: 0.95rem;
+}
+.tab-chip--on {
+  background: #c4645c;
+  border-color: #c4645c;
+  color: #fff;
+}
+.tab-historico {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tab-historico li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(125, 100, 79, 0.15);
+}
+.tab-historico li span {
+  display: grid;
+}
+.tab-historico small {
+  color: #6b5547;
+}
+.tab-apagar {
+  border: 0;
+  background: none;
+  color: #a2483f;
+  font-weight: 600;
+}
+.tab-nota {
+  margin: 18px 4px 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #6b5547;
+}
+.tab-folha-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(40, 26, 18, 0.4);
+}
+.tab-folha {
+  width: min(100%, 520px);
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  background: #fffaf4;
+}
+.tab-folha h3 {
+  margin: 0 0 12px;
+}
+.tab-folha input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #3d2c24;
+  font-size: 16px;
+}
+.tab-folha-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---- Calculadora de Alimentos ---- */
+.calc-abas {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1e5d9;
+  margin-bottom: 14px;
+}
+.calc-aba {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #6b5547;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.calc-aba--on {
+  background: #fff;
+  color: #3d2c24;
+  box-shadow: 0 2px 6px rgba(40, 26, 18, 0.12);
+}
+.calc-intro {
+  margin: 0 0 10px;
+  color: #6b5547;
+}
+.calc-busca input,
+.calc-gramas input,
+.calc-novo input,
+.calc-novo select,
+.calc-dados input,
+.calc-dados select,
+.calc-dia-topo input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(61, 44, 36, 0.4);
+  background: #fff;
+  font-size: 16px;
+  color: #3d2c24;
+}
+.calc-achados {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.18);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.calc-achados button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(125, 100, 79, 0.12);
+  background: none;
+  color: #3d2c24;
+  text-align: left;
+  font-size: 0.98rem;
+}
+.calc-achados small {
+  flex: 0 0 auto;
+  color: #8a7466;
+}
+.calc-achados .home-muted {
+  padding: 12px;
+}
+.calc-ficha {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.16);
+}
+.calc-ficha h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.calc-cat {
+  margin: 2px 0 10px;
+  color: #8a7466;
+  font-size: 0.88rem;
+}
+.calc-campeao {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff4e0;
+  border: 1px solid #ecd2a0;
+}
+.calc-campeao-selo {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.calc-campeao p,
+.calc-obs {
+  margin: 0;
+  line-height: 1.5;
+}
+.calc-obs {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f6efe8;
+}
+.calc-gramas {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.calc-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.calc-tabela th,
+.calc-tabela td {
+  padding: 7px 4px;
+  border-bottom: 1px solid rgba(125, 100, 79, 0.14);
+  text-align: left;
+}
+.calc-tabela td:last-child,
+.calc-tabela th:last-child {
+  text-align: right;
+}
+.calc-linha-campea td {
+  font-weight: 700;
+  background: #fff8ea;
+}
+.calc-fonte {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: #8a7466;
+  line-height: 1.45;
+}
+.calc-dia-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.calc-dia-topo label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.calc-refeicao {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.16);
+}
+.calc-refeicao-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calc-refeicao-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.calc-refeicao-head span {
+  font-weight: 600;
+  color: #6b5547;
+}
+.calc-itens {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-itens li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(125, 100, 79, 0.12);
+}
+.calc-itens li span {
+  display: grid;
+}
+.calc-itens small {
+  color: #8a7466;
+}
+.calc-link {
+  border: 0;
+  background: none;
+  color: #a2483f;
+  font-weight: 600;
+  padding: 4px;
+}
+.calc-btn,
+.calc-btn-sec {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.calc-btn {
+  border: 0;
+  background: #3d2c24;
+  color: #fff;
+}
+.calc-btn:disabled {
+  opacity: 0.45;
+}
+.calc-btn-sec {
+  border: 1px solid rgba(61, 44, 36, 0.3);
+  background: #fff;
+  color: #3d2c24;
+}
+.calc-add {
+  margin-top: 8px;
+  width: 100%;
+}
+.calc-calcular {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 6px;
+  font-size: 1.1rem;
+}
+.calc-novo {
+  margin-top: 10px;
+}
+.calc-novo-nome {
+  margin: 0 0 8px;
+}
+.calc-novo-qtd {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}
+.calc-novo-qtd label,
+.calc-dados label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.calc-novo-total {
+  margin: 8px 0 0;
+  color: #6b5547;
+}
+.calc-novo-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+.calc-dados {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.16);
+}
+.calc-dados h3 {
+  margin: 0;
+}
+.calc-resultado {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: radial-gradient(120% 80% at 50% 0%, #fff8f1 0%, #f6e6da 100%);
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.18);
+}
+.calc-resultado-numeros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: center;
+}
+.calc-resultado-numeros span {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b5547;
+}
+.calc-resultado-numeros strong {
+  font-size: 1.45rem;
+}
+.calc-macros {
+  margin: 10px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6b5547;
+}
+.calc-resultado h3 {
+  margin: 8px 0 4px;
+  font-size: 1.15rem;
+}
+.calc-resultado p {
+  line-height: 1.5;
+}
+.calc-elogio {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #eaf3ea;
+  color: #2f5a35;
+}
+.calc-historico {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.calc-historico button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(125, 100, 79, 0.16);
+  color: #3d2c24;
+  text-align: left;
+}
+.calc-historico span {
+  display: grid;
+}
+.calc-historico small {
+  color: #8a7466;
+}
+.calc-hist-kcal {
+  font-weight: 700;
+  white-space: nowrap;
+}

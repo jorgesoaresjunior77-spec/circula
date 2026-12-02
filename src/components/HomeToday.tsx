@@ -38,6 +38,8 @@ import { HomeMenuWheel } from './HomeMenuWheel'
 import { useHomeDecor } from './HomeDecor'
 import { useCarroHome } from '../lib/carro'
 import { HomeMaternidadeBanner } from './Maternidade'
+import tabelinhaCard from '../assets/tabelinha-card.webp'
+import calculadoraCard from '../assets/calculadora-card.webp'
 import { HomeCasamentoBanner } from './HomeCasamentoBanner'
 import { HomeFluirCards, requestFluirPackage } from './Fluir'
 
@@ -445,6 +447,22 @@ export function HomeToday({
           label="Diário da Gratidão"
           onOpen={() => onNavigate('diario')}
         />
+      </div>
+
+      {/* Tabelinha de Menstruação e Calculadora de Alimentos (02/12/2026): dois cards redondos, título em cima. */}
+      <div className="home-redondos">
+        <button type="button" className="home-redondo" onClick={() => onNavigate('tabelinha')}>
+          <span className="home-redondo-titulo">Tabelinha de Menstruação</span>
+          <span className="home-redondo-img">
+            <img src={tabelinhaCard} alt="" loading="lazy" decoding="async" />
+          </span>
+        </button>
+        <button type="button" className="home-redondo" onClick={() => onNavigate('calculadora')}>
+          <span className="home-redondo-titulo">Calculadora de Alimentos</span>
+          <span className="home-redondo-img">
+            <img src={calculadoraCard} alt="" loading="lazy" decoding="async" />
+          </span>
+        </button>
       </div>
 
       {/* Maternidade: linha, um respiro e a faixa desenhada de ponta a ponta (abre Mom e Baby). */}

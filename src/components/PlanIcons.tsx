@@ -330,6 +330,28 @@ export function RingsPlanIcon(p: Props) {
   )
 }
 
+/** Tabelinha de Menstruação: o anel do ciclo com a gotinha no meio. */
+export function CyclePlanIcon(p: Props) {
+  return (
+    <Svg {...p}>
+      <circle cx="16" cy="16" r="11" strokeDasharray="3 2.6" />
+      <path d="M16 10.5c2.6 3.2 3.8 5.2 3.8 7a3.8 3.8 0 0 1-7.6 0c0-1.8 1.2-3.8 3.8-7z" />
+    </Svg>
+  )
+}
+
+/** Calculadora de Alimentos: prato com garfo e faca. */
+export function PlatePlanIcon(p: Props) {
+  return (
+    <Svg {...p}>
+      <circle cx="16" cy="17" r="8" />
+      <circle cx="16" cy="17" r="4.5" />
+      <path d="M4.5 7v6.5M3 7v4a1.5 1.5 0 0 0 3 0V7M4.5 13.5V27" />
+      <path d="M27.5 7c-1.8 1.2-2.5 3.5-2.5 6.5h2.5V27" />
+    </Svg>
+  )
+}
+
 export const PLAN_ICONS: Record<ProductKey | 'circula' | 'premium', (p: Props) => React.ReactElement> = {
   circula: CirculaPlanIcon,
   premium: PremiumPlanIcon,
@@ -364,4 +386,6 @@ export const PLAN_ICONS: Record<ProductKey | 'circula' | 'premium', (p: Props) =
   mom: MomPlanIcon,
   baby: BabyPlanIcon,
   casamento: RingsPlanIcon,
+  tabelinha: CyclePlanIcon,
+  calc_alimentos: PlatePlanIcon,
 }

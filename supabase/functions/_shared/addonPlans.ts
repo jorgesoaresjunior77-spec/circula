@@ -38,6 +38,8 @@ export type AddonPlanKey =
   | 'mom'
   | 'baby'
   | 'casamento'
+  | 'tabelinha'
+  | 'calc_alimentos'
   | 'premium'
 
 export type AsaasCycle = 'MONTHLY' | 'SEMIANNUALLY' | 'YEARLY'
@@ -74,6 +76,8 @@ export const ADDON_PLAN_KEYS: AddonPlanKey[] = [
   'mom',
   'baby',
   'casamento',
+  'tabelinha',
+  'calc_alimentos',
   'premium',
 ]
 
@@ -109,6 +113,8 @@ export const ADDON_NAMES: Record<AddonPlanKey, string> = {
   mom: 'Mom',
   baby: 'Baby',
   casamento: 'Casamento',
+  tabelinha: 'Tabelinha de Menstruação',
+  calc_alimentos: 'Calculadora de Alimentos',
   premium: 'Círcula Premium',
 }
 
@@ -146,6 +152,9 @@ const MONTHLY: Record<AddonPlanKey, number> = {
   mom: 980,
   baby: 980,
   casamento: 1190,
+  // 02/12/2026: Tabelinha de Menstruação e Calculadora de Alimentos (também no Premium, que não muda de preço)
+  tabelinha: 1190,
+  calc_alimentos: 690,
   premium: 5990,
 }
 
@@ -276,6 +285,10 @@ export function packagesForPlan(key: AddonPlanKey | typeof BUNDLE_PLAN_KEY, bund
       return ['baby']
     case 'casamento':
       return ['casamento']
+    case 'tabelinha':
+      return ['tabelinha']
+    case 'calc_alimentos':
+      return ['calc_alimentos']
     case 'premium':
       return ['premium']
     default:
