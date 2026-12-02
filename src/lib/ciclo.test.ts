@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ciclosCompletos, faseDoDia, fraseCentral, resumir } from './ciclo'
+import { ciclosCompletos, faseDoDia, fraseCentral, mensagemDoCiclo, resumir } from './ciclo'
 
 const p = (id: string, start_on: string, end_on: string | null = null) => ({ id, start_on, end_on })
 
@@ -42,5 +42,24 @@ describe('Tabelinha — contas do ciclo', () => {
     expect(faseDoDia(8, 28, 5)).toBe('folicular')
     expect(faseDoDia(14, 28, 5)).toBe('ovulacao')
     expect(faseDoDia(20, 28, 5)).toBe('lutea')
+  })
+
+  it('mensagem do fim do ciclo usa o que ela anotou', () => {
+    const m = mensagemDoCiclo(
+      [
+        { day: '2026-11-01', flow: 'medio', symptoms: ['Cólica'], mood: 'Bem' },
+        { day: '2026-11-02', flow: 'leve', symptoms: ['Cólica', 'Cansaço'], mood: 'Feliz' },
+      ],
+      29,
+      28,
+    )
+    expect(m.linhas.join(' ')).toMatch(/anotou 2 dias/)
+    expect(m.linhas.join(' ')).toContain('cólica (2 dias)')
+    expect(m.linhas.join(' ')).toMatch(/humor esteve leve/)
+    expect(m.linhas.join(' ')).toMatch(/durou 29 dias, perto da sua média de 28/)
+  })
+
+  it('sem anotações, a mensagem é gentil', () => {
+    expect(mensagemDoCiclo([], 40, 28).linhas.join(' ')).toMatch(/tudo bem/)
   })
 })

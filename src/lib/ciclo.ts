@@ -173,3 +173,55 @@ export const HUMORES = ['Bem', 'Feliz', 'Sensível', 'Irritada', 'Ansiosa', 'Tri
 
 export const SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
 export const MESES_CURTOS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+
+/** Legenda das fases (texto fixo, educativo, sem diagnóstico). */
+export const FASE_EXPLICA: Record<Fase, string> = {
+  menstruacao:
+    'Os dias em que a menstruação desce. O corpo renova o revestimento do útero. É comum sentir cólica, cansaço e vontade de ficar mais quietinha: descanse quando puder.',
+  folicular:
+    'Começa junto com a menstruação e segue até perto da ovulação. A energia costuma voltar aos poucos, e muitas mulheres se sentem mais dispostas e criativas.',
+  ovulacao:
+    'Os dias em que o ovário libera o óvulo, mais ou menos 14 dias antes da próxima menstruação. É o período mais fértil do ciclo, e algumas mulheres sentem um leve incômodo de um lado da barriga.',
+  lutea:
+    'Da ovulação até a próxima menstruação. Perto do fim, podem aparecer inchaço, seios sensíveis, vontade de doce e o humor mais sensível. Seja gentil com você nesses dias.',
+}
+
+export interface LogDoDia {
+  day: string
+  flow: 'leve' | 'medio' | 'intenso' | null
+  symptoms: string[]
+  mood: string | null
+}
+
+export interface MensagemCiclo {
+  titulo: string
+  linhas: string[]
+}
+
+const HUMOR_LEVE = new Set(['Bem', 'Feliz'])
+
+/** Mensagem do fim do ciclo (textos fixos montados com o que ela anotou). */
+export function mensagemDoCiclo(logs: LogDoDia[], duracaoCiclo: number, mediaCiclo: number): MensagemCiclo {
+  const linhas: string[] = []
+  const anotados = logs.length
+  if (anotados === 0) {
+    linhas.push('Neste ciclo você não anotou como estava nos dias — tudo bem! No próximo, toque em Salvar o meu dia sempre que quiser, e eu monto um resumo mais completo para você.')
+  } else {
+    linhas.push(`Você se cuidou e anotou ${anotados} ${anotados === 1 ? 'dia' : 'dias'} deste ciclo. Isso é se conhecer de verdade. 💛`)
+    const contagem = new Map<string, number>()
+    logs.forEach((l) => l.symptoms.forEach((s) => contagem.set(s, (contagem.get(s) ?? 0) + 1)))
+    const top = [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]
+    if (top) linhas.push(`O que mais apareceu foi ${top[0].toLowerCase()} (${top[1]} ${top[1] === 1 ? 'dia' : 'dias'}). Nesses dias, acolha o seu corpo com calma.`)
+    else linhas.push('Você quase não teve sintomas anotados neste ciclo. Que bom!')
+    const humores = logs.map((l) => l.mood).filter((m): m is string => !!m)
+    if (humores.length > 0) {
+      const leves = humores.filter((m) => HUMOR_LEVE.has(m)).length
+      if (leves >= humores.length / 2) linhas.push('O seu humor esteve leve na maior parte dos dias anotados. Guarde essa sensação boa. 🌷')
+      else linhas.push('Alguns dias foram mais sensíveis — e está tudo bem sentir. Você atravessou cada um deles. 🌷')
+    }
+  }
+  const dif = duracaoCiclo - mediaCiclo
+  if (Math.abs(dif) <= 3) linhas.push(`Seu ciclo durou ${duracaoCiclo} dias, perto da sua média de ${mediaCiclo}.`)
+  else linhas.push(`Seu ciclo durou ${duracaoCiclo} dias (a sua média é ${mediaCiclo}). Variações acontecem; se ficarem frequentes, vale conversar com a sua ginecologista.`)
+  return { titulo: 'Seu ciclo se fechou 🌸', linhas }
+}

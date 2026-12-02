@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import {
+  FASE_EXPLICA,
   FASE_NOME,
   HUMORES,
   MESES_CURTOS,
@@ -12,11 +13,12 @@ import {
   faseDaData,
   fraseCentral,
   isoParaData,
+  mensagemDoCiclo,
   ordenar,
   resumir,
   somarDias,
 } from '../lib/ciclo'
-import type { Fase, Periodo } from '../lib/ciclo'
+import type { Fase, LogDoDia, MensagemCiclo, Periodo } from '../lib/ciclo'
 
 // Tabelinha de Menstruação (02/12/2026). Inspirada no visual de referência enviado pela usuária
 // (anel de dias, faixa da semana com ondas e as fases embaixo), em português e nas cores do Círcula.
@@ -179,17 +181,22 @@ function Faixa({ hoje, resumo }: { hoje: string; resumo: ReturnType<typeof resum
 export function TabelinhaPage() {
   const hoje = hojeIso()
   const [periodos, setPeriodos] = useState<Periodo[] | null>(null)
+  const [logs, setLogs] = useState<LogDoDia[]>([])
+  // o que está marcado na tela; só vai para o histórico ao tocar em "Salvar o meu dia"
   const [log, setLog] = useState<DiaLog>(LOG_VAZIO)
+  const [salvoHoje, setSalvoHoje] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [folha, setFolha] = useState<null | 'inicio' | 'fim'>(null)
   const [dataFolha, setDataFolha] = useState(hoje)
   const [busy, setBusy] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [mensagem, setMensagem] = useState<MensagemCiclo | null>(null)
+  const [abertoResumo, setAbertoResumo] = useState<string | null>(null)
 
   const carregar = useCallback(async () => {
     const [p, l] = await Promise.all([
       supabase.from('menstrual_periods').select('id, start_on, end_on').order('start_on', { ascending: true }),
-      supabase.from('menstrual_day_logs').select('flow, symptoms, mood').eq('day', hoje).maybeSingle(),
+      supabase.from('menstrual_day_logs').select('day, flow, symptoms, mood').order('day', { ascending: false }).limit(400),
     ])
     if (p.error) {
       setErro('Não foi possível abrir a sua tabelinha agora. Tente de novo.')
@@ -197,8 +204,13 @@ export function TabelinhaPage() {
       return
     }
     setPeriodos((p.data ?? []) as Periodo[])
-    const d = l.data as DiaLog | null
-    if (d) setLog({ flow: d.flow ?? null, symptoms: d.symptoms ?? [], mood: d.mood ?? null })
+    const todos = ((l.data ?? []) as LogDoDia[]).map((x) => ({ ...x, symptoms: x.symptoms ?? [] }))
+    setLogs(todos)
+    const d = todos.find((x) => x.day === hoje)
+    if (d) {
+      setLog({ flow: d.flow ?? null, symptoms: d.symptoms, mood: d.mood ?? null })
+      setSalvoHoje(true)
+    }
   }, [hoje])
 
   useEffect(() => {
@@ -215,18 +227,27 @@ export function TabelinhaPage() {
     window.setTimeout(() => setAviso(null), 3500)
   }
 
+  /** Resumo de um ciclo que já fechou (de um início até o dia antes do próximo). */
+  function resumoDoCiclo(inicio: string, proximoInicio: string): MensagemCiclo {
+    const dosDias = logs.filter((l) => l.day >= inicio && l.day < proximoInicio)
+    return mensagemDoCiclo(dosDias, diasEntre(inicio, proximoInicio), resumo.ciclo)
+  }
+
   async function salvarFolha() {
     if (!folha || busy) return
     setBusy(true)
     setErro(null)
     if (folha === 'inicio') {
+      const anteriores = ordenar(periodos ?? []).filter((p) => p.start_on < dataFolha)
+      const anterior = anteriores[anteriores.length - 1]
       const { error } = await supabase.from('menstrual_periods').insert({ start_on: dataFolha })
       if (error) setErro(error.code === '23505' ? 'Essa data já está anotada.' : 'Não foi possível anotar. Tente de novo.')
+      else if (anterior && diasEntre(anterior.start_on, dataFolha) >= 15) setMensagem(resumoDoCiclo(anterior.start_on, dataFolha))
       else avisar('Anotado! Cuide-se com carinho hoje. 🌸')
     } else if (ultimo) {
       const { error } = await supabase.from('menstrual_periods').update({ end_on: dataFolha }).eq('id', ultimo.id)
       if (error) setErro('A data do fim precisa ser depois do início (até 20 dias).')
-      else avisar('Pronto, anotado o fim da menstruação.')
+      else avisar('Pronto, anotado o fim da menstruação. 🌷')
     }
     setBusy(false)
     setFolha(null)
@@ -240,17 +261,30 @@ export function TabelinhaPage() {
     await carregar()
   }
 
-  async function salvarLog(novo: DiaLog) {
+  function marcar(novo: DiaLog) {
     setLog(novo)
+    setSalvoHoje(false)
+  }
+
+  async function salvarDia() {
+    setBusy(true)
     const { error } = await supabase
       .from('menstrual_day_logs')
-      .upsert({ day: hoje, flow: novo.flow, symptoms: novo.symptoms, mood: novo.mood, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,day' })
-    if (error) setErro('Não foi possível guardar como você está hoje. Tente de novo.')
+      .upsert({ day: hoje, flow: log.flow, symptoms: log.symptoms, mood: log.mood, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,day' })
+    setBusy(false)
+    if (error) {
+      setErro('Não foi possível salvar o seu dia. Tente de novo.')
+      return
+    }
+    setSalvoHoje(true)
+    avisar('Seu dia foi salvo no histórico. 💛')
+    await carregar()
   }
 
   if (periodos === null) return <p className="home-muted">Carregando…</p>
 
   const historico = ordenar(periodos).reverse()
+  const diasAnotados = logs.slice(0, 14)
 
   return (
     <section className="tab-page">
@@ -268,8 +302,9 @@ export function TabelinhaPage() {
               setFolha(emAndamento ? 'fim' : 'inicio')
             }}
           >
-            {emAndamento ? 'Terminou' : 'Registrar menstruação'}
+            {emAndamento ? 'Avisar que terminou' : 'Registrar menstruação'}
           </button>
+          {emAndamento && <span className="tab-centro-dica">Toque quando a menstruação acabar</span>}
         </Anel>
 
         <Faixa hoje={hoje} resumo={resumo} />
@@ -317,6 +352,24 @@ export function TabelinhaPage() {
       )}
 
       <div className="tab-bloco">
+        <h3>O que é cada fase</h3>
+        <ul className="tab-legenda">
+          {(['menstruacao', 'folicular', 'ovulacao', 'lutea'] as const).map((f) => (
+            <li key={f} className={resumo.fase === f ? 'tab-legenda--agora' : undefined}>
+              <span className="tab-legenda-cor" style={{ background: COR[f] }} aria-hidden="true" />
+              <span>
+                <strong>
+                  {FASE_NOME[f]}
+                  {resumo.fase === f ? ' · você está aqui' : ''}
+                </strong>
+                <small>{FASE_EXPLICA[f]}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="tab-bloco">
         <h3>Como você está hoje?</h3>
         <p className="tab-rotulo">Fluxo</p>
         <div className="tab-chips">
@@ -326,7 +379,7 @@ export function TabelinhaPage() {
               type="button"
               className={`tab-chip${log.flow === f ? ' tab-chip--on' : ''}`}
               aria-pressed={log.flow === f}
-              onClick={() => void salvarLog({ ...log, flow: log.flow === f ? null : f })}
+              onClick={() => marcar({ ...log, flow: log.flow === f ? null : f })}
             >
               {f === 'leve' ? 'Leve' : f === 'medio' ? 'Médio' : 'Intenso'}
             </button>
@@ -342,7 +395,7 @@ export function TabelinhaPage() {
                 type="button"
                 className={`tab-chip${on ? ' tab-chip--on' : ''}`}
                 aria-pressed={on}
-                onClick={() => void salvarLog({ ...log, symptoms: on ? log.symptoms.filter((x) => x !== s) : [...log.symptoms, s] })}
+                onClick={() => marcar({ ...log, symptoms: on ? log.symptoms.filter((x) => x !== s) : [...log.symptoms, s] })}
               >
                 {s}
               </button>
@@ -357,12 +410,15 @@ export function TabelinhaPage() {
               type="button"
               className={`tab-chip${log.mood === h ? ' tab-chip--on' : ''}`}
               aria-pressed={log.mood === h}
-              onClick={() => void salvarLog({ ...log, mood: log.mood === h ? null : h })}
+              onClick={() => marcar({ ...log, mood: log.mood === h ? null : h })}
             >
               {h}
             </button>
           ))}
         </div>
+        <button type="button" className="tab-btn-principal tab-salvar" onClick={() => void salvarDia()} disabled={busy}>
+          {salvoHoje ? 'Salvo ✓ (toque para salvar de novo)' : 'Salvar o meu dia'}
+        </button>
       </div>
 
       <div className="tab-bloco">
@@ -375,22 +431,63 @@ export function TabelinhaPage() {
               const anterior = historico[i + 1]
               const ciclo = anterior ? diasEntre(anterior.start_on, p.start_on) : null
               const dur = p.end_on ? diasEntre(p.start_on, p.end_on) + 1 : null
+              const proximo = historico[i - 1]
+              const fechado = !!proximo && diasEntre(p.start_on, proximo.start_on) >= 15
+              const msg = fechado ? resumoDoCiclo(p.start_on, proximo.start_on) : null
               return (
-                <li key={p.id}>
-                  <span>
-                    <strong>Começou {dataCurta(p.start_on)}</strong>
-                    <small>
-                      {dur ? `durou ${dur} ${dur === 1 ? 'dia' : 'dias'}` : 'sem data de fim'}
-                      {ciclo ? ` · ciclo de ${ciclo} dias` : ''}
-                    </small>
-                  </span>
-                  <button type="button" className="tab-apagar" onClick={() => void apagar(p)} aria-label={`Apagar a de ${dataCurta(p.start_on)}`}>
-                    Apagar
-                  </button>
+                <li key={p.id} className="tab-historico-item">
+                  <div className="tab-historico-linha">
+                    <span>
+                      <strong>Começou {dataCurta(p.start_on)}</strong>
+                      <small>
+                        {dur ? `durou ${dur} ${dur === 1 ? 'dia' : 'dias'}` : 'sem data de fim'}
+                        {ciclo ? ` · ciclo de ${ciclo} dias` : ''}
+                      </small>
+                    </span>
+                    <span className="tab-historico-acoes">
+                      {msg && (
+                        <button type="button" className="tab-link" onClick={() => setAbertoResumo(abertoResumo === p.id ? null : p.id)}>
+                          {abertoResumo === p.id ? 'Fechar' : 'Ver resumo'}
+                        </button>
+                      )}
+                      <button type="button" className="tab-apagar" onClick={() => void apagar(p)} aria-label={`Apagar a de ${dataCurta(p.start_on)}`}>
+                        Apagar
+                      </button>
+                    </span>
+                  </div>
+                  {msg && abertoResumo === p.id && (
+                    <div className="tab-resumo">
+                      {msg.linhas.map((l) => (
+                        <p key={l}>{l}</p>
+                      ))}
+                    </div>
+                  )}
                 </li>
               )
             })}
           </ul>
+        )}
+
+        {diasAnotados.length > 0 && (
+          <>
+            <p className="tab-rotulo">Seus dias anotados</p>
+            <ul className="tab-dias-anotados">
+              {diasAnotados.map((d) => (
+                <li key={d.day}>
+                  <strong>{dataCurta(d.day)}</strong>
+                  <span>
+                    {[
+                      d.flow ? `fluxo ${d.flow === 'medio' ? 'médio' : d.flow}` : null,
+                      d.symptoms.length > 0 ? d.symptoms.join(', ').toLowerCase() : null,
+                      d.mood ? `humor: ${d.mood.toLowerCase()}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'sem marcações'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
 
@@ -402,7 +499,7 @@ export function TabelinhaPage() {
       {folha && (
         <div className="tab-folha-fundo" onClick={() => setFolha(null)}>
           <div className="tab-folha" role="dialog" aria-modal="true" aria-label={folha === 'inicio' ? 'Registrar menstruação' : 'Fim da menstruação'} onClick={(e) => e.stopPropagation()}>
-            <h3>{folha === 'inicio' ? 'Quando a menstruação começou?' : 'Quando a menstruação terminou?'}</h3>
+            <h3>{folha === 'inicio' ? 'Quando a menstruação começou?' : 'Em que dia a menstruação terminou?'}</h3>
             <input
               type="date"
               value={dataFolha}
@@ -418,6 +515,24 @@ export function TabelinhaPage() {
                 {busy ? 'Salvando…' : 'Salvar'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {mensagem && (
+        <div className="tab-folha-fundo tab-folha-fundo--meio" onClick={() => setMensagem(null)}>
+          <div className="tab-mensagem" role="dialog" aria-modal="true" aria-label={mensagem.titulo} onClick={(e) => e.stopPropagation()}>
+            <span className="tab-mensagem-flor" aria-hidden="true">
+              🌸
+            </span>
+            <h3>{mensagem.titulo}</h3>
+            {mensagem.linhas.map((l) => (
+              <p key={l}>{l}</p>
+            ))}
+            <p className="tab-mensagem-fim">Um novo ciclo começa agora. Cuide-se com carinho. 💛</p>
+            <button type="button" className="tab-btn-principal" onClick={() => setMensagem(null)}>
+              Obrigada!
+            </button>
           </div>
         </div>
       )}
