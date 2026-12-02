@@ -2,7 +2,6 @@ import { m, inViewOnce, riseVariants, tapPress } from '../lib/motionKit'
 import { useMemo } from 'react'
 import type { NavKey } from './PrimaryNav'
 import { useDragCarousel, LOOP_EXTRA_COPIES } from '../hooks/useDragCarousel'
-import { useCenterHighlight } from '../hooks/useCenterHighlight'
 
 // C2 — Faixa editorial "Seu Círcula de hoje".
 //
@@ -150,8 +149,6 @@ export function HomeExperienceStrip({
   )
 
   const { viewportRef, seqRef, loop, dragging } = useDragCarousel(experiences.length, { autoplay: false })
-  // Linha fina no meio da tela: o card que passa por ela fica em evidência.
-  useCenterHighlight(viewportRef, '.exp-card-item', 'exp-card-item--center', [experiences.length, loop])
 
   const renderCard = (exp: Experience, clone: boolean) => (
     <li key={clone ? `${exp.key}-clone` : exp.key} className="exp-card-item">
@@ -177,8 +174,6 @@ export function HomeExperienceStrip({
     <m.section className="exp-strip exp-strip--hoje" aria-label="Seu Círcula de Hoje" {...inViewOnce} variants={riseVariants}>
       {/* Sem título visível (pedido de 2026-11-12): os cartões sobem para o
           lugar da palavra "Menu"; o nome da faixa segue no aria-label. */}
-      <div className="exp-viewport-wrap">
-      <span className="exp-center-line" aria-hidden="true" />
       <div
         className={`exp-viewport exp-viewport--draggable${loop ? ' exp-viewport--looping' : ''}${dragging ? ' exp-viewport--dragging' : ''}`}
         ref={viewportRef}
@@ -194,7 +189,6 @@ export function HomeExperienceStrip({
               </ul>
             ))}
         </div>
-      </div>
       </div>
     </m.section>
   )

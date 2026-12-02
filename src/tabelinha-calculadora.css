@@ -45,11 +45,10 @@
 .home-redondo:active .home-redondo-img {
   transform: scale(0.97);
 }
-.home-redondo-img img {
+.home-redondo-img svg {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scale(1.08);
 }
 
 /* ---- Tabelinha ---- */
@@ -659,4 +658,49 @@
 .calc-hist-kcal {
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* ---- Tabelinha: a faixa de dias (bem larga) rola por dentro e não alarga a página ---- */
+.tab-page,
+.calc-page,
+.tab-painel,
+.tab-faixa,
+.tab-bloco,
+.tab-cards {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.tab-page,
+.calc-page {
+  width: 100%;
+  overflow-x: hidden;
+}
+.tab-faixa {
+  width: 100%;
+}
+.tab-anel {
+  width: min(78vw, 300px);
+}
+.tab-anel-centro {
+  inset: 20%;
+}
+.tab-centro-2 {
+  font-size: 1.7rem;
+}
+.tab-btn-principal {
+  font-size: 0.9rem;
+  padding: 0 14px;
+  min-height: 40px;
+}
+.tab-hoje {
+  font-size: 1.6rem;
+}
+
+/* campos de texto da calculadora não passam da borda do card */
+.calc-page input,
+.calc-page select,
+.tab-folha input {
+  box-sizing: border-box;
+  max-width: 100%;
 }

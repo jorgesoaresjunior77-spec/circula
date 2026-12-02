@@ -292,7 +292,7 @@ export function CalculadoraAlimentosPage() {
 
   async function calcular() {
     if (!itens || !perfil) return
-    if (!perfil.altura || !perfil.peso || !perfil.atividade) {
+    if (!perfil.altura || !perfil.peso) {
       setFormAltura(perfil.altura ? String(perfil.altura) : '')
       setFormPeso(perfil.peso ? String(perfil.peso).replace('.', ',') : '')
       setFormAtiv(perfil.atividade ?? 'pouca')
@@ -301,7 +301,7 @@ export function CalculadoraAlimentosPage() {
     }
     const soma = (k: keyof ItemDiario) => itens.reduce((s, i) => s + Number(i[k]), 0)
     const kcal = soma('kcal')
-    const alvo = gastoEstimado(perfil.peso, perfil.altura, perfil.idade ?? 40, perfil.atividade)
+    const alvo = gastoEstimado(perfil.peso, perfil.altura, perfil.idade ?? 40, perfil.atividade ?? 'pouca')
     const sit = itens.length > 0 ? situacao(kcal, alvo) : null
     const extras = elogios(itens, LISTA)
     const r = { kcal, alvo, sit, extras, prot: soma('protein'), carb: soma('carbs'), gord: soma('fat'), fibra: soma('fiber') }
@@ -452,7 +452,7 @@ export function CalculadoraAlimentosPage() {
                 </select>
               </label>
               <button type="submit" className="calc-btn">
-                Guardar e calcular
+                Guardar meus dados
               </button>
             </form>
           )}
@@ -486,6 +486,19 @@ export function CalculadoraAlimentosPage() {
                 </p>
               ))}
               <p className="calc-fonte">
+                Usei {fmt(perfil?.peso ?? 0)} kg e {perfil?.altura} cm (do seu IMC).{' '}
+                <button
+                  type="button"
+                  className="calc-link"
+                  onClick={() => {
+                    setFormAltura(perfil?.altura ? String(perfil.altura) : '')
+                    setFormPeso(perfil?.peso ? String(perfil.peso).replace('.', ',') : '')
+                    setFormAtiv(perfil?.atividade ?? 'pouca')
+                    setPedirDados(true)
+                  }}
+                >
+                  Mudar meus dados
+                </button>{' '}
                 O gasto do dia é uma estimativa (peso, altura, idade e quanto você se movimenta) e as medidas caseiras são aproximadas. Não é uma
                 orientação nutricional: para um plano feito para você, fale com a nutricionista.
               </p>

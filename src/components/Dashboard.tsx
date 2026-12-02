@@ -1852,7 +1852,8 @@ export function Dashboard({
     <section className={`dashboard${coverHero && heroUrl ? ' dashboard--hero' : ''}`}>
       <PaletteGrade />
       <PullToRefresh navKey={effectiveNav} />
-      <SnowGlobe enabled={homeDecor.snow_enabled && !!profile && profile.role !== 'master'} />
+      {/* Neve só na página inicial (02/12/2026). */}
+      <SnowGlobe enabled={homeDecor.snow_enabled && !!profile && profile.role !== 'master' && effectiveNav === 'inicio' && !viewingProfileId} />
       {coverHero && heroUrl && (
         <div className="hero-bg" ref={heroBgRef} aria-hidden="true">
           <img src={heroUrl} alt="" decoding="async" />

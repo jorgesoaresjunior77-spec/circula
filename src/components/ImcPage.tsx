@@ -79,6 +79,18 @@ export function ImcPage({ onTalkToNutri }: ImcPageProps) {
     setError(null)
     setResult(calcImc(w, h))
     void saveWeight(w)
+    void saveHeight(h)
+  }
+
+  // 02/12/2026: a altura também fica guardada (a Calculadora de Alimentos usa, sem perguntar de novo).
+  async function saveHeight(h: number) {
+    try {
+      const { data } = await supabase.auth.getUser()
+      const id = data.user?.id
+      if (id) await supabase.from('profiles').update({ altura_cm: Math.round(h) }).eq('id', id)
+    } catch {
+      /* sem conta ou sem rede: o cálculo continua valendo */
+    }
   }
 
   // O peso calculado já entra na evolução (um registro por dia), sem digitar de novo.
