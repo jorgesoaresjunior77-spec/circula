@@ -114,7 +114,7 @@ export function HomeMenuWheel({ onNavigate, imagePaths, showSubscriptions = true
       icon: <CarIcon name={carro.icone} size={34} />,
     })
   }
-  // Minha Casa (02/12/2026): logo acima do Carro em Dia, no mesmo formato (e 10% mais baixo, no CSS).
+  // Minha Casa (02/12/2026): logo acima do Carro em Dia, no mesmo formato (no formato de Dicas de leitura, 20% mais baixo, no CSS).
   const posCasa = carro?.ativo ? items.findIndex((x) => x.key === 'carro') : 0
   items.splice(Math.max(posCasa, 0), 0, {
     key: 'casa',
@@ -123,7 +123,7 @@ export function HomeMenuWheel({ onNavigate, imagePaths, showSubscriptions = true
     tint: 'linear-gradient(135deg,#ecd9c6,#d6b286)',
     icon: <CasaIcon size={34} />,
   })
-  // A Minha Casa não muda a alternância dos outros cards: ela usa o mesmo lado e a mesma cor do card logo abaixo.
+  // A Minha Casa não muda a alternância dos outros cards; ela tem o formato do card Dicas de leitura (escuro, foto à direita).
   let n = 0
   const lado = items.map((it) => (it.key === 'casa' ? -1 : n++))
   const ladoDe = (i: number) => (lado[i] >= 0 ? lado[i] : lado[i + 1] ?? 0)
@@ -133,7 +133,7 @@ export function HomeMenuWheel({ onNavigate, imagePaths, showSubscriptions = true
     <m.section className="home-wheel home-wheel--stack" aria-label="Menu de conteúdos" {...inViewOnce} variants={riseVariants}>
       <ul className="wheel-list">
         {items.map((item, i) => (
-          <li key={item.key} className={`wheel-item wheel-item--${item.key} ${ladoDe(i) % 2 === 0 ? 'wheel-item--borda wheel-item--foto-esq' : 'wheel-item--cheio wheel-item--foto-dir'}`}>
+          <li key={item.key} className={`wheel-item wheel-item--${item.key} ${item.key !== 'casa' && ladoDe(i) % 2 === 0 ? 'wheel-item--borda wheel-item--foto-esq' : 'wheel-item--cheio wheel-item--foto-dir'}`}>
             <button type="button" className="wheel-card" onClick={() => onNavigate(item.key)}>
               <WheelPhoto item={item} path={imagePaths?.[item.imageKey]} />
               <span className="wheel-text">

@@ -54,12 +54,13 @@ describe('Minha Casa — tela', () => {
 
 describe('Menu do Início', () => {
   const carro = { ativo: true, titulo: 'Carro em Dia', subtitulo: '', icone: 'carro', ordem: 0, teaser: '', tempo_resposta: '', lembrete_dias: 3, imagem: null, imagem_alt: null }
-  it('Minha Casa fica logo acima do Carro em Dia, no mesmo formato, sem mudar os outros cards', () => {
+  it('Minha Casa fica logo acima do Carro em Dia, no formato de Dicas de leitura, sem mudar os outros cards', () => {
     const { container } = render(<HomeMenuWheel onNavigate={() => {}} carro={carro} />)
     const itens = [...container.querySelectorAll('.wheel-item')]
     expect(itens[0].className).toContain('wheel-item--casa')
     expect(itens[1].className).toContain('wheel-item--carro')
-    expect(itens[0].className).toContain('wheel-item--borda')
+    expect(itens[0].className).toContain('wheel-item--cheio')
+    expect(itens[0].className).toContain('wheel-item--foto-dir')
     expect(itens[1].className).toContain('wheel-item--borda')
     expect(itens[2].className).toContain('wheel-item--cheio')
   })

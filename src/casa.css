@@ -1,15 +1,14 @@
-/* Minha Casa (02/12/2026): card do menu do Início logo acima do Carro em Dia, no mesmo formato, 10% mais baixo. */
-.home-wheel--stack .wheel-item--casa.wheel-item--borda .wheel-card {
-  height: 56px;
+/* Minha Casa (02/12/2026): card do menu do Início logo acima do Carro em Dia, no formato do card Dicas de leitura
+   (escuro, foto à direita, nome no meio da parte escura), com 20% a menos de altura (124 px -> 99 px). */
+.home-wheel--stack .wheel-item--casa .wheel-card {
+  height: 99px !important;
 }
-.home-wheel--stack .wheel-item--casa.wheel-item--cheio .wheel-card {
-  height: 112px;
-}
-.wheel-item--casa .wheel-title {
-  letter-spacing: 0.14em !important;
-}
-.home-wheel--stack .wheel-item--casa.wheel-item--borda .wheel-card .wheel-title {
-  font-size: 22px;
+.home-wheel--stack .wheel-item--casa .wheel-text {
+  width: 64%;
+  padding: 0 10px;
+  justify-content: center;
+  text-align: center;
+  margin-right: 36%;
 }
 .casa-page .help-categories {
   list-style: none;
