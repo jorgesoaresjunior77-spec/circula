@@ -99,9 +99,12 @@ select pg_temp.expect_bool('101: master le subscription de plataforma de prof ->
   pg_temp.fx('master'),
   format('select public.calculate_subscription_state(%L) is not null', pg_temp.fx('prof_platform_sub')), true);
 
-select pg_temp.expect_bool('101: anon tenta ler member_sub_A -> BLOQUEADO (NULL)',
+-- Desde 20261231270000_seguranca_funcoes.sql o anon nem tem EXECUTE nesta
+-- função (permission denied); antes ela devolvia NULL. As duas formas são
+-- bloqueio: o que não pode acontecer é devolver o estado da assinatura.
+select pg_temp.expect_locked('101: anon tenta ler member_sub_A -> BLOQUEADO (NULL ou sem EXECUTE)',
   null,
-  format('select public.calculate_subscription_state(%L) is null', pg_temp.fx('member_sub_A')), true);
+  format('select count(*) from (select public.calculate_subscription_state(%L) as s) x where x.s is not null', pg_temp.fx('member_sub_A')));
 
 select pg_temp.expect_bool('101: UUID inexistente -> NULL para qualquer persona (sem diferenciar "nao existe" de "nao e seu")',
   pg_temp.fx('member'),
