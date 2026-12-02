@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { GUIAS, guiaPorSlug, slugDoLink } from './passoAPasso'
+import sql from '../../supabase/migrations/20261231290000_passo_a_passo_visitas_financas_nome.sql?raw'
 
 describe('Passo a passo do Círcula', () => {
   it('cada guia tem slug único, passos e texto do post', () => {
@@ -23,7 +22,6 @@ describe('Passo a passo do Círcula', () => {
   })
 
   it('a função do banco posta os mesmos guias, na mesma ordem', () => {
-    const sql = readFileSync(resolve(__dirname, '../../supabase/migrations/20261231290000_passo_a_passo_visitas_financas_nome.sql'), 'utf8')
     const doBanco = [...sql.matchAll(/^\s+\((\d+), '([a-z-]+)', /gm)].map((m) => m[2])
     expect(doBanco).toEqual(GUIAS.map((g) => g.slug))
   })
