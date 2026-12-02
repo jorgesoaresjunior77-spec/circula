@@ -1,4 +1,5 @@
 import { useFollow, useMyVisitTotals, useRecentVisitors } from '../hooks/useFollow'
+import { openProfile } from '../lib/appNavigate'
 
 // No perfil da própria membro: quantas pessoas visitaram o perfil hoje, nos
 // últimos 7 dias e nos últimos 30, e quantas a seguem.
@@ -28,14 +29,22 @@ export function ProfileVisitStats({ profileId }: { profileId: string }) {
           <p className="profile-visitors-title">Visitaram o seu perfil nas últimas 24 horas</p>
           <ul>
             {recentes.map((v) => (
-              <li key={v.visitor_id} title={v.full_name ?? undefined}>
-                {v.avatar_url ? (
-                  <img loading="lazy" decoding="async" src={v.avatar_url} alt={v.full_name ?? 'Visitante'} />
-                ) : (
-                  <span className="profile-visitors-inicial" aria-label={v.full_name ?? 'Visitante'}>
-                    {(v.full_name ?? '?').trim().charAt(0).toUpperCase()}
-                  </span>
-                )}
+              <li key={v.visitor_id}>
+                <button
+                  type="button"
+                  className="profile-visitors-btn"
+                  title={v.full_name ?? undefined}
+                  aria-label={`Ver o perfil de ${v.full_name ?? 'quem visitou'}`}
+                  onClick={() => openProfile(v.visitor_id)}
+                >
+                  {v.avatar_url ? (
+                    <img loading="lazy" decoding="async" src={v.avatar_url} alt="" />
+                  ) : (
+                    <span className="profile-visitors-inicial" aria-hidden="true">
+                      {(v.full_name ?? '?').trim().charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </button>
               </li>
             ))}
           </ul>

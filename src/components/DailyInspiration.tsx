@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { attribution, displayBody, pickInspiration } from '../lib/inspiration'
 import type { Inspiration } from '../lib/inspiration'
 import { todayParts } from '../lib/weekCalendar'
+import { clearFreshLogin, isFreshLogin } from '../lib/freshLogin'
 
 // Mensagem do dia: aparece em popup, no centro da tela, só quando o app é
 // aberto. Fecha no X, tocando fora, com Esc, ou sozinha depois de alguns
@@ -32,8 +33,14 @@ export function DailyInspiration({ communityId, suppressed = false, onSettled }:
   const today = todayIso()
   const [item, setItem] = useState<Inspiration | null>(null)
   const [closed, setClosed] = useState(false)
+  // Só depois de um login feito agora; ao recarregar a página, não aparece.
+  const [afterLogin] = useState(isFreshLogin)
 
   useEffect(() => {
+    if (!afterLogin) {
+      onSettled?.()
+      return
+    }
     if (!communityId) return
     let cancelled = false
     void (async () => {
@@ -45,7 +52,10 @@ export function DailyInspiration({ communityId, suppressed = false, onSettled }:
       if (cancelled) return
       const picked = pickInspiration((data ?? []) as Inspiration[], today)
       setItem(picked)
-      if (!picked) onSettled?.()
+      if (!picked) {
+        clearFreshLogin()
+        onSettled?.()
+      }
     })()
     return () => {
       cancelled = true
@@ -56,6 +66,7 @@ export function DailyInspiration({ communityId, suppressed = false, onSettled }:
   const open = !!item && !closed && !suppressed
   const close = useCallback(() => {
     setClosed(true)
+    clearFreshLogin()
     onSettled?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

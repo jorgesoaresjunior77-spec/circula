@@ -65,7 +65,7 @@ import { HomeToday } from './HomeToday'
 import { sendToCarro } from '../lib/carro'
 import { HomeCommunityHeader } from './HomeCommunityHeader'
 import { cachedHeroPath, useCommunityCardImages } from '../hooks/useCommunityCardImages'
-import { NAVIGATE_EVENT } from '../lib/appNavigate'
+import { NAVIGATE_EVENT, OPEN_PROFILE_EVENT } from '../lib/appNavigate'
 import { slugDoLink } from '../lib/passoAPasso'
 import { PullToRefresh } from './PullToRefresh'
 import { ScrollTopButton } from './ScrollTopButton'
@@ -899,6 +899,19 @@ export function Dashboard({
     window.addEventListener(NAVIGATE_EVENT, onNav)
     return () => window.removeEventListener(NAVIGATE_EVENT, onNav)
   })
+
+  // Fotos de quem visitou o meu perfil (e outros lugares) abrem o perfil da pessoa.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail
+      if (typeof id === 'string' && id) {
+        setViewingProfileId(id)
+        window.scrollTo({ top: 0 })
+      }
+    }
+    window.addEventListener(OPEN_PROFILE_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_PROFILE_EVENT, onOpen)
+  }, [])
 
   // Correção dos cards de Círculos — abrir um card da faixa "Círculos"
   // da Home vai direto à página DAQUELE círculo (CircleDetail), não à

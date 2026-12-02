@@ -1,6 +1,7 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { DailyInspiration } from './DailyInspiration'
+import { clearFreshLogin, markFreshLogin } from '../lib/freshLogin'
 
 const rows: unknown[] = []
 
@@ -31,6 +32,18 @@ const POPUP = { name: 'Mensagem do dia' }
 const FECHAR = { name: 'Fechar mensagem do dia' }
 
 describe('DailyInspiration — popup só ao abrir o app', () => {
+  beforeEach(() => markFreshLogin())
+
+  it('sem login agora (página recarregada) não mostra nada e libera o resto', async () => {
+    clearFreshLogin()
+    rows.push(CITACAO)
+    const onSettled = vi.fn()
+    render(<DailyInspiration communityId="c1" onSettled={onSettled} />)
+    await act(async () => {})
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onSettled).toHaveBeenCalled()
+  })
+
   afterEach(() => {
     cleanup()
     rows.length = 0
@@ -66,6 +79,7 @@ describe('DailyInspiration — popup só ao abrir o app', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     unmount()
 
+    markFreshLogin() // entrou de novo
     render(<DailyInspiration communityId="c1" />)
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(dialog)
@@ -91,6 +105,7 @@ describe('DailyInspiration — popup só ao abrir o app', () => {
     fireEvent.click(await screen.findByRole('button', FECHAR))
     first.unmount()
 
+    markFreshLogin() // entrou de novo
     render(<DailyInspiration communityId="c1" />)
     expect(await screen.findByRole('dialog', POPUP)).toBeInTheDocument()
   })

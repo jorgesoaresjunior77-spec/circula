@@ -957,7 +957,7 @@ select:not([multiple]):disabled {
   transform: none !important;
 }
 
-/* ---- Círculos: cards 10% menores e linha fina preta no meio da tela ---- */
+/* ---- Círculos: cards 10% menores ---- */
 .circ-card-item {
   width: clamp(94px, 27.7vw, 122px);
 }
@@ -971,35 +971,6 @@ select:not([multiple]):disabled {
     width: clamp(131px, 10.2vw, 160px);
   }
 }
-.circ-viewport-wrap {
-  position: relative;
-}
-.circ-center-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  translate: -0.5px 0;
-  background: #1a1411;
-  z-index: 3;
-  pointer-events: none;
-}
-.circ-card-item .circ-card {
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
-.circ-card-item:not(.circ-card-item--center) .circ-card {
-  filter: saturate(0.85) brightness(0.96);
-}
-.circ-card-item--center .circ-card {
-  transform: scale(1.06) !important;
-  animation: none !important;
-  filter: none;
-}
-.circ-card-item--center .circ-card-frame {
-  box-shadow: 0 0 0 1.5px #1a1411, 0 10px 18px -8px rgba(40, 26, 18, 0.45) !important;
-}
-
 /* ---- Fundo do app mais claro ---- */
 :root {
   --app-bege: #fdfaf4;
@@ -1277,4 +1248,63 @@ select:not([multiple]):disabled {
     flex-direction: column;
     text-align: center;
   }
+}
+
+/* ==========================================================================
+   Rodada 02/12/2026
+   ========================================================================== */
+
+/* ---- Cards de Hoje: linha fina preta no meio da tela (saiu dos Círculos) e o card do meio em evidência ---- */
+.exp-viewport-wrap {
+  position: relative;
+}
+.exp-center-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  translate: -0.5px 0;
+  background: #1a1411;
+  z-index: 3;
+  pointer-events: none;
+}
+.exp-strip--hoje .exp-card-item .exp-card {
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.exp-strip--hoje .exp-card-item:not(.exp-card-item--center) .exp-card {
+  filter: saturate(0.85) brightness(0.96);
+}
+.exp-strip--hoje .exp-card-item--center .exp-card {
+  transform: scale(1.06) !important;
+}
+
+/* ---- Cards de Hoje: borda de baixo pela metade de novo ---- */
+.exp-strip--hoje .exp-card-frame {
+  box-shadow: 0 0.25px 0 #cdbcab, 0 0.5px 0 #b29d89, 0 0.65px 0 #8f7a67, 0 7px 9px -8px rgba(40, 32, 26, 0.34),
+    0 16px 16px -15px rgba(40, 32, 26, 0.26);
+}
+.exp-strip--hoje .exp-card-item--center .exp-card-frame {
+  box-shadow: 0 0 0 1.5px #1a1411, 0 10px 18px -8px rgba(40, 26, 18, 0.45) !important;
+}
+.exp-strip--hoje .exp-card:active .exp-card-frame {
+  transform: translateY(0.5px);
+}
+
+/* ---- Visitas ao perfil: frase 2% maior; foto clicável ---- */
+.profile-visitors-title {
+  font-size: 13.26px;
+}
+.profile-visitors-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ---- "Minha cidade": a frase sobe um pouco, longe do card do mapa ---- */
+.home-city-wrap > .home-city-heading {
+  margin: -6px 0 20px;
 }

@@ -12,6 +12,7 @@ import { captureInviteTokenFromUrl } from './lib/inviteToken'
 import { useJoinInvite } from './hooks/useJoinInvite'
 import type { NavKey } from './components/PrimaryNav'
 import { readPullNav } from './components/PullToRefresh'
+import { markFreshLogin } from './lib/freshLogin'
 import './App.css'
 import './invite-install.css'
 import './home-calendar.css'
@@ -81,6 +82,13 @@ function AppMain() {
   // Todo login começa na Dashboard (Início), seja qual for a última página
   // aberta antes de sair: ao entrar, sair ou trocar de conta, volta ao início.
   const userId = session?.user.id ?? null
+  // Viu a tela de entrada (sem sessão) e depois entrou: é um login agora (a frase do dia aparece).
+  const sawLoggedOut = useRef(false)
+  if (!initializing && !userId) sawLoggedOut.current = true
+  if (userId && sawLoggedOut.current) {
+    sawLoggedOut.current = false
+    markFreshLogin()
+  }
   // Exceção: o "puxar para atualizar" recarrega o app e volta para a mesma tela.
   const pullNav = useRef<string | null>(readPullNav())
   useEffect(() => {
