@@ -188,7 +188,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     targets: ['.home-footer'],
     title: 'Rodapé',
-    text: 'Termos de Uso, Política de Privacidade, o botão Encontrou algum problema? para avisar a equipe e quem desenvolveu o app (toque em + Creative para ver o Instagram).',
+    text: 'Termos de Uso, Política de Privacidade, o botão Encontrou algum problema? para avisar a equipe e quem desenvolveu o app (Aura Lab).',
     optional: true,
   },
   {

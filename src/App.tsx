@@ -47,6 +47,7 @@ import './rodada32.css'
 import './rodada33.css'
 import './tabelinha-calculadora.css'
 import './casa.css'
+import './rodada34.css'
 import { PublicWeddingPage } from './components/PublicWeddingPage'
 import { readPublicWeddingParam } from './lib/wedding'
 
