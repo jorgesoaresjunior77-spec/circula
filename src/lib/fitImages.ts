@@ -1,16 +1,20 @@
-// Rede de proteção para imagens enviadas pelo Painel (Storage do Supabase).
+// Toda imagem do Círcula se adapta ao espaço que o app reserva para ela,
+// sem ficar cortada, esticada ou para fora.
 //
-// O recortador já salva cada imagem no formato exato do espaço, então ela
-// aparece igual ao que foi enquadrado. Mas imagens antigas (enviadas antes do
-// recortador, ou para um espaço que mudou de formato) não batem com o espaço,
-// e o `object-fit: cover` cortava as bordas. Aqui, quando o formato da imagem
-// difere do espaço, ela passa a aparecer inteira (`img-fit-whole`, contain),
-// sem cortar nem esticar. Ficam de fora círculos (avatares), miniaturas e
-// fundos de tela cheia, onde preencher é o certo.
+// O recortador já salva cada imagem enviada no formato exato do espaço,
+// então ela aparece igual ao que foi enquadrado. Mas qualquer imagem cujo
+// formato não bata com o espaço (imagens antigas, espaços que mudaram de
+// formato, imagens do próprio app em telas de outro tamanho) seria cortada
+// pelo `object-fit: cover` ou esticada pelo padrão (`fill`). Aqui, quando o
+// formato difere, ela passa a aparecer inteira (`img-fit-whole`, contain).
+// A conferência refaz sozinha quando o espaço muda de tamanho.
+//
+// Ficam de fora só: o recortador (onde a pessoa enquadra), molduras
+// redondas (o círculo sempre arredonda os cantos) e o que tiver
+// `data-fit-keep`.
 
-const STORAGE_MARK = '/storage/v1/object/'
-/** Diferença de formato tolerada (~6%) antes de trocar para "inteira". */
-const TOLERANCE = 0.06
+/** Diferença de formato tolerada (~2,5%, invisível) antes de trocar para "inteira". */
+const TOLERANCE = 0.025
 const FIT_CLASS = 'img-fit-whole'
 
 function isRound(el: Element, w: number, h: number): boolean {
@@ -24,39 +28,53 @@ export function shouldShowWhole(natural: { w: number; h: number }, box: { w: num
 }
 
 function check(img: HTMLImageElement) {
-  if (!img.currentSrc.includes(STORAGE_MARK) || !img.naturalWidth) return
+  if (!img.naturalWidth || !img.isConnected) return
   if (img.closest('.cropper-frame, [data-fit-keep]')) return
-  // Lê o encaixe original (sem a classe), para reavaliar quando a tela muda.
-  const had = img.classList.contains(FIT_CLASS)
-  if (had) img.classList.remove(FIT_CLASS)
+  // Lê o encaixe original (sem a classe), para reavaliar quando o espaço muda.
+  if (img.classList.contains(FIT_CLASS)) img.classList.remove(FIT_CLASS)
   const fit = getComputedStyle(img).objectFit
+  if (fit !== 'cover' && fit !== 'fill') return // contain / scale-down / none já não cortam nem esticam
   const w = img.clientWidth
   const h = img.clientHeight
-  let whole = false
-  if (fit === 'cover' && w >= 48 && h >= 48) {
-    const fullScreen = w >= window.innerWidth * 0.95 && h >= window.innerHeight * 0.6
-    const round = isRound(img, w, h) || (img.parentElement ? isRound(img.parentElement, w, h) : false)
-    whole = !fullScreen && !round && shouldShowWhole({ w: img.naturalWidth, h: img.naturalHeight }, { w, h })
-  }
-  if (whole) img.classList.add(FIT_CLASS)
+  if (w < 4 || h < 4) return
+  const round = isRound(img, w, h) || (img.parentElement ? isRound(img.parentElement, w, h) : false)
+  if (round) return
+  if (shouldShowWhole({ w: img.naturalWidth, h: img.naturalHeight }, { w, h })) img.classList.add(FIT_CLASS)
 }
 
-export function startFitUploadedImages() {
+export function startFitImages() {
   if (typeof document === 'undefined') return
+  const watched = new WeakSet<HTMLImageElement>()
+  const resize =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver((entries) => {
+          for (const e of entries) if (e.target instanceof HTMLImageElement) check(e.target)
+        })
+      : null
+  const handle = (img: HTMLImageElement) => {
+    check(img)
+    if (resize && !watched.has(img)) {
+      watched.add(img)
+      resize.observe(img)
+    }
+  }
   // `load` não sobe na árvore, mas passa pela fase de captura do document.
   document.addEventListener(
     'load',
     (e) => {
-      const t = e.target
-      if (t instanceof HTMLImageElement) check(t)
+      if (e.target instanceof HTMLImageElement) handle(e.target)
     },
     true,
   )
-  let timer = 0
-  window.addEventListener('resize', () => {
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      document.querySelectorAll<HTMLImageElement>(`img[src*="${STORAGE_MARK}"]`).forEach(check)
-    }, 200)
-  })
+  // Imagens que já estavam carregadas (cache) antes deste ponto.
+  const sweep = () => document.querySelectorAll('img').forEach((img) => img.complete && handle(img))
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep)
+  else sweep()
+  if (!resize) {
+    let timer = 0
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => document.querySelectorAll('img').forEach(check), 200)
+    })
+  }
 }

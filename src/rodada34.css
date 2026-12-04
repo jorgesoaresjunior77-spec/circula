@@ -2,8 +2,8 @@
    1. Séries e filmes: cards pequenos, 3 lado a lado no celular (4 em telas
       maiores), só a capa e uma faixa branca curta com o nome.
    2. Botão "Assista ao Trailer" (e "Abrir no ...") dentro da tela.
-   3. Imagens enviadas que não batem com o espaço aparecem inteiras
-      (ver src/lib/fitUploadedImages.ts). */
+   3. Toda imagem cabe no próprio espaço: nunca mais larga que ele e, se o
+      formato não bater, aparece inteira (ver src/lib/fitImages.ts). */
 
 /* ---- 1. Séries e filmes ---- */
 .sf-grid {
@@ -78,7 +78,10 @@
   white-space: normal;
 }
 
-/* ---- 3. Imagem enviada em espaço de outro formato: inteira, sem cortar ---- */
+/* ---- 3. Imagens: nunca para fora do espaço; formato diferente aparece inteira ---- */
+:where(img) {
+  max-width: 100%;
+}
 img.img-fit-whole {
   object-fit: contain !important;
   object-position: center !important;

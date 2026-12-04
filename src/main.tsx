@@ -5,7 +5,7 @@ import App from './App.tsx'
 import { MotionRoot } from './lib/motionKit'
 import { startUpdateWatcher } from './lib/appUpdate'
 import { initTheme } from './hooks/useTheme'
-import { startFitUploadedImages } from './lib/fitUploadedImages'
+import { startFitImages } from './lib/fitImages'
 
 // Sem zoom por pinça (pedido do produto). O iPhone ignora user-scalable=no,
 // então o gesto é barrado aqui também. O toque duplo já não dá zoom por causa
@@ -22,8 +22,8 @@ document.addEventListener(
   { passive: false },
 )
 initTheme()
-// Imagem enviada que não bate com o formato do espaço aparece inteira, sem corte.
-startFitUploadedImages()
+// Toda imagem que não bate com o formato do espaço aparece inteira: sem cortar, esticar ou sair.
+startFitImages()
 // Trava em pe onde o navegador deixa (Android/PWA instalado). No iPhone, o aviso do index.html cobre a tela deitada.
 try {
   void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('portrait').catch(() => {})

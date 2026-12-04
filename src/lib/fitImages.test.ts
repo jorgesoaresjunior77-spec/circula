@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shouldShowWhole } from './fitUploadedImages'
+import { shouldShowWhole } from './fitImages'
 
 describe('shouldShowWhole', () => {
   it('mantém quando o formato bate com o espaço', () => {
