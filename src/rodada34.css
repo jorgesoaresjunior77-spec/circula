@@ -1,9 +1,7 @@
 /* Rodada 34
    1. Séries e filmes: cards pequenos, 3 lado a lado no celular (4 em telas
       maiores), só a capa e uma faixa branca curta com o nome.
-   2. Botão "Assista ao Trailer" (e "Abrir no ...") dentro da tela.
-   3. Toda imagem cabe no próprio espaço: nunca mais larga que ele e, se o
-      formato não bater, aparece inteira (ver src/lib/fitImages.ts). */
+   2. Botão "Assista ao Trailer" (e "Abrir no ...") dentro da tela. */
 
 /* ---- 1. Séries e filmes ---- */
 .sf-grid {
@@ -76,41 +74,4 @@
   line-height: 1.2;
   text-align: center;
   white-space: normal;
-}
-
-/* ---- 3. Imagens: nunca para fora do espaço; formato diferente aparece inteira ---- */
-:where(img) {
-  max-width: 100%;
-}
-img.img-fit-whole {
-  object-fit: contain !important;
-  object-position: center !important;
-}
-
-/* ---- Ajustar imagem: "Imagem inteira" ou "Preencher o espaço" ---- */
-.cropper-modes {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.cropper-modes button {
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid rgba(21, 19, 17, 0.18);
-  border-radius: 999px;
-  background: #faf6f1;
-  color: var(--circula-mocha, #5c4838);
-  font: inherit;
-  font-size: 13.5px;
-  cursor: pointer;
-}
-.cropper-modes button.is-on {
-  background: var(--circula-mocha, #8b6a50);
-  border-color: var(--circula-mocha, #8b6a50);
-  color: #fff;
-}
-.cropper-lowres {
-  margin-top: 10px;
-  color: #a3542f;
 }
