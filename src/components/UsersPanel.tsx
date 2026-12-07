@@ -74,6 +74,20 @@ export function UsersPanel({ communityId }: { communityId: string }) {
     void carregar()
   }
 
+  // Excluir a usuária (só a dona da comunidade; a função confere de novo no servidor). Não dá para desfazer.
+  async function excluir(u: CommunityUser) {
+    const nome = u.full_name ?? 'esta usuária'
+    if (!window.confirm(`Excluir ${nome} do Círcula? A conta dela é apagada, as assinaturas são canceladas e não dá para desfazer.`)) return
+    setErro(null)
+    setAviso(null)
+    setBusy(u.profile_id)
+    const { error } = await supabase.functions.invoke('delete-member', { body: { communityId, profileId: u.profile_id } })
+    setBusy(null)
+    if (error) return setErro('Não foi possível excluir agora. Tente de novo.')
+    setAviso(`${nome} foi excluída.`)
+    void carregar()
+  }
+
   // Negar: fecha o pedido "Sou paciente" como recusado (ela sai da lista de pacientes e segue com o plano que tem).
   async function negar(u: CommunityUser) {
     const nome = u.full_name ?? 'A participante'
@@ -127,6 +141,9 @@ export function UsersPanel({ communityId }: { communityId: string }) {
                 {busy === u.profile_id ? 'Aguarde…' : 'Dar Premium (acesso total)'}
               </button>
             )}
+            <button type="button" className="users-negar" disabled={busy === u.profile_id} onClick={() => void excluir(u)}>
+              Excluir usuária
+            </button>
           </span>
         )}
         {destaque && (
@@ -136,6 +153,9 @@ export function UsersPanel({ communityId }: { communityId: string }) {
             </button>
             <button type="button" className="users-negar" disabled={busy === u.profile_id} onClick={() => void negar(u)}>
               Negar
+            </button>
+            <button type="button" className="users-negar" disabled={busy === u.profile_id} onClick={() => void excluir(u)}>
+              Excluir usuária
             </button>
           </span>
         )}
@@ -147,7 +167,7 @@ export function UsersPanel({ communityId }: { communityId: string }) {
     <section className="users-panel" aria-labelledby="users-panel-title">
       <h3 id="users-panel-title">Usuárias da comunidade</h3>
       <p className="home-muted">
-        Todas as participantes, separadas pelo plano que têm agora e pela idade, em ordem alfabética. Ao lado de cada uma, você dá o Premium (acesso total, grátis) ou tira.
+        Todas as participantes, separadas pelo plano que têm agora e pela idade, em ordem alfabética. Ao lado de cada uma, você dá o Premium (acesso total, grátis) ou tira, e pode excluir a usuária.
       </p>
 
       <input

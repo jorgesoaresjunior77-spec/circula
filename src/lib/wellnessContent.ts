@@ -10,6 +10,20 @@ export type ReadingTheme =
   | 'inteligencia_emocional'
   | 'habitos_comportamento'
   | 'qualidade_de_vida'
+  | 'alimentacao_nutricao'
+  | 'emagrecimento'
+  | 'saude_mental'
+  | 'espiritualidade'
+  | 'relacionamentos'
+  | 'maternidade'
+  | 'mulher_feminilidade'
+  | 'financas_prosperidade'
+  | 'produtividade_foco'
+  | 'sono_descanso'
+  | 'atividade_fisica'
+  | 'biografias'
+  | 'romance_ficcao'
+  | 'infantil'
 
 export const READING_THEMES: { key: ReadingTheme; label: string }[] = [
   { key: 'longevidade', label: 'Longevidade' },
@@ -19,6 +33,20 @@ export const READING_THEMES: { key: ReadingTheme; label: string }[] = [
   { key: 'inteligencia_emocional', label: 'Inteligência emocional' },
   { key: 'habitos_comportamento', label: 'Hábitos e comportamento' },
   { key: 'qualidade_de_vida', label: 'Qualidade de vida' },
+  { key: 'alimentacao_nutricao', label: 'Alimentação e nutrição' },
+  { key: 'emagrecimento', label: 'Emagrecimento' },
+  { key: 'saude_mental', label: 'Saúde mental' },
+  { key: 'espiritualidade', label: 'Espiritualidade' },
+  { key: 'relacionamentos', label: 'Relacionamentos' },
+  { key: 'maternidade', label: 'Maternidade' },
+  { key: 'mulher_feminilidade', label: 'Mulher e feminilidade' },
+  { key: 'financas_prosperidade', label: 'Finanças e prosperidade' },
+  { key: 'produtividade_foco', label: 'Produtividade e foco' },
+  { key: 'sono_descanso', label: 'Sono e descanso' },
+  { key: 'atividade_fisica', label: 'Atividade física' },
+  { key: 'biografias', label: 'Biografias' },
+  { key: 'romance_ficcao', label: 'Romance e ficção' },
+  { key: 'infantil', label: 'Infantil' },
 ]
 
 export type SessionKind = 'respiracao' | 'meditacao' | 'relaxamento' | 'pausa'
