@@ -117,13 +117,13 @@
   hyphens: none;
 }
 
-/* Leitor da revista (revista, e-book e receita): a página ocupa todo o espaço
-   disponível no formato 3:4 da revista, mesmo que a imagem tenha poucos pixels
-   (antes ficava pequena no meio da tela). A imagem aparece inteira, sem cortar. */
+/* Leitor da revista (revista, e-book e receita): a folha segue a proporção real da
+   página aberta (9:16, 3:4...) e ocupa o maior espaço possível da tela, mesmo que a
+   imagem tenha poucos pixels. A imagem aparece inteira, sem cortar. */
 .mag2-sheet {
-  width: min(100vw, calc((100dvh - 150px) * 3 / 4));
+  width: min(100vw, calc((100dvh - 150px) * var(--pg-ratio, 0.75)));
   max-width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--pg-ratio, 0.75);
 }
 .mag2-sheet .mag2-page-img {
   width: 100%;

@@ -3,7 +3,7 @@ import { morphOpen } from '../lib/viewTransition'
 import { m, inViewOnce, riseVariants } from '../lib/motionKit'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { MagazineIssue } from '../types/magazine'
 import { MAGAZINE_BLANK_PAGES } from '../types/magazine'
 import { useSignedImageUrl } from '../hooks/useSignedImageUrl'
@@ -134,6 +134,8 @@ export function MagazineReader({
   const [zoomed, setZoomed] = useState(false)
   const [turn, setTurn] = useState<Turn | null>(null)
   const [auto, setAuto] = useState(false)
+  // Proporção real da página aberta: a folha ocupa a tela toda nessa proporção (9:16, 3:4...), sem cortar.
+  const pageRatio = useCoverRatio(padded[Math.min(index, padded.length - 1)])
 
   const indexRef = useRef(0)
   const turnRef = useRef<Turn | null>(null)
@@ -489,7 +491,11 @@ export function MagazineReader({
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        <div ref={sheetRef} className="mag2-sheet">
+        <div
+          ref={sheetRef}
+          className="mag2-sheet"
+          style={pageRatio ? ({ ['--pg-ratio']: pageRatio } as CSSProperties) : undefined}
+        >
           <Page path={padded[baseIdx]} label={label(baseIdx)} />
           {turn && flapIdx !== null && (
             <>

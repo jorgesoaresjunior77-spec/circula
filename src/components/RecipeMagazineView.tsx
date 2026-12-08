@@ -14,7 +14,7 @@ interface Props {
   coverPath: string | null
 }
 
-export function RecipeMagazineView({ recipeId, communityId, title, coverPath }: Props) {
+export function RecipeMagazineView({ recipeId, communityId, title }: Props) {
   const { pages } = useRecipePages(recipeId, communityId)
   const [open, setOpen] = useState(false)
 
@@ -24,9 +24,11 @@ export function RecipeMagazineView({ recipeId, communityId, title, coverPath }: 
     id: recipeId,
     community_id: communityId,
     title,
-    cover_path: coverPath,
+    // A foto do card (recortada em 3:4 no envio) não entra no leitor: ele abre direto
+    // na primeira página da receita, inteira.
+    cover_path: pages[0].image_path,
     release_date: '',
-    pages: pages.map((p) => ({
+    pages: pages.slice(1).map((p) => ({
       id: p.id,
       issue_id: recipeId,
       position: p.position,
