@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useRecipePages } from '../hooks/useRecipePages'
 import { useSignedImageUrl } from '../hooks/useSignedImageUrl'
-import { CoverImageInput } from './CoverImageInput'
 import { MultiPageUpload } from './MultiPageUpload'
 
 // Profissional: páginas prontas da receita em formato de revista (capa,
@@ -19,18 +18,8 @@ function Thumb({ path }: { path: string }) {
 }
 
 export function RecipePagesEditor({ contentId, communityId, profileId }: Props) {
-  const { pages, addPage, addPages, removePage } = useRecipePages(contentId, communityId)
+  const { pages, addPages, removePage } = useRecipePages(contentId, communityId)
   const [error, setError] = useState<string | null>(null)
-  // Muda a cada página enviada para limpar o campo de upload.
-  const [fieldKey, setFieldKey] = useState(0)
-
-  async function handleNew(path: string) {
-    if (!path) return
-    setError(null)
-    const r = await addPage(path)
-    if (r.error) setError(r.error)
-    else setFieldKey((k) => k + 1)
-  }
 
   async function handleRemove(id: string) {
     setError(null)
@@ -42,8 +31,10 @@ export function RecipePagesEditor({ contentId, communityId, profileId }: Props) 
     <fieldset className="rec-pages-editor">
       <legend>Imagens da receita</legend>
       <p className="home-muted">
-        Suba cerca de 6 imagens, na ordem: ingredientes, modo de fazer, informação nutricional e prato
-        pronto. A foto real do prato pronto (acima) é a imagem principal do card da receita. Ficam três por linha.
+        Suba as imagens da receita na ordem: ingredientes, modo de fazer, informação nutricional e prato
+        pronto (pode ser uma ou várias de uma vez). Elas entram inteiras, sem corte, no tamanho em que foram
+        feitas, e aparecem assim no formato revista. A foto real do prato pronto (acima) é a imagem principal
+        do card da receita.
       </p>
       <ol className="rec-pages-list">
         {pages.map((p, i) => (
@@ -59,17 +50,8 @@ export function RecipePagesEditor({ contentId, communityId, profileId }: Props) 
       <MultiPageUpload
         communityId={communityId}
         uid={profileId}
+        label="Enviar páginas da receita (inteiras, sem cortar)"
         onUploaded={async (paths) => (await addPages(paths)).error}
-      />
-      <CoverImageInput
-        key={fieldKey}
-        value=""
-        communityId={communityId}
-        uid={profileId}
-        label="Ou adicionar uma página só"
-        aspectRatio="3 / 4"
-        recommendedSize="1080 × 1440 px"
-        onChange={(path) => void handleNew(path)}
       />
       {error && <p className="auth-error">{error}</p>}
     </fieldset>
