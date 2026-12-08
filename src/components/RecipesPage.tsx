@@ -326,8 +326,9 @@ export function RecipesPage({ communityId, profileId, isOwner, canUseLista = fal
           communityId={communityId}
           uid={profileId}
           label="Foto real do prato pronto"
-          aspectRatio="3 / 4"
-          recommendedSize="1080 × 1440 px"
+          aspectRatio="9 / 16"
+          recommendedSize="900 × 1600 px"
+          keepWhole
           onChange={(p) => setEditRec((prev) => ({ ...(prev ?? {}), cover_image_url: p }))}
         />
         {editRec.id ? (

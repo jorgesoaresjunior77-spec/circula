@@ -78,11 +78,12 @@
 
 /* ---- Receitas: card no tamanho da revista e nome da categoria inteiro ---- */
 
-/* Card da receita: sempre no formato da revista (3:4), igual aos outros,
-   mesmo que a foto enviada tenha outra proporção (a foto aparece inteira, sem cortar). */
+/* Card da receita: sempre no formato 9:16 das receitas da revista (como a de salmão),
+   com a foto inteira. Se a foto tiver outro formato, o espaço que sobra é preenchido
+   com a própria foto desfocada. */
 .rec-tile--photo .rec-tile-media {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 9 / 16;
 }
 .rec-tile--photo .rec-tile-media img {
   position: absolute;

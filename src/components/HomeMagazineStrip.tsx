@@ -53,7 +53,7 @@ export const MAGAZINE_SHELF_MAX = 9
 const SHELF_ROW = 3
 
 /** Proporção (largura/altura) da capa de uma edição, lida da própria imagem. */
-function useCoverRatio(path: string | null | undefined): number | null {
+export function useCoverRatio(path: string | null | undefined): number | null {
   const { url } = useSignedImageUrl(path ?? null)
   const [ratio, setRatio] = useState<number | null>(null)
   useEffect(() => {

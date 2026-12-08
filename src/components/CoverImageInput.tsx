@@ -40,6 +40,8 @@ interface CoverImageInputProps {
    *  que a imagem é exibida depois de salva. Mostrado só no estado
    *  vazio — some assim que há preview (local ou já salvo). */
   recommendedSize?: string
+  /** Envia a imagem inteira, do jeito que foi feita (sem o recortador). Para páginas e capas já prontas. */
+  keepWhole?: boolean
 }
 
 /**
@@ -63,6 +65,7 @@ export function CoverImageInput({
   disabled = false,
   aspectRatio,
   recommendedSize,
+  keepWhole = false,
 }: CoverImageInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
@@ -81,6 +84,10 @@ export function CoverImageInput({
     event.target.value = ''
     if (!file) return
     setError(null)
+    if (keepWhole) {
+      void uploadCropped(file)
+      return
+    }
     // Antes de subir, a pessoa enquadra a imagem (arrastar, posicionar, prévia).
     setPending(file)
   }
@@ -165,7 +172,7 @@ export function CoverImageInput({
         >
           {uploading ? 'Enviando…' : preview ? 'Trocar imagem' : 'Selecionar imagem'}
         </button>
-        {preview && !uploading && (
+        {preview && !uploading && !keepWhole && (
           <button type="button" className="cover-image-input-pick" onClick={() => void handleEditSaved()} disabled={controlsDisabled}>
             Editar enquadramento
           </button>
