@@ -81,12 +81,21 @@
 /* Card da receita: sempre no formato da revista (3:4), igual aos outros,
    mesmo que a foto enviada tenha outra proporção (a foto aparece inteira, sem cortar). */
 .rec-tile--photo .rec-tile-media {
+  position: relative;
   aspect-ratio: 3 / 4;
 }
 .rec-tile--photo .rec-tile-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.rec-tile--photo .rec-tile-media .rec-tile-bg {
+  object-fit: cover;
+  transform: scale(1.15);
+  filter: blur(14px) saturate(1.1);
+  opacity: 0.9;
 }
 
 /* Categoria: a palavra nunca é partida no meio. O texto encolhe um pouco para
@@ -131,4 +140,12 @@
   max-width: none;
   max-height: none;
   object-fit: contain;
+}
+
+/* O aviso de gestos fica acima da página (antes cobria o rodapé da receita). */
+.mag2-reader .mag2-hint {
+  top: max(46px, calc(env(safe-area-inset-top) + 28px));
+  bottom: auto;
+  font-size: 12px;
+  line-height: 1.2;
 }

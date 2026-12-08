@@ -26,7 +26,14 @@ interface RecipesPageProps {
 
 function Photo({ path }: { path: string | null }) {
   const { url } = useSignedImageUrl(path)
-  return url ? <img src={url} alt="" loading="lazy" decoding="async" /> : null
+  if (!url) return null
+  return (
+    <>
+      {/* Mesma foto desfocada ao fundo: se a foto não for 3:4, o espaço que sobra não fica vazio. */}
+      <img className="rec-tile-bg" src={url} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <img className="rec-tile-photo" src={url} alt="" loading="lazy" decoding="async" />
+    </>
+  )
 }
 
 /** Foto do prato pronto: a ÚLTIMA página da receita, inteira (sem corte). Sem páginas, usa a capa. */
